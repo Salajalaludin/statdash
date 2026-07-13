@@ -1,65 +1,191 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "./App";
 
-const profile = { sessionId:'00000000-0000-4000-8000-000000000000',filename:'sample.csv',rows:2,columns:1,missingCells:0,duplicates:0,emptyRows:0,emptyColumns:0,memory:'1 KB',analyzedAt:'2026-01-01',parsingOptions:{},columnsProfile:[{name:'score',type:'Numeric continuous',valid:2,missing:0,missingPct:0,unique:2,uniquenessRatio:1,invalidParse:0,examples:['1','2'],warnings:[],mean:1.5}],warnings:[],preview:[{score:1},{score:2}] }
-const analysis = { generatedAt:'2026-01-01',config:{selectedColumns:[],excludedColumns:[],significanceLevel:.05,correlationMethod:'pearson',normalitySampleLimit:5000,randomSeed:42,topCategories:10,missingStrategy:'available_case'},profile,normality:[],correlation:{method:'pearson',columns:[],coefficients:[],p_values:[],sample_sizes:[],relationships:[],missing_strategy:'available_case',truncated:false,warning:'Exploratory.'},distributions:[{column:'score',valid_n:2,histogram:[{start:1,end:2,count:2}]}],categoricalDistributions:[],datetimeDistributions:[],scatter:null }
-const ok = (data:unknown) => ({ok:true,status:200,json:async()=>({success:true,requestId:'request',data,warnings:[]})})
+const profile = {
+  sessionId: "00000000-0000-4000-8000-000000000000",
+  filename: "sample.csv",
+  rows: 2,
+  columns: 1,
+  missingCells: 0,
+  duplicates: 0,
+  emptyRows: 0,
+  emptyColumns: 0,
+  memory: "1 KB",
+  analyzedAt: "2026-01-01",
+  parsingOptions: {},
+  columnsProfile: [
+    {
+      name: "score",
+      type: "Numeric continuous",
+      valid: 2,
+      missing: 0,
+      missingPct: 0,
+      unique: 2,
+      uniquenessRatio: 1,
+      invalidParse: 0,
+      examples: ["1", "2"],
+      warnings: [],
+      mean: 1.5,
+    },
+  ],
+  warnings: [],
+  preview: [{ score: 1 }, { score: 2 }],
+};
+const analysis = {
+  generatedAt: "2026-01-01",
+  config: {
+    selectedColumns: [],
+    excludedColumns: [],
+    significanceLevel: 0.05,
+    correlationMethod: "pearson",
+    normalitySampleLimit: 5000,
+    randomSeed: 42,
+    topCategories: 10,
+    missingStrategy: "available_case",
+  },
+  profile,
+  normality: [],
+  correlation: {
+    method: "pearson",
+    columns: [],
+    coefficients: [],
+    p_values: [],
+    sample_sizes: [],
+    relationships: [],
+    missing_strategy: "available_case",
+    truncated: false,
+    warning: "Exploratory.",
+  },
+  distributions: [
+    {
+      column: "score",
+      valid_n: 2,
+      histogram: [{ start: 1, end: 2, count: 2 }],
+    },
+  ],
+  categoricalDistributions: [],
+  datetimeDistributions: [],
+  scatter: null,
+};
+const ok = (data: unknown) => ({
+  ok: true,
+  status: 200,
+  json: async () => ({
+    success: true,
+    requestId: "request",
+    data,
+    warnings: [],
+  }),
+});
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-describe('StatDash error handling', () => {
-  it('shows the real API error instead of substituting demo statistics', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: false,
-      status: 422,
-      json: async () => ({ success: false, error: { message: 'The uploaded file is corrupted.' } }),
-    }))
-    render(<App />)
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
-    fireEvent.change(input, { target: { files: [new File(['broken'], 'broken.csv', { type: 'text/csv' })] } })
-    fireEvent.click(screen.getByRole('button', { name: /analyze dataset/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('The uploaded file is corrupted.')
-    expect(screen.queryByText('Analysis complete')).not.toBeInTheDocument()
-  })
+describe("StatDash error handling", () => {
+  it("shows the real API error instead of substituting demo statistics", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        json: async () => ({
+          success: false,
+          error: { message: "The uploaded file is corrupted." },
+        }),
+      }),
+    );
+    render(<App />);
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["broken"], "broken.csv", { type: "text/csv" })],
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /analyze dataset/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The uploaded file is corrupted.",
+    );
+    expect(screen.queryByText("Analysis complete")).not.toBeInTheDocument();
+  });
 
-  it('keeps the welcome screen when the demo API is unavailable', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API unavailable')))
-    render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: /try retail demo/i }))
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('API unavailable'))
-    expect(screen.getByRole('heading', { name: /turn tabular data/i })).toBeInTheDocument()
-  })
+  it("keeps the welcome screen when the demo API is unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("API unavailable")),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("API unavailable"),
+    );
+    expect(
+      screen.getByRole("heading", { name: /turn tabular data/i }),
+    ).toBeInTheDocument();
+  });
 
-  it('exposes the upload control with an accessible name', () => {
-    render(<App />)
-    expect(screen.getByRole('button', { name: /choose a csv or excel dataset/i })).toBeVisible()
-  })
+  it("exposes the upload control with an accessible name", () => {
+    render(<App />);
+    expect(
+      screen.getByRole("button", { name: /choose a csv or excel dataset/i }),
+    ).toBeVisible();
+  });
 
-  it('deletes a temporary session when import review is cancelled', async () => {
-    const fetchMock=vi.fn().mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok({deleted:true}))
-    vi.stubGlobal('fetch',fetchMock)
-    render(<App />)
-    const input=document.querySelector('input[type="file"]') as HTMLInputElement
-    fireEvent.change(input,{target:{files:[new File(['score\n1'], 'sample.csv',{type:'text/csv'})]}})
-    fireEvent.click(screen.getByRole('button',{name:/analyze dataset/i}))
-    await screen.findByRole('heading',{name:/review import and schema/i})
-    fireEvent.click(screen.getByRole('button',{name:'Cancel'}))
-    await waitFor(()=>expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/sessions/00000000-0000-4000-8000-000000000000',{method:'DELETE'}))
-    expect(await screen.findByRole('heading',{name:/turn tabular data/i})).toBeVisible()
-  })
+  it("deletes a temporary session when import review is cancelled", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(ok(profile))
+      .mockResolvedValueOnce(ok({ deleted: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<App />);
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["score\n1"], "sample.csv", { type: "text/csv" })],
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /analyze dataset/i }));
+    await screen.findByRole("heading", { name: /review import and schema/i });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        "/api/v1/sessions/00000000-0000-4000-8000-000000000000",
+        { method: "DELETE" },
+      ),
+    );
+    expect(
+      await screen.findByRole("heading", { name: /turn tabular data/i }),
+    ).toBeVisible();
+  });
 
-  it('applies edited analysis settings through the canonical analysis endpoint', async () => {
-    const fetchMock=vi.fn().mockResolvedValueOnce(ok(analysis)).mockResolvedValueOnce(ok(analysis))
-    vi.stubGlobal('fetch',fetchMock)
-    render(<App />)
-    fireEvent.click(screen.getByRole('button',{name:/try retail demo/i}))
-    await screen.findByText('Analysis complete')
-    fireEvent.click(screen.getByRole('button',{name:/analysis settings/i}))
-    fireEvent.change(screen.getByLabelText('Significance level'),{target:{value:'0.01'}})
-    fireEvent.click(screen.getByRole('button',{name:/apply and rerun/i}))
-    await waitFor(()=>expect(fetchMock).toHaveBeenCalledTimes(2))
-    const request=fetchMock.mock.calls[1][1] as RequestInit
-    expect(JSON.parse(String(request.body)).significanceLevel).toBe(.01)
-  })
-})
+  it("applies edited analysis settings through the canonical analysis endpoint", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(ok(analysis))
+      .mockResolvedValueOnce(ok(analysis));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
+    await screen.findByText("Analysis complete");
+    fireEvent.click(screen.getByRole("button", { name: /analysis settings/i }));
+    fireEvent.change(screen.getByLabelText("Significance level"), {
+      target: { value: "0.01" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /apply and rerun/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const request = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(JSON.parse(String(request.body)).significanceLevel).toBe(0.01);
+  });
+});

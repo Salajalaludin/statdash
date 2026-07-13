@@ -1,27 +1,159 @@
-export type Severity = 'critical' | 'warning' | 'info'
-export type SemanticType = 'Numeric continuous' | 'Numeric discrete' | 'Categorical' | 'Boolean' | 'Datetime' | 'Identifier' | 'Free text' | 'Unsupported or mixed'
+export type Severity = "critical" | "warning" | "info";
+export type SemanticType =
+  | "Numeric continuous"
+  | "Numeric discrete"
+  | "Categorical"
+  | "Boolean"
+  | "Datetime"
+  | "Identifier"
+  | "Free text"
+  | "Unsupported or mixed";
 
-export interface WarningItem { severity: Severity; title: string; detail: string; code: string; column?: string }
-export interface TopValue { label: string; value: number; percentage: number }
+export interface WarningItem {
+  severity: Severity;
+  title: string;
+  detail: string;
+  code: string;
+  column?: string;
+}
+export interface TopValue {
+  label: string;
+  value: number;
+  percentage: number;
+}
 export interface ColumnProfile {
-  name: string; type: SemanticType; valid: number; missing: number; missingPct: number; unique: number; uniquenessRatio: number
-  invalidParse: number; examples: string[]; warnings: string[]; mean?: number; median?: number; std?: number; variance?: number
-  min?: number | string; max?: number | string; q1?: number; q3?: number; range?: number; iqr?: number; skewness?: number
-  kurtosis?: number; coefficientVariation?: number; lowerFence?: number; upperFence?: number; outliers?: number; outlierPct?: number
-  lowerOutliers?: number; upperOutliers?: number; mode?: string; modeFrequency?: number; modePercentage?: number; topValues?: TopValue[]
-  earliest?: string; latest?: string; timeSpan?: string; granularity?: string; minTextLength?: number; medianTextLength?: number; maxTextLength?: number
+  name: string;
+  type: SemanticType;
+  valid: number;
+  missing: number;
+  missingPct: number;
+  unique: number;
+  uniquenessRatio: number;
+  invalidParse: number;
+  examples: string[];
+  warnings: string[];
+  mean?: number;
+  median?: number;
+  std?: number;
+  variance?: number;
+  min?: number | string;
+  max?: number | string;
+  q1?: number;
+  q3?: number;
+  range?: number;
+  iqr?: number;
+  skewness?: number;
+  kurtosis?: number;
+  coefficientVariation?: number;
+  lowerFence?: number;
+  upperFence?: number;
+  outliers?: number;
+  outlierPct?: number;
+  lowerOutliers?: number;
+  upperOutliers?: number;
+  mode?: string;
+  modeFrequency?: number;
+  modePercentage?: number;
+  topValues?: TopValue[];
+  earliest?: string;
+  latest?: string;
+  timeSpan?: string;
+  granularity?: string;
+  minTextLength?: number;
+  medianTextLength?: number;
+  maxTextLength?: number;
 }
 export interface DatasetProfile {
-  sessionId: string; filename: string; sheet?: string; rows: number; columns: number; missingCells: number; duplicates: number
-  emptyRows: number; emptyColumns: number; memory: string; analyzedAt: string; parsingOptions: Record<string, unknown>
-  columnsProfile: ColumnProfile[]; warnings: WarningItem[]; preview: Record<string, string | number | boolean | null>[]
+  sessionId: string;
+  filename: string;
+  sheet?: string;
+  rows: number;
+  columns: number;
+  missingCells: number;
+  duplicates: number;
+  emptyRows: number;
+  emptyColumns: number;
+  memory: string;
+  analyzedAt: string;
+  parsingOptions: Record<string, unknown>;
+  columnsProfile: ColumnProfile[];
+  warnings: WarningItem[];
+  preview: Record<string, string | number | boolean | null>[];
 }
-export interface NormalityResult { column: string; eligible: boolean; valid_n: number; excluded_n: number; tested_n?: number; sampled?: boolean; statistic?: number; p_value?: number; alpha?: number; decision?: string; interpretation?: string; warning?: string; qq?: { theoretical: number; observed: number }[] }
-export interface CorrelationResult { method: 'pearson' | 'spearman'; columns: string[]; coefficients: (number | null)[][]; p_values: (number | null)[][]; sample_sizes: number[][]; relationships: { left: string; right: string; coefficient: number; p_value: number; n: number }[]; missing_strategy: string; truncated: boolean; warning: string }
-export interface DistributionResult { column: string; valid_n: number; histogram: { start: number; end: number; count: number }[] }
-export interface CategoryDistribution { column: string; values: TopValue[] }
-export interface DatetimeDistribution { column: string; buckets: { label: string; count: number }[] }
-export interface ScatterResult { left: string; right: string; points: { x: number; y: number }[] }
-export interface AnalysisConfig { selectedColumns: string[]; excludedColumns: string[]; significanceLevel: number; correlationMethod: 'pearson' | 'spearman'; normalitySampleLimit: number; randomSeed: number; topCategories: number; missingStrategy: 'available_case' | 'listwise' }
-export interface AnalysisResult { generatedAt: string; config: AnalysisConfig; profile: DatasetProfile; normality: NormalityResult[]; correlation: CorrelationResult; distributions: DistributionResult[]; categoricalDistributions: CategoryDistribution[]; datetimeDistributions: DatetimeDistribution[]; scatter?: ScatterResult }
-export interface ApiEnvelope<T> { success: boolean; requestId: string; data: T; warnings: WarningItem[] }
+export interface NormalityResult {
+  column: string;
+  eligible: boolean;
+  valid_n: number;
+  excluded_n: number;
+  tested_n?: number;
+  sampled?: boolean;
+  statistic?: number;
+  p_value?: number;
+  alpha?: number;
+  decision?: string;
+  interpretation?: string;
+  warning?: string;
+  qq?: { theoretical: number; observed: number }[];
+}
+export interface CorrelationResult {
+  method: "pearson" | "spearman";
+  columns: string[];
+  coefficients: (number | null)[][];
+  p_values: (number | null)[][];
+  sample_sizes: number[][];
+  relationships: {
+    left: string;
+    right: string;
+    coefficient: number;
+    p_value: number;
+    n: number;
+  }[];
+  missing_strategy: string;
+  truncated: boolean;
+  warning: string;
+}
+export interface DistributionResult {
+  column: string;
+  valid_n: number;
+  histogram: { start: number; end: number; count: number }[];
+}
+export interface CategoryDistribution {
+  column: string;
+  values: TopValue[];
+}
+export interface DatetimeDistribution {
+  column: string;
+  buckets: { label: string; count: number }[];
+}
+export interface ScatterResult {
+  left: string;
+  right: string;
+  points: { x: number; y: number }[];
+}
+export interface AnalysisConfig {
+  selectedColumns: string[];
+  excludedColumns: string[];
+  significanceLevel: number;
+  correlationMethod: "pearson" | "spearman";
+  normalitySampleLimit: number;
+  randomSeed: number;
+  topCategories: number;
+  missingStrategy: "available_case" | "listwise";
+}
+export interface AnalysisResult {
+  generatedAt: string;
+  config: AnalysisConfig;
+  profile: DatasetProfile;
+  normality: NormalityResult[];
+  correlation: CorrelationResult;
+  distributions: DistributionResult[];
+  categoricalDistributions: CategoryDistribution[];
+  datetimeDistributions: DatetimeDistribution[];
+  scatter?: ScatterResult;
+}
+export interface ApiEnvelope<T> {
+  success: boolean;
+  requestId: string;
+  data: T;
+  warnings: WarningItem[];
+}

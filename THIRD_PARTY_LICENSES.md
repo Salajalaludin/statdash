@@ -8,6 +8,7 @@ Direct dependencies included by StatDash v1.0.0:
 | Vite | 8.1.4 | MIT |
 | Lucide React | 1.24.0 | ISC |
 | Vitest | 4.1.10 | MIT |
+| Prettier | 3.9.5 | MIT |
 | Testing Library | 16.3.2 / 10.4.1 / 6.9.1 | MIT |
 | FastAPI | 0.115.6 | MIT |
 | Uvicorn | 0.34.0 | BSD-3-Clause |
@@ -22,4 +23,4 @@ Direct dependencies included by StatDash v1.0.0:
 | pytest | 8.3.4 | MIT |
 | HTTPX | 0.28.1 | BSD-3-Clause |
 
-The lockfile and Python requirements are the source of truth for exact shipped versions. Before marketplace distribution, include the complete transitive license report and reproduce copyright notices required by each package. No third-party images, datasets, or remote fonts are bundled.
+The lockfile and Python requirements are the source of truth for exact shipped versions. Before marketplace distribution, include the complete transitive license report and reproduce copyright notices required by each package. The StatDash commercial license does not replace or restrict the license rights granted by these third-party authors. No third-party images, datasets, or remote fonts are bundled.

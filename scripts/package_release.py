@@ -12,12 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "1.0.0"
 REQUIRED = [
-    "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE-NOTICE.md",
+    "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "LICENSE-NOTICE.md",
     "THIRD_PARTY_LICENSES.md", "docker-compose.yml", "backend/Dockerfile",
     "backend/requirements.txt", "frontend/Dockerfile", "frontend/package.json",
     "frontend/package-lock.json", "demo-data/retail_sample.csv",
     "demo-data/manufacturing_quality.csv", "demo-data/survey_responses.csv",
-    "docs/QUICK_START.md", "docs/DEPLOYMENT.md", "docs/API.md",
+    "docs/QUICK_START.md", "docs/DEPLOYMENT.md", "docs/API.md", "docs/LICENSING.md",
 ]
 EXCLUDED_PARTS = {
     ".git", ".venv", "node_modules", "dist", "release", "__pycache__",

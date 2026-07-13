@@ -1,0 +1,255 @@
+import { Download, Info } from "lucide-react";
+import type { DatasetProfile } from "../types";
+import { CardHead, PageTitle, fmt } from "../components/ui";
+
+export function Descriptive({ profile }: { profile: DatasetProfile }) {
+  const numeric = profile.columnsProfile.filter((c) =>
+    c.type.startsWith("Numeric"),
+  );
+  const categorical = profile.columnsProfile.filter(
+    (c) => c.type === "Categorical" || c.type === "Boolean",
+  );
+  const temporal = profile.columnsProfile.filter((c) => c.type === "Datetime");
+  const text = profile.columnsProfile.filter(
+    (c) => c.type === "Identifier" || c.type === "Free text",
+  );
+  const download = () => {
+    const headers = [
+      "Variable",
+      "Type",
+      "Valid n",
+      "Missing",
+      "Mean",
+      "Median",
+      "Std dev",
+      "Variance",
+      "Min",
+      "Q1",
+      "Q3",
+      "Max",
+      "IQR",
+      "Skewness",
+      "Kurtosis",
+      "Outliers",
+      "Mode",
+    ];
+    const rows = profile.columnsProfile.map((c) => [
+      c.name,
+      c.type,
+      c.valid,
+      c.missing,
+      c.mean,
+      c.median,
+      c.std,
+      c.variance,
+      c.min,
+      c.q1,
+      c.q3,
+      c.max,
+      c.iqr,
+      c.skewness,
+      c.kurtosis,
+      c.outliers,
+      c.mode,
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) =>
+        row.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","),
+      )
+      .join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "statdash-descriptive.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  return (
+    <>
+      <PageTitle
+        title="Descriptive statistics"
+        desc="Type-aware summaries with sample size, missingness, shape, and context."
+      >
+        <button className="outline-btn" onClick={download}>
+          <Download size={15} /> Download CSV
+        </button>
+      </PageTitle>
+      <div className="notice">
+        <Info />
+        <p>
+          <b>Missing-data strategy: available-case analysis</b>
+          <span>
+            Each variable uses its valid observations; sample sizes can differ.
+          </span>
+        </p>
+      </div>
+      {numeric.length > 0 && (
+        <div className="card table-card summary-block">
+          <CardHead
+            title="Numeric variables"
+            sub={`${numeric.length} eligible columns`}
+          />
+          <table className="stats-table">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Valid n</th>
+                <th>Mean</th>
+                <th>Median</th>
+                <th>Std.</th>
+                <th>Variance</th>
+                <th>Min</th>
+                <th>Q1</th>
+                <th>Q3</th>
+                <th>Max</th>
+                <th>Skew</th>
+                <th>Kurtosis</th>
+                <th>Outliers</th>
+              </tr>
+            </thead>
+            <tbody>
+              {numeric.map((c) => (
+                <tr key={c.name}>
+                  <td>
+                    <b>{c.name}</b>
+                  </td>
+                  <td>{c.valid.toLocaleString()}</td>
+                  <td>{fmt(c.mean)}</td>
+                  <td>{fmt(c.median)}</td>
+                  <td>{fmt(c.std)}</td>
+                  <td>{fmt(c.variance)}</td>
+                  <td>{fmt(typeof c.min === "number" ? c.min : null)}</td>
+                  <td>{fmt(c.q1)}</td>
+                  <td>{fmt(c.q3)}</td>
+                  <td>{fmt(typeof c.max === "number" ? c.max : null)}</td>
+                  <td>{fmt(c.skewness)}</td>
+                  <td>{fmt(c.kurtosis)}</td>
+                  <td>
+                    {c.outliers ?? "—"} ({fmt(c.outlierPct)}%)
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {categorical.length > 0 && (
+        <div className="card table-card summary-block">
+          <CardHead
+            title="Categorical and boolean variables"
+            sub="Frequency-aware summaries"
+          />
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Valid n</th>
+                <th>Missing</th>
+                <th>Categories</th>
+                <th>Mode</th>
+                <th>Mode frequency</th>
+                <th>Mode %</th>
+                <th>Top categories</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categorical.map((c) => (
+                <tr key={c.name}>
+                  <td>
+                    <b>{c.name}</b>
+                  </td>
+                  <td>{c.valid.toLocaleString()}</td>
+                  <td>{c.missing.toLocaleString()}</td>
+                  <td>{c.unique.toLocaleString()}</td>
+                  <td>{c.mode ?? "—"}</td>
+                  <td>{c.modeFrequency?.toLocaleString() ?? "—"}</td>
+                  <td>{fmt(c.modePercentage)}%</td>
+                  <td>
+                    {c.topValues
+                      ?.slice(0, 3)
+                      .map((v) => `${v.label} (${fmt(v.percentage)}%)`)
+                      .join(", ") ?? "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {temporal.length > 0 && (
+        <div className="card table-card summary-block">
+          <CardHead
+            title="Datetime variables"
+            sub="Range and inferred granularity"
+          />
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Valid n</th>
+                <th>Missing</th>
+                <th>Earliest</th>
+                <th>Latest</th>
+                <th>Time span</th>
+                <th>Granularity</th>
+                <th>Invalid parse</th>
+              </tr>
+            </thead>
+            <tbody>
+              {temporal.map((c) => (
+                <tr key={c.name}>
+                  <td>
+                    <b>{c.name}</b>
+                  </td>
+                  <td>{c.valid.toLocaleString()}</td>
+                  <td>{c.missing}</td>
+                  <td>{c.earliest ?? "—"}</td>
+                  <td>{c.latest ?? "—"}</td>
+                  <td>{c.timeSpan ?? "—"}</td>
+                  <td>{c.granularity ?? "—"}</td>
+                  <td>{c.invalidParse}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {text.length > 0 && (
+        <div className="card table-card summary-block">
+          <CardHead title="Identifiers and text" sub="Limited profiling only" />
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Type</th>
+                <th>Valid n</th>
+                <th>Missing</th>
+                <th>Unique</th>
+                <th>Uniqueness</th>
+                <th>Min length</th>
+                <th>Median length</th>
+                <th>Max length</th>
+              </tr>
+            </thead>
+            <tbody>
+              {text.map((c) => (
+                <tr key={c.name}>
+                  <td>
+                    <b>{c.name}</b>
+                  </td>
+                  <td>{c.type}</td>
+                  <td>{c.valid.toLocaleString()}</td>
+                  <td>{c.missing}</td>
+                  <td>{c.unique.toLocaleString()}</td>
+                  <td>{fmt(c.uniquenessRatio * 100)}%</td>
+                  <td>{c.minTextLength ?? "—"}</td>
+                  <td>{c.medianTextLength ?? "—"}</td>
+                  <td>{c.maxTextLength ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

@@ -59,7 +59,7 @@ Uploads live in a temporary local session directory and expire after 30 minutes 
 - `docs/` — architecture notes
 - `demo-data/` — synthetic fixture
 
-Commercial license terms must be finalized before marketplace distribution. Third-party packages retain their respective licenses.
+StatDash first-party materials are proprietary and licensed commercially. Redistribution as a standalone starter kit or public source repository is prohibited. See the root [commercial license](LICENSE), [licensing guide](docs/LICENSING.md), and [third-party inventory](THIRD_PARTY_LICENSES.md).
 
 ## Release package
 
@@ -67,4 +67,4 @@ Create a validated source archive with `./scripts/package.ps1` on Windows or `./
 
 ## Documentation
 
-Start with [Quick Start](docs/QUICK_START.md), then see [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [API Guide](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Customization](docs/CUSTOMIZATION.md), [Extending StatDash](docs/EXTENDING.md), [Deployment](docs/DEPLOYMENT.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [FAQ](docs/FAQ.md).
+Start with [Quick Start](docs/QUICK_START.md), then see [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [API Guide](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Customization](docs/CUSTOMIZATION.md), [Extending StatDash](docs/EXTENDING.md), [Deployment](docs/DEPLOYMENT.md), [Licensing](docs/LICENSING.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [FAQ](docs/FAQ.md).

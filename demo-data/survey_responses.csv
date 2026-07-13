@@ -1,0 +1,17 @@
+respondent_id,submitted_at,age,satisfaction,recommend,department,feedback
+R-001,2026-02-01 09:12,24,5,true,Operations,Fast and easy to understand
+R-002,2026-02-01 09:34,31,4,true,Sales,Useful summary and clear charts
+R-003,2026-02-01 10:05,28,3,false,Finance,More export controls would help
+R-004,2026-02-01 10:28,,4,true,Operations,Simple workflow
+R-005,2026-02-01 11:02,45,5,true,Research,Transparent statistical notes
+R-006,2026-02-01 11:47,39,2,false,Sales,Needed more explanation
+R-007,2026-02-01 12:20,22,4,true,Research,Good data preview
+R-008,2026-02-01 13:01,36,,true,Finance,Report was easy to share
+R-009,2026-02-01 13:44,29,5,true,Operations,Very polished
+R-010,2026-02-01 14:16,52,3,false,Finance,Would like grouped summaries
+R-011,2026-02-01 15:03,34,4,true,Sales,Helpful warnings
+R-012,2026-02-01 15:31,27,5,true,Research,Clear normality wording
+R-013,2026-02-01 16:08,41,4,true,Operations,
+R-014,2026-02-01 16:42,30,3,false,Sales,Correlation needs context
+R-015,2026-02-01 17:11,26,5,true,Research,Excellent starter foundation
+

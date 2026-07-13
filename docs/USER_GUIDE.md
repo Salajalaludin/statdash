@@ -1,0 +1,10 @@
+# User guide
+
+1. Select a dataset and confirm delimiter, encoding, decimal/thousands separators, header row, missing tokens, and optional Excel sheet.
+2. Inspect the preview. StatDash never modifies uploaded values.
+3. Review semantic types and exclude identifiers or irrelevant columns.
+4. Set selected/excluded columns, significance level, correlation method, missing-data strategy, reproducible sampling, and category limits. Download the configuration JSON when needed.
+5. Inspect quality warnings and descriptive results.
+6. Use numeric, categorical, and datetime distributions, normality, correlation, and scatter diagnostics with displayed sample sizes and accessible data tables. Numeric histograms can be downloaded as SVG.
+7. Configure the report title, organization, optional PNG/JPEG logo, and sections, then export PDF or DOCX. Both formats include selected charts.
+8. Use New analysis to delete the current session immediately. Cancelling import review also deletes its temporary session. Otherwise access expires automatically.

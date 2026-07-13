@@ -1,0 +1,14 @@
+order_id,order_date,store,category,revenue,units_sold,discount,returned
+ORD-1001,2026-01-03,Central Square,Home,384.20,8,0.10,false
+ORD-1002,2026-01-03,Riverside,Electronics,829.50,3,0.05,false
+ORD-1003,2026-01-04,North Point,Grocery,146.80,14,0.15,false
+ORD-1004,2026-01-04,West Market,Fashion,272.40,6,0.20,true
+ORD-1005,2026-01-05,Central Square,Electronics,1240.00,5,0.00,false
+ORD-1006,2026-01-05,Harbor,Beauty,92.70,4,0.10,false
+ORD-1007,2026-01-06,Old Town,Sports,518.90,11,0.05,false
+ORD-1008,2026-01-07,Riverside,Home,341.10,9,,false
+ORD-1009,2026-01-07,North Point,Grocery,184.25,18,0.15,false
+ORD-1010,2026-01-08,Central Square,Fashion,4820.00,7,0.30,true
+ORD-1011,2026-01-08,Harbor,Electronics,742.30,2,0.00,false
+ORD-1012,2026-01-09,West Market,Home,,12,0.10,false
+

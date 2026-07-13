@@ -1,0 +1,147 @@
+import io
+import json
+import zipfile
+from datetime import UTC, datetime, timedelta
+
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from openpyxl import Workbook
+
+import app.main as main
+from app.storage import SessionStore
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    test_store = SessionStore(tmp_path / "sessions")
+    monkeypatch.setattr(main, "store", test_store)
+    with TestClient(main.app, raise_server_exceptions=False) as test_client:
+        yield test_client, test_store
+
+
+def upload_csv(client, content=b"value,group\n1,A\n2,A\n3,B\n100,B\n"):
+    return client.post("/api/v1/uploads/preview", files={"file": ("sample.csv", content, "text/csv")})
+
+
+def test_health_has_typed_envelope_and_request_id(client):
+    test_client, _ = client
+    response = test_client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert response.json()["data"]["version"] == "1.0.0"
+    assert response.headers["X-Request-ID"] == response.json()["requestId"]
+
+
+def test_csv_upload_and_analysis_use_real_rows(client):
+    test_client, _ = client
+    response = upload_csv(test_client)
+    assert response.status_code == 200
+    profile = response.json()["data"]
+    assert profile["rows"] == 4
+    analysis = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={})
+    assert analysis.status_code == 200
+    assert analysis.json()["data"]["profile"]["rows"] == 4
+    assert analysis.json()["data"]["distributions"][0]["valid_n"] == 4
+
+
+def test_encoded_path_traversal_is_rejected_without_deleting_storage(client):
+    test_client, test_store = client
+    assert test_client.delete("/api/v1/sessions/%2E").status_code == 404
+    assert test_client.delete("/api/v1/sessions/%2E%2E").status_code == 404
+    assert test_store.root.is_dir()
+    assert test_store.root.parent.is_dir()
+
+
+def test_expired_session_is_deleted_and_returns_410(client):
+    test_client, test_store = client
+    profile = upload_csv(test_client).json()["data"]
+    metadata_path = test_store.root / profile["sessionId"] / "session.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["expires_at"] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+    metadata_path.write_text(json.dumps(metadata))
+    response = test_client.get(f"/api/v1/sessions/{profile['sessionId']}")
+    assert response.status_code == 410
+    assert not metadata_path.parent.exists()
+
+
+def test_mime_mismatch_is_rejected(client):
+    test_client, _ = client
+    response = test_client.post("/api/v1/uploads/preview", files={"file": ("sample.csv", b"a\n1\n", "application/x-msdownload")})
+    assert response.status_code == 415
+    assert response.json()["error"]["code"] == "mime_mismatch"
+
+
+def test_latin1_csv_uses_documented_fallback(client):
+    test_client, _ = client
+    response = test_client.post("/api/v1/uploads/preview", files={"file": ("sample.csv", "name\nAndré\n".encode("latin-1"), "text/csv")})
+    assert response.status_code == 200
+    assert response.json()["data"]["parsingOptions"]["encoding"] == "cp1252"
+
+
+def test_xlsx_signature_and_sheet_parsing(client):
+    test_client, _ = client
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        pd.DataFrame({"score": [1, 2, 3]}).to_excel(writer, sheet_name="Scores", index=False)
+    response = test_client.post("/api/v1/uploads/preview", files={"file": ("sample.xlsx", buffer.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}, data={"sheet": "Scores"})
+    assert response.status_code == 200
+    assert response.json()["data"]["sheet"] == "Scores"
+
+
+def test_xlsx_duplicate_headers_are_preserved_and_renamed(client):
+    test_client, _ = client
+    workbook = Workbook(); sheet = workbook.active
+    sheet.append(["score", "score"]); sheet.append([1, 2]); sheet.append([3, 4])
+    buffer = io.BytesIO(); workbook.save(buffer)
+    response = test_client.post("/api/v1/uploads/preview", files={"file": ("duplicate.xlsx", buffer.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert response.status_code == 200
+    profile = response.json()["data"]
+    assert [item["name"] for item in profile["columnsProfile"]] == ["score", "score_2"]
+    assert "duplicate_columns" in {item["code"] for item in profile["warnings"]}
+
+
+def test_schema_override_changes_eligible_analysis_columns(client):
+    test_client, _ = client
+    profile = upload_csv(test_client).json()["data"]
+    updated = test_client.put(f"/api/v1/sessions/{profile['sessionId']}/schema", json={"overrides": {"value": "Identifier"}, "excluded": []})
+    assert updated.status_code == 200
+    analysis = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={}).json()["data"]
+    assert "value" not in analysis["correlation"]["columns"]
+    assert all(item["column"] != "value" for item in analysis["normality"])
+
+
+def test_configured_reports_are_downloadable(client):
+    test_client, _ = client
+    profile = upload_csv(test_client).json()["data"]
+    body = {"report": {"title": "Verified report", "includedSections": ["metadata", "descriptive", "limitations"]}, "analysis": {}}
+    pdf = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/pdf", json=body)
+    docx = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    assert docx.status_code == 200 and docx.content.startswith(b"PK")
+
+
+def test_docx_report_embeds_selected_charts(client):
+    test_client, _ = client
+    profile = upload_csv(test_client).json()["data"]
+    body = {"report": {"title": "Chart report", "includedSections": ["charts"]}, "analysis": {}}
+    response = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
+    with zipfile.ZipFile(io.BytesIO(response.content)) as document:
+        assert any(name.startswith("word/media/") for name in document.namelist())
+
+
+def test_analysis_returns_all_type_aware_chart_payloads(client):
+    test_client, _ = client
+    content = b"x,y,group,date\n1,2,A,2025-01-01\n2,4,A,2025-02-01\n3,6,B,2025-03-01\n4,8,B,2025-04-01\n"
+    profile = upload_csv(test_client, content).json()["data"]
+    result = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={}).json()["data"]
+    assert result["categoricalDistributions"][0]["column"] == "group"
+    assert result["datetimeDistributions"][0]["column"] == "date"
+    assert result["scatter"]["points"]
+
+
+def test_openapi_exposes_typed_analysis_contract(client):
+    test_client, _ = client
+    schema = test_client.get("/openapi.json").json()
+    response_schema = schema["paths"]["/api/v1/sessions/{session_id}/analysis"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "ApiEnvelope_AnalysisResult_" in response_schema["$ref"]

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+(cd frontend && npm ci)
+echo "StatDash is ready. Run scripts/start-dev.sh."

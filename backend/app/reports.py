@@ -1,0 +1,188 @@
+import base64
+from io import BytesIO
+from xml.sax.saxutils import escape
+
+from docx import Document
+from docx.shared import Inches, Pt
+from PIL import Image, ImageDraw
+from reportlab.graphics.shapes import Drawing, Rect, String
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Image as ReportImage, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from .schemas import ReportConfig
+
+
+def _fmt(value):
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        return f"{value:,.4g}"
+    return f"{value:,}" if isinstance(value, int) else str(value)
+
+
+def _table(rows, widths=None, repeat=1):
+    table = Table(rows, repeatRows=repeat, colWidths=widths)
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#173D35")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#D8E0DC")),
+        ("FONTSIZE", (0, 0), (-1, -1), 7), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F6F8F6")]),
+        ("PADDING", (0, 0), (-1, -1), 4),
+    ]))
+    return table
+
+
+def _histogram_drawing(histogram: list[dict], label: str) -> Drawing:
+    drawing = Drawing(470, 145); drawing.add(String(0, 132, escape(label), fontSize=9, fillColor=colors.HexColor("#173D35")))
+    maximum = max((item["count"] for item in histogram), default=1); width = 450 / max(1, len(histogram))
+    for index, item in enumerate(histogram):
+        height = 105 * item["count"] / maximum
+        drawing.add(Rect(index * width, 18, max(1, width - 1), height, fillColor=colors.HexColor("#219B80"), strokeColor=None))
+    drawing.add(String(0, 3, _fmt(histogram[0]["start"]) if histogram else "", fontSize=6, fillColor=colors.grey))
+    drawing.add(String(420, 3, _fmt(histogram[-1]["end"]) if histogram else "", fontSize=6, fillColor=colors.grey))
+    return drawing
+
+
+def _histogram_png(histogram: list[dict], label: str) -> BytesIO:
+    image = Image.new("RGB", (1200, 520), "white")
+    draw = ImageDraw.Draw(image)
+    draw.text((65, 28), label, fill="#173D35")
+    left, top, right, bottom = 65, 85, 1140, 440
+    draw.line((left, bottom, right, bottom), fill="#83918D", width=2)
+    maximum = max((item["count"] for item in histogram), default=1)
+    width = (right - left) / max(1, len(histogram))
+    for index, item in enumerate(histogram):
+        height = (bottom - top) * item["count"] / maximum
+        x0 = left + index * width
+        draw.rectangle((x0, bottom - height, x0 + max(2, width - 3), bottom), fill="#219B80")
+    if histogram:
+        draw.text((left, bottom + 20), _fmt(histogram[0]["start"]), fill="#667873")
+        draw.text((right - 90, bottom + 20), _fmt(histogram[-1]["end"]), fill="#667873")
+    output = BytesIO()
+    image.save(output, format="PNG", optimize=True)
+    output.seek(0)
+    return output
+
+
+def _logo_bytes(data_url: str | None) -> BytesIO | None:
+    if not data_url:
+        return None
+    try:
+        content = base64.b64decode(data_url.split(",", 1)[1], validate=True)
+    except (ValueError, TypeError):
+        return None
+    if len(content) > 1_000_000 or not content.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
+        return None
+    return BytesIO(content)
+
+
+def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
+    profile = analysis["profile"]; sections = set(report.includedSections); output = BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=A4, rightMargin=16*mm, leftMargin=16*mm, topMargin=17*mm, bottomMargin=17*mm)
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontSize=27, leading=33, textColor=colors.HexColor("#173D35"), alignment=TA_CENTER, spaceAfter=10))
+    styles.add(ParagraphStyle(name="Muted", parent=styles["BodyText"], fontSize=8.5, textColor=colors.HexColor("#667873"), leading=13))
+    organization = escape(report.organization or "StatDash")
+    story = [Spacer(1, 25*mm)]
+    logo = _logo_bytes(report.logoDataUrl)
+    if logo:
+        story += [ReportImage(logo, width=38*mm, height=38*mm, kind="proportional"), Spacer(1, 5*mm)]
+    story += [Paragraph(organization.upper(), styles["Heading3"]), Paragraph(escape(report.title), styles["CoverTitle"]), Paragraph(escape(report.subtitle), styles["Heading2"]), Spacer(1, 10*mm)]
+    if report.preparedFor:
+        story.append(Paragraph(f"Prepared for {escape(report.preparedFor)}", styles["Muted"]))
+    story += [Paragraph(f"Generated {escape(profile['analyzedAt'])} · StatDash v1.0.0", styles["Muted"]), PageBreak()]
+    if "metadata" in sections:
+        story += [Paragraph("Dataset metadata", styles["Heading1"]), Paragraph("Automated exploratory analysis. Findings require contextual review and do not replace expert judgment.", styles["Muted"]), Spacer(1, 4*mm)]
+        meta = [["Rows", f"{profile['rows']:,}"], ["Columns", profile["columns"]], ["Missing cells", f"{profile['missingCells']:,}"], ["Duplicate rows", f"{profile['duplicates']:,}"], ["Memory estimate", profile["memory"]], ["Source", escape(profile["filename"])] ]
+        story += [_table([["Field", "Value"]] + meta, [48*mm, 112*mm]), Spacer(1, 7*mm), Paragraph("Analysis configuration", styles["Heading2"])]
+        config_rows = [["Setting", "Value"]] + [[escape(str(key)), escape(str(value))] for key, value in analysis["config"].items()]
+        story += [_table(config_rows, [55*mm, 105*mm]), Spacer(1, 7*mm)]
+    if "quality" in sections:
+        story.append(Paragraph("Data-quality summary", styles["Heading1"]))
+        quality_rows = [["Severity", "Finding", "Detail"]] + [[item["severity"], escape(item["title"]), escape(item["detail"])] for item in profile["warnings"]]
+        story += [_table(quality_rows, [20*mm, 43*mm, 97*mm]), Spacer(1, 7*mm)]
+    if "types" in sections:
+        story.append(Paragraph("Column-type summary", styles["Heading1"]))
+        counts: dict[str, int] = {}
+        for column in profile["columnsProfile"]:
+            counts[column["type"]] = counts.get(column["type"], 0) + 1
+        story += [_table([["Semantic type", "Columns"]] + [[escape(key), value] for key, value in sorted(counts.items())], [110*mm, 50*mm]), Spacer(1, 7*mm)]
+    if "descriptive" in sections:
+        story.append(Paragraph("Descriptive statistics", styles["Heading1"]))
+        rows = [["Variable", "Type", "Valid n", "Missing", "Mean", "Median", "Std. dev.", "Min", "Max"]]
+        rows += [[escape(c["name"]), c["type"], c["valid"], c["missing"], _fmt(c.get("mean")), _fmt(c.get("median")), _fmt(c.get("std")), _fmt(c.get("min")), _fmt(c.get("max"))] for c in profile["columnsProfile"]]
+        story += [_table(rows, [27*mm,26*mm,15*mm,15*mm,17*mm,17*mm,17*mm,16*mm,16*mm]), Spacer(1, 7*mm)]
+    if "missingness" in sections:
+        story.append(Paragraph("Missing-value report", styles["Heading1"]))
+        rows = [["Column", "Valid", "Missing", "Missing %", "Strategy"]] + [[escape(c["name"]), c["valid"], c["missing"], _fmt(c["missingPct"]), analysis["config"]["missingStrategy"]] for c in profile["columnsProfile"]]
+        story += [_table(rows, [50*mm,24*mm,24*mm,24*mm,38*mm]), Spacer(1, 7*mm)]
+    if "outliers" in sections:
+        eligible = [c for c in profile["columnsProfile"] if c.get("outliers") is not None]
+        story.append(Paragraph("Outlier diagnostics", styles["Heading1"]))
+        rows = [["Column", "IQR", "Lower fence", "Upper fence", "Outliers", "%"]] + [[escape(c["name"]), _fmt(c.get("iqr")), _fmt(c.get("lowerFence")), _fmt(c.get("upperFence")), _fmt(c.get("outliers")), _fmt(c.get("outlierPct"))] for c in eligible]
+        story += [_table(rows, [45*mm,24*mm,29*mm,29*mm,20*mm,13*mm]), Paragraph("The IQR rule is exploratory and does not prove that a value is invalid.", styles["Muted"]), Spacer(1, 7*mm)]
+    if "normality" in sections:
+        story.append(Paragraph("Normality results", styles["Heading1"]))
+        rows = [["Column", "Tested n", "W", "p-value", "α", "Decision"]] + [[escape(item["column"]), item.get("tested_n", "—"), _fmt(item.get("statistic")), _fmt(item.get("p_value")), _fmt(item.get("alpha")), item.get("decision", "Not eligible")] for item in analysis["normality"]]
+        story += [_table(rows, [48*mm,23*mm,22*mm,25*mm,17*mm,25*mm]), Paragraph("Tests are interpreted alongside visual diagnostics; failure to reject does not prove normality.", styles["Muted"]), Spacer(1, 6*mm)]
+    if "correlation" in sections:
+        corr = analysis["correlation"]; story.append(Paragraph(f"Correlation results — {corr['method'].title()}", styles["Heading1"]))
+        rows = [["Variable pair", "Coefficient", "p-value", "Pairwise n"]] + [[f"{escape(item['left'])} / {escape(item['right'])}", _fmt(item["coefficient"]), _fmt(item["p_value"]), item["n"]] for item in corr["relationships"]]
+        story += [_table(rows, [82*mm,27*mm,25*mm,26*mm]), Paragraph("Correlation is exploratory and does not establish causation.", styles["Muted"]), Spacer(1, 6*mm)]
+    if "charts" in sections and analysis["distributions"]:
+        story.append(Paragraph("Selected charts", styles["Heading1"]))
+        for item in analysis["distributions"][:5]:
+            story += [_histogram_drawing(item["histogram"], f"{item['column']} distribution · n={item['valid_n']}"), Spacer(1, 3*mm)]
+    if "limitations" in sections:
+        story += [Paragraph("Warnings, limitations, and statistical disclaimer", styles["Heading1"]), Paragraph("This report provides automated exploratory summaries. Results depend on assumptions, data quality, configuration, and missing-data handling. Correlation does not establish causation, normality tests do not prove a distribution, and IQR outliers are not necessarily invalid values.", styles["Muted"])]
+    doc.build(story); return output.getvalue()
+
+
+def render_docx(analysis: dict, report: ReportConfig) -> bytes:
+    profile = analysis["profile"]; sections = set(report.includedSections); output = BytesIO(); document = Document()
+    section = document.sections[0]; section.top_margin = Inches(.7); section.bottom_margin = Inches(.7)
+    logo = _logo_bytes(report.logoDataUrl)
+    if logo: document.add_picture(logo, width=Inches(1.25))
+    document.add_heading(report.title, 0); document.add_paragraph(report.subtitle, style="Subtitle")
+    if report.organization: document.add_paragraph(report.organization)
+    if report.preparedFor: document.add_paragraph(f"Prepared for {report.preparedFor}")
+    document.add_paragraph(f"Generated {profile['analyzedAt']} · StatDash v1.0.0")
+    def add_table(headers, rows):
+        table = document.add_table(rows=1, cols=len(headers)); table.style = "Light Shading Accent 1"
+        for cell, value in zip(table.rows[0].cells, headers): cell.text = str(value)
+        for row in rows:
+            for cell, value in zip(table.add_row().cells, row): cell.text = _fmt(value)
+    if "metadata" in sections:
+        document.add_heading("Dataset metadata", 1); add_table(["Field", "Value"], [["Rows", profile["rows"]], ["Columns", profile["columns"]], ["Missing cells", profile["missingCells"]], ["Duplicate rows", profile["duplicates"]], ["Source", profile["filename"]]])
+        document.add_heading("Analysis configuration", 2); add_table(["Setting", "Value"], analysis["config"].items())
+    if "quality" in sections:
+        document.add_heading("Data-quality summary", 1); add_table(["Severity", "Finding", "Detail"], [[w["severity"], w["title"], w["detail"]] for w in profile["warnings"]])
+    if "types" in sections:
+        counts: dict[str, int] = {}
+        for column in profile["columnsProfile"]: counts[column["type"]] = counts.get(column["type"], 0) + 1
+        document.add_heading("Column-type summary", 1); add_table(["Semantic type", "Columns"], sorted(counts.items()))
+    if "descriptive" in sections:
+        document.add_heading("Descriptive statistics", 1); add_table(["Variable", "Type", "Valid n", "Missing", "Mean", "Median", "Std. dev.", "Min", "Max"], [[c["name"], c["type"], c["valid"], c["missing"], c.get("mean"), c.get("median"), c.get("std"), c.get("min"), c.get("max")] for c in profile["columnsProfile"]])
+    if "missingness" in sections:
+        document.add_heading("Missing-value report", 1); add_table(["Column", "Valid", "Missing", "Missing %"], [[c["name"], c["valid"], c["missing"], c["missingPct"]] for c in profile["columnsProfile"]])
+    if "outliers" in sections:
+        document.add_heading("Outlier diagnostics", 1); add_table(["Column", "IQR", "Lower fence", "Upper fence", "Outliers", "%"], [[c["name"], c.get("iqr"), c.get("lowerFence"), c.get("upperFence"), c.get("outliers"), c.get("outlierPct")] for c in profile["columnsProfile"] if c.get("outliers") is not None])
+    if "normality" in sections:
+        document.add_heading("Normality results", 1); add_table(["Column", "Tested n", "W", "p-value", "α", "Decision"], [[r["column"], r.get("tested_n"), r.get("statistic"), r.get("p_value"), r.get("alpha"), r.get("decision", "Not eligible")] for r in analysis["normality"]])
+    if "correlation" in sections:
+        document.add_heading("Correlation results", 1); add_table(["Variable pair", "Coefficient", "p-value", "Pairwise n"], [[f"{r['left']} / {r['right']}", r["coefficient"], r["p_value"], r["n"]] for r in analysis["correlation"]["relationships"]])
+    if "charts" in sections and analysis["distributions"]:
+        document.add_heading("Selected charts", 1)
+        for item in analysis["distributions"][:5]:
+            label = f"{item['column']} distribution · n={item['valid_n']}"
+            document.add_picture(_histogram_png(item["histogram"], label), width=Inches(6.5))
+            document.add_paragraph(label)
+    if "limitations" in sections:
+        document.add_heading("Warnings, limitations, and disclaimer", 1); p = document.add_paragraph("Automated exploratory output does not replace expert judgment. Correlation does not establish causation; normality tests do not prove a distribution; IQR outliers are not necessarily invalid values.")
+        for run in p.runs: run.font.size = Pt(9)
+    document.save(output); return output.getvalue()

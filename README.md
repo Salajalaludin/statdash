@@ -69,4 +69,4 @@ For CodeCanyon, run `python scripts/package_release.py --channel codecanyon`. Th
 
 ## Documentation
 
-Start with [Quick Start](docs/QUICK_START.md), then see [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [API Guide](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Customization](docs/CUSTOMIZATION.md), [Extending StatDash](docs/EXTENDING.md), [Deployment](docs/DEPLOYMENT.md), [Licensing](docs/LICENSING.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [FAQ](docs/FAQ.md).
+Start with [Quick Start](docs/QUICK_START.md), then see [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [API Guide](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Customization](docs/CUSTOMIZATION.md), [Extending StatDash](docs/EXTENDING.md), [Deployment](docs/DEPLOYMENT.md), [Dependency Policy](docs/DEPENDENCIES.md), [Security](SECURITY.md), [Licensing](docs/LICENSING.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [FAQ](docs/FAQ.md).

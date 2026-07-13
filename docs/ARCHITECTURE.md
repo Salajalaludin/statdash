@@ -4,7 +4,7 @@ The frontend owns interaction and visualization. `App.tsx` is a small flow coord
 
 - `profiling.py` infers semantic types and creates deterministic summaries.
 - `analysis.py` contains normality and correlation functions.
-- `storage.py` manages temporary anonymous sessions.
+- `storage.py` manages temporary anonymous sessions using atomic JSON metadata and compressed JSON Table dataset frames. It intentionally avoids executable pickle deserialization.
 - `reports.py` renders canonical results to PDF and DOCX.
 - `main.py` validates transport concerns and exposes the API.
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import httpx
+import httpx2
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +13,7 @@ BASE = "http://127.0.0.1:5173"
 
 
 def main() -> None:
-    with httpx.Client(timeout=45) as client:
+    with httpx2.Client(timeout=45) as client:
         frontend = client.get(f"{BASE}/")
         frontend.raise_for_status()
         assert '<div id="root"></div>' in frontend.text

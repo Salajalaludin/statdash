@@ -12,15 +12,20 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "THIRD_PARTY_INVENTORY.md"
 
 PYTHON_LICENSES = {
+    "annotated-doc": "MIT",
     "annotated-types": "MIT", "anyio": "MIT", "certifi": "MPL-2.0",
     "chardet": "0BSD", "click": "BSD-3-Clause", "colorama": "BSD-3-Clause",
+    "charset-normalizer": "MIT", "defusedxml": "PSF-2.0",
     "et_xmlfile": "MIT", "fastapi": "MIT", "h11": "MIT",
-    "httpcore": "BSD-3-Clause", "httptools": "MIT", "httpx": "BSD-3-Clause",
+    "httpcore": "BSD-3-Clause", "httpcore2": "BSD-3-Clause", "httptools": "MIT",
+    "httpx": "BSD-3-Clause", "httpx2": "BSD-3-Clause",
+    "truststore": "MIT",
     "idna": "BSD-3-Clause", "iniconfig": "MIT", "lxml": "BSD-3-Clause",
     "numpy": "BSD-3-Clause", "openpyxl": "MIT",
     "packaging": "Apache-2.0 OR BSD-2-Clause", "pandas": "BSD-3-Clause",
     "pillow": "MIT-CMU", "pluggy": "MIT", "pydantic": "MIT",
     "pydantic-settings": "MIT", "pydantic_core": "MIT", "pytest": "MIT",
+    "pygments": "BSD-2-Clause",
     "python-dateutil": "BSD-3-Clause OR Apache-2.0", "python-docx": "MIT",
     "python-dotenv": "BSD-3-Clause", "python-multipart": "Apache-2.0",
     "pytz": "MIT", "pyyaml": "MIT", "reportlab": "BSD-3-Clause",

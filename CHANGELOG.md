@@ -15,3 +15,5 @@
 - Hardened the direct commercial agreement with explicit project boundaries, client transfer, checkout acceptance, contractor cleanup, payment reversal, indemnity, Indonesian governing law, and non-retroactivity terms.
 - Separated direct/Gumroad rights from marketplace-provided licenses, removed the implicit Agency allowance, and added a required Purchase Record template.
 - Locked the complete backend dependency graph and added a generated transitive third-party inventory.
+- Refreshed the Python stack to current stable releases, including pandas 3, NumPy 2.5, SciPy 1.18, FastAPI 0.139, Uvicorn 0.51, and ReportLab 5, with migration regression coverage.
+- Replaced local pickle session frames with atomic compressed JSON Table storage, added XML parser hardening, and documented the concrete StatDash deployment threat model.

@@ -44,7 +44,9 @@ class SessionStore:
     def save(self, session_id: str, frame: pd.DataFrame, profile: dict, *, parsing_options: dict | None = None) -> None:
         folder = self._folder(session_id)
         folder.mkdir(parents=False, exist_ok=False)
-        frame.to_pickle(folder / "data.pkl")
+        temporary_frame = folder / "data.json.gz.tmp"
+        frame.to_json(temporary_frame, orient="table", date_format="iso", compression="gzip")
+        temporary_frame.replace(folder / "data.json.gz")
         now = datetime.now(UTC)
         metadata = {
             "session_id": session_id,
@@ -75,10 +77,10 @@ class SessionStore:
 
     def get_frame(self, session_id: str) -> pd.DataFrame:
         folder, _ = self._active_metadata(session_id)
-        path = folder / "data.pkl"
+        path = folder / "data.json.gz"
         if not path.is_file():
             raise KeyError(session_id)
-        return pd.read_pickle(path)
+        return pd.read_json(path, orient="table", compression="gzip")
 
     def get_metadata(self, session_id: str) -> dict:
         _, metadata = self._active_metadata(session_id)

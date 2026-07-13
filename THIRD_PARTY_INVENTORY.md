@@ -8,49 +8,51 @@ Platform markers can cause operating-system-specific Python packages to be skipp
 
 | Package | Version | License |
 |---|---:|---|
+| annotated-doc | 0.0.4 | MIT |
 | annotated-types | 0.7.0 | MIT |
 | anyio | 4.14.2 | MIT |
-| certifi | 2026.6.17 | MPL-2.0 |
-| chardet | 7.4.3 | 0BSD |
+| charset-normalizer | 3.4.9 | MIT |
 | click | 8.4.2 | BSD-3-Clause |
 | colorama | 0.4.6 | BSD-3-Clause |
+| defusedxml | 0.7.1 | PSF-2.0 |
 | et_xmlfile | 2.0.0 | MIT |
-| fastapi | 0.115.6 | MIT |
+| fastapi | 0.139.0 | MIT |
 | h11 | 0.16.0 | MIT |
-| httpcore | 1.0.9 | BSD-3-Clause |
+| httpcore2 | 2.5.0 | BSD-3-Clause |
 | httptools | 0.8.0 | MIT |
-| httpx | 0.28.1 | BSD-3-Clause |
+| httpx2 | 2.5.0 | BSD-3-Clause |
 | idna | 3.18 | BSD-3-Clause |
 | iniconfig | 2.3.0 | MIT |
 | lxml | 6.1.1 | BSD-3-Clause |
-| numpy | 2.2.1 | BSD-3-Clause |
+| numpy | 2.5.1 | BSD-3-Clause |
 | openpyxl | 3.1.5 | MIT |
 | packaging | 26.2 | Apache-2.0 OR BSD-2-Clause |
-| pandas | 2.2.3 | BSD-3-Clause |
-| pillow | 11.1.0 | MIT-CMU |
+| pandas | 3.0.3 | BSD-3-Clause |
+| pillow | 12.3.0 | MIT-CMU |
 | pluggy | 1.6.0 | MIT |
 | pydantic | 2.13.4 | MIT |
-| pydantic-settings | 2.7.1 | MIT |
+| pydantic-settings | 2.14.2 | MIT |
 | pydantic_core | 2.46.4 | MIT |
-| pytest | 8.3.4 | MIT |
+| Pygments | 2.20.0 | BSD-2-Clause |
+| pytest | 9.1.1 | MIT |
 | python-dateutil | 2.9.0.post0 | BSD-3-Clause OR Apache-2.0 |
-| python-docx | 1.1.2 | MIT |
+| python-docx | 1.2.0 | MIT |
 | python-dotenv | 1.2.2 | BSD-3-Clause |
-| python-multipart | 0.0.20 | Apache-2.0 |
-| pytz | 2026.2 | MIT |
+| python-multipart | 0.0.32 | Apache-2.0 |
 | PyYAML | 6.0.3 | MIT |
-| reportlab | 4.2.5 | BSD-3-Clause |
-| scipy | 1.15.0 | BSD-3-Clause |
+| reportlab | 5.0.0 | BSD-3-Clause |
+| scipy | 1.18.0 | BSD-3-Clause |
 | six | 1.17.0 | MIT |
-| starlette | 0.41.3 | BSD-3-Clause |
+| starlette | 1.3.1 | BSD-3-Clause |
+| truststore | 0.10.4 | MIT |
 | typing-inspection | 0.4.2 | MIT |
 | typing_extensions | 4.16.0 | PSF-2.0 |
 | tzdata | 2026.3 | Apache-2.0 |
-| uvicorn | 0.34.0 | BSD-3-Clause |
+| uvicorn | 0.51.0 | BSD-3-Clause |
 | uvloop | 0.22.1 | MIT AND Apache-2.0 |
 | watchfiles | 1.2.0 | MIT |
 | websockets | 16.1 | BSD-3-Clause |
-| xlrd | 2.0.1 | BSD-3-Clause |
+| xlrd | 2.0.2 | BSD-3-Clause |
 
 ## npm
 

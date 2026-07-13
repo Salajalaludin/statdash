@@ -23,6 +23,7 @@ REQUIRED = [
     "docs/QUICK_START.md", "docs/DEPLOYMENT.md", "docs/API.md", "docs/LICENSING.md",
     "docs/LICENSE_CERTIFICATE_TEMPLATE.md",
     "docs/CODECANYON_LICENSE_NOTICE.txt",
+    "docs/DEPENDENCIES.md",
 ]
 EXCLUDED_PARTS = {
     ".git", ".venv", "node_modules", "dist", "release", "__pycache__",

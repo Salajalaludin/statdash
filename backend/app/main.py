@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -22,22 +22,24 @@ from .schemas import AnalysisConfig, AnalysisResult, ApiEnvelope, CorrelationReq
 from .storage import SessionExpiredError, store
 
 
-async def cleanup_loop() -> None:
-    while True:
-        await asyncio.sleep(settings.cleanup_interval_seconds)
-        await asyncio.to_thread(store.cleanup)
+async def cleanup_loop(stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=settings.cleanup_interval_seconds)
+        except TimeoutError:
+            await asyncio.to_thread(store.cleanup)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     store.cleanup()
-    task = asyncio.create_task(cleanup_loop())
+    stop = asyncio.Event()
+    task = asyncio.create_task(cleanup_loop(stop))
     try:
         yield
     finally:
-        task.cancel()
-        with suppress(asyncio.CancelledError):
-            await task
+        stop.set()
+        await task
 
 
 app = FastAPI(title=settings.app_name, version=settings.app_version, description="Responsible statistical profiling for tabular data.", lifespan=lifespan)

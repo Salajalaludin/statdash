@@ -15,6 +15,12 @@ def test_unique_datetime_strings_are_detected_before_generic_identifiers():
     assert infer_type(series) == "Datetime"
 
 
+def test_pandas_3_string_dtype_is_profiled_as_categorical():
+    series = pd.Series(["North", "South", "North"], name="region")
+    assert str(series.dtype) == "str"
+    assert infer_type(series) == "Categorical"
+
+
 def test_identifier_name_is_detected_and_excluded_by_type_map():
     frame = pd.DataFrame({"record_id": range(40), "score": np.linspace(1.1, 8.9, 40), "result": np.linspace(2, 20, 40)})
     profile = build_profile(frame, "fixture.csv", "00000000-0000-4000-8000-000000000000")

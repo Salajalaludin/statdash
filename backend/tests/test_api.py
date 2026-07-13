@@ -5,19 +5,41 @@ from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
+from anyio import run
+from httpx2 import ASGITransport, AsyncClient
 from openpyxl import Workbook
 
 import app.main as main
 from app.storage import SessionStore
 
 
+class ApiClient:
+    def request(self, method: str, url: str, **kwargs):
+        async def send():
+            transport = ASGITransport(app=main.app)
+            async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+                return await client.request(method, url, **kwargs)
+
+        return run(send)
+
+    def get(self, url: str, **kwargs):
+        return self.request("GET", url, **kwargs)
+
+    def post(self, url: str, **kwargs):
+        return self.request("POST", url, **kwargs)
+
+    def put(self, url: str, **kwargs):
+        return self.request("PUT", url, **kwargs)
+
+    def delete(self, url: str, **kwargs):
+        return self.request("DELETE", url, **kwargs)
+
+
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     test_store = SessionStore(tmp_path / "sessions")
     monkeypatch.setattr(main, "store", test_store)
-    with TestClient(main.app, raise_server_exceptions=False) as test_client:
-        yield test_client, test_store
+    yield ApiClient(), test_store
 
 
 def upload_csv(client, content=b"value,group\n1,A\n2,A\n3,B\n100,B\n"):
@@ -43,6 +65,16 @@ def test_csv_upload_and_analysis_use_real_rows(client):
     assert analysis.status_code == 200
     assert analysis.json()["data"]["profile"]["rows"] == 4
     assert analysis.json()["data"]["distributions"][0]["valid_n"] == 4
+
+
+def test_session_uses_safe_json_storage(client):
+    test_client, test_store = client
+    profile = upload_csv(test_client).json()["data"]
+    folder = test_store.root / profile["sessionId"]
+    assert (folder / "data.json.gz").is_file()
+    assert not (folder / "data.pkl").exists()
+    restored = test_store.get_frame(profile["sessionId"])
+    assert restored["value"].tolist() == [1, 2, 3, 100]
 
 
 def test_encoded_path_traversal_is_rejected_without_deleting_storage(client):

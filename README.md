@@ -37,7 +37,7 @@ chmod +x scripts/*.sh
 - temporary UUID sessions with enforced expiry, scheduled cleanup, and safe deletion
 - preview-before-analysis, semantic type override, exclusions, missingness, duplicates, and type-aware profiles
 - exploratory IQR outlier diagnostics
-- Shapiro–Wilk workflow with reproducible sampling
+- Shapiro-Wilk workflow with reproducible sampling
 - Pearson and Spearman correlation with pairwise sample sizes
 - configured PDF and DOCX reports from the canonical analysis result
 - responsive light and dark analytical workspace
@@ -53,17 +53,19 @@ Uploads live in a temporary local session directory and expire after 30 minutes 
 
 ## Structure
 
-- `frontend/` — React + TypeScript + Vite
-- `backend/` — FastAPI, pandas, SciPy, PDF/DOCX reports
-- `scripts/` — Windows and Unix setup helpers
-- `docs/` — architecture notes
-- `demo-data/` — synthetic fixture
+- `frontend/` - React + TypeScript + Vite
+- `backend/` - FastAPI, pandas, SciPy, PDF/DOCX reports
+- `scripts/` - Windows and Unix setup helpers
+- `docs/` - architecture notes
+- `demo-data/` - synthetic fixture
 
-StatDash first-party materials are proprietary and licensed commercially. Redistribution as a standalone starter kit or public source repository is prohibited. See the root [commercial license](LICENSE), [licensing guide](docs/LICENSING.md), and [third-party inventory](THIRD_PARTY_LICENSES.md).
+StatDash first-party materials are proprietary. Direct and qualifying Gumroad sales use the root [Direct Commercial License](LICENSE); marketplace-provided licenses such as Envato/CodeCanyon apply exclusively when identified by the marketplace Purchase Record. Redistribution as a standalone starter kit or public source repository is prohibited under the direct license. See the [licensing guide](docs/LICENSING.md), [third-party notice](THIRD_PARTY_LICENSES.md), and [complete dependency inventory](THIRD_PARTY_INVENTORY.md).
 
 ## Release package
 
-Create a validated source archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks required product files and version alignment, excludes dependencies, caches, temporary sessions, secrets, and build output, then writes `release/statdash-v1.0.0-source.zip`.
+Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.0.0-direct-source.zip`.
+
+For CodeCanyon, run `python scripts/package_release.py --channel codecanyon`. That archive replaces the direct agreement with the channel-specific purchase notice and omits the direct license-certificate template.
 
 ## Documentation
 

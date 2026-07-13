@@ -1,4 +1,4 @@
-# Third-party license inventory
+# Third-party license notice
 
 Direct dependencies included by StatDash v1.0.0:
 
@@ -23,4 +23,6 @@ Direct dependencies included by StatDash v1.0.0:
 | pytest | 8.3.4 | MIT |
 | HTTPX | 0.28.1 | BSD-3-Clause |
 
-The lockfile and Python requirements are the source of truth for exact shipped versions. Before marketplace distribution, include the complete transitive license report and reproduce copyright notices required by each package. The StatDash commercial license does not replace or restrict the license rights granted by these third-party authors. No third-party images, datasets, or remote fonts are bundled.
+The complete resolved dependency list is generated in [THIRD_PARTY_INVENTORY.md](THIRD_PARTY_INVENTORY.md) from the npm lockfile and Python lockfile. The source archive does not bundle installed dependency folders, wheels, container images, or compiled frontend output. If a later distribution includes compiled assets or a container image, regenerate notices for that exact artifact and include every copyright or license text required by its authors.
+
+The StatDash commercial license does not replace or restrict rights granted by third-party authors. No third-party images, datasets, or remote fonts are bundled. Dependency metadata must be reviewed again whenever either lockfile changes.

@@ -1503,35 +1503,39 @@ Recommended commercial tiers:
 
 ### Solo / Single Project License
 
-- use in one end product or internal project;
+- use in one end product for the buyer or one named client, but not both;
 - modification allowed;
+- development, staging, backup, and production instances for the same product count as one product;
+- permanent client handoff transfers the project license and prohibits reuse by the original buyer;
 - resale of the starter kit itself prohibited;
 - redistribution of source as a competing template prohibited.
 
 ### Agency / Multi-Project License
 
-- use across multiple client projects;
+- use only for the positive project allowance written in the Purchase Record;
 - modification and white-labeling allowed;
+- each client implementation or white-label copy consumes one project;
 - redistribution as a standalone starter kit prohibited;
 - source may be delivered only as part of a licensed client end product.
 
-The final license text should be reviewed for consistency with included open-source dependencies and local law.
+Direct and Gumroad checkout must link the exact license version, require affirmative acceptance, and preserve the acceptance record. The seller's legal address and legal notice email must appear in the Purchase Record. Qualified Indonesian counsel should review the final seller identity, consumer terms, and checkout implementation.
 
 ## 22.2 CodeCanyon
 
-Use the platform’s applicable Regular and Extended License terms. Do not insert custom terms that conflict with the marketplace license.
+Use the platform's applicable Regular or Extended License exclusively. Do not combine it with the direct agreement or advertise the direct Agency allowance as included. Build the dedicated CodeCanyon archive so its root notice points to the buyer's Envato Purchase Record.
 
 ## 22.3 Dependency licensing
 
-Before release:
+For every source release:
 
 - inventory all direct and bundled dependencies;
-- record license type;
+- lock and record the complete resolved dependency graph and license metadata;
 - verify commercial use;
 - verify redistribution rights;
 - preserve required notices;
 - replace any incompatible asset;
-- document preview-only assets separately.
+- document preview-only assets separately;
+- regenerate artifact-specific notices if compiled assets, installed packages, wheels, or container images are distributed.
 
 ---
 

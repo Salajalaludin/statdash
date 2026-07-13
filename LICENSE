@@ -1,91 +1,142 @@
-STATDASH COMMERCIAL LICENSE AGREEMENT
-Version 1.0 — 13 July 2026
+STATDASH DIRECT COMMERCIAL LICENSE AGREEMENT
+Version 1.1 - 13 July 2026
 
 Copyright (c) 2026 Sala Jalaludin. All rights reserved.
 
-This Commercial License Agreement (the "Agreement") governs use of the
-StatDash source-code starter kit, including its original source code,
-documentation, designs, demo data, and other first-party materials
-(collectively, the "Product"). By downloading, copying, installing, or using
-the Product, the person or legal entity identified by the purchase record
-("Licensee") accepts this Agreement.
+IMPORTANT: This Agreement applies only to a purchase made directly from the
+Licensor or through a sales channel whose Purchase Record expressly identifies
+this Agreement. A purchase made under a marketplace-provided license, including
+an Envato/CodeCanyon Regular or Extended License, is governed by that
+marketplace-provided license instead of this Agreement.
 
-This Agreement is a commercial license, not an open-source license.
+This Direct Commercial License Agreement (the "Agreement") governs the
+StatDash source-code starter kit and its original source code, documentation,
+designs, demo data, and other first-party materials (collectively, the
+"Product"). Open-source and other third-party components are excluded from the
+definition of Product and remain subject to their own terms.
 
-1. LICENSE EVIDENCE AND SCOPE
+By affirmatively accepting these terms at checkout, purchasing a license whose
+Purchase Record references this Agreement, or downloading, installing, copying,
+or using the Product after receiving these terms, the person or legal entity
+identified in the Purchase Record ("Licensee") agrees to be bound by this
+Agreement. If that person accepts for an entity, that person represents that
+they have authority to bind the entity. If Licensee does not agree, Licensee
+must not download, install, copy, or use the Product.
 
-The applicable license tier and any additional scope are stated on the order
-receipt, invoice, license certificate, or marketplace purchase record
-(collectively, the "Purchase Record"). If the Purchase Record does not state a
-different tier, the Single Project Commercial License applies.
+This Agreement is a proprietary commercial license, not an open-source license.
 
-1.1 Single Project Commercial License
+1. DEFINITIONS AND PURCHASE RECORD
 
-Licensee may use, modify, and deploy the Product as part of one End Product for
-Licensee or for one client. An "End Product" is a distinct website,
-application, dashboard, or internal system that incorporates the Product and
-provides functionality beyond redistribution of the Product itself.
+1.1 "End Product" means one distinct website, application, dashboard, SaaS
+product, or internal system that:
 
-1.2 Agency Commercial License
+a. incorporates the Product as part of a larger implementation materially
+   customized for its intended purpose; and
+b. does not expose the Product or a substantial portion of it for independent
+   extraction, reuse, or redistribution.
 
-An Agency Commercial License permits the number of End Products stated in the
-Purchase Record. If no number is stated, it permits up to ten End Products.
-Each client deployment counts as one End Product.
+Development, testing, staging, backup, disaster-recovery, and production
+instances used solely for the same End Product are one End Product. Separate
+client implementations, white-label copies, independently marketed products,
+and independent SaaS offerings are separate End Products. Multiple tenants of
+one centrally operated SaaS offering are one End Product, provided tenants do
+not receive reusable Product source code or separately deployable copies.
 
-1.3 Marketplace Purchases
+1.2 "Client" means the single person or legal entity named in the Purchase
+Record for whom Licensee develops an End Product.
 
-When the Product is purchased through a marketplace that imposes its own
-license terms, the marketplace license controls to the extent of a direct
-conflict. All non-conflicting restrictions in this Agreement continue to
-apply.
+1.3 "Purchase Record" means the paid order receipt, invoice, or license
+certificate that identifies Licensee, the license tier, the applicable project
+allowance, the purchase date, the order number, the sales channel, and the
+Licensor. The Purchase Record and this Agreement must be read together. If the
+Purchase Record does not expressly state an Agency Commercial License and its
+project allowance, the Single Project Commercial License applies.
 
-2. PERMITTED USES
+1.4 "Update" means a later version or correction to the Product made available
+to Licensee under the support or update entitlement stated in the Purchase
+Record.
 
-Subject to payment of all applicable fees and compliance with this Agreement,
-Licensor grants Licensee a perpetual, worldwide, non-exclusive,
-non-transferable license to:
+2. LICENSE GRANTS
 
-a. install and use the Product within the purchased scope;
+All grants are subject to full payment of applicable fees and continued
+compliance with this Agreement.
+
+2.1 Single Project Commercial License
+
+Licensor grants Licensee a perpetual, worldwide, non-exclusive license, unless
+terminated under Section 12, to use, modify, and deploy the Product solely as
+part of one End Product:
+
+a. owned and operated by Licensee; or
+b. created for and transferred to one named Client,
+
+but not both. A second End Product, a second Client, or reuse after a Client
+transfer requires a separate license.
+
+2.2 Client transfer
+
+For a license purchased for a named Client, Licensee may transfer the completed
+End Product and the Product source code reasonably necessary to operate and
+maintain that End Product to that Client. The transfer must be permanent and
+documented, and the Client must accept this Agreement as the successor
+Licensee. After transfer, the original Licensee may retain one confidential
+archival copy solely for legal records or contracted maintenance of that End
+Product, but may not use the Product for another project. This permitted
+transfer is the sole exception to the non-transferability rule in Section 15.1.
+
+2.3 Agency Commercial License
+
+If the Purchase Record expressly identifies an Agency Commercial License and a
+project allowance, Licensor grants Licensee the rights in Section 2.1 for up to
+that number of End Products. Each Client implementation, white-label copy, and
+independent deployment counts as one End Product. There is no default Agency
+allowance. An Agency license may not be used beyond its stated allowance.
+
+2.4 Permitted activities
+
+Within the purchased scope, Licensee may:
+
+a. install and use the Product;
 b. modify, configure, translate, and white-label the Product;
-c. combine the Product with Licensee's or a client's original software;
-d. deploy the resulting End Product for commercial or internal use;
-e. allow employees and contractors to access source code solely to develop or
-   maintain the licensed End Product, provided they are bound by
-   confidentiality and use restrictions at least as protective as this
-   Agreement; and
-f. deliver source code to the named client only when reasonably necessary to
-   operate or maintain that licensed End Product, provided the client agrees
-   not to reuse or redistribute the Product outside that End Product.
+c. combine the Product with Licensee's or a Client's original software;
+d. deploy the resulting End Product for lawful commercial or internal use;
+e. maintain reasonable confidential backup and archival copies; and
+f. permit authorized employees and contractors to access only the source
+   reasonably required to develop or maintain the licensed End Product.
 
-3. PROHIBITED USES
+3. EMPLOYEES, CONTRACTORS, AND CLIENTS
+
+Licensee is responsible for compliance by every employee, contractor, Client,
+or other person given access to the Product. Contractors must be bound by
+written confidentiality and use restrictions at least as protective as this
+Agreement, acquire no independent rights in the Product, and delete their
+copies when their work and retention obligations end. A Client may not reuse
+the Product for another End Product without a separate license.
+
+4. PROHIBITED USES
 
 Licensee must not, directly or indirectly:
 
 a. sell, sublicense, publish, share, give away, or redistribute the Product,
    modified or unmodified, as a standalone item;
 b. offer the Product or a derivative as a competing starter kit, template,
-   boilerplate, component library, downloadable source package, or code
-   generator;
+   boilerplate, component library, downloadable source package, hosted code
+   generator, or substantially similar development resource;
 c. upload the Product or substantial portions of its source code to a public
-   repository, public file-sharing service, or other publicly accessible
-   location;
-d. use one Single Project license for multiple End Products or multiple
-   clients;
-e. transfer, rent, lease, or lend the license or Purchase Record;
-f. remove or falsify copyright, license, or third-party attribution notices
-   from distributed source materials;
-g. distribute the Product in a manner that allows recipients to extract and
-   reuse it independently of the licensed End Product; or
-h. use the Product in violation of applicable law or third-party rights.
+   repository, public file-sharing service, or publicly accessible location;
+d. exceed the End Product or Client allowance in the Purchase Record;
+e. rent, lease, lend, share, or sell a license or Purchase Record;
+f. remove or falsify copyright, license, or mandatory third-party notices from
+   source materials delivered to another person;
+g. distribute an End Product in a form that allows recipients or end users to
+   extract and reuse the Product independently;
+h. use Product components, designs, documentation, or demo materials outside
+   the licensed End Product except as reasonably necessary to evaluate or build
+   it; or
+i. use the Product in violation of applicable law, sanctions, export controls,
+   privacy obligations, or third-party rights.
 
-4. CLIENT AND CONTRACTOR RESPONSIBILITY
-
-Licensee remains responsible for every client, employee, contractor, or other
-person given access to the Product. Access must be limited to the minimum
-source required for the licensed End Product. A client may not reuse the
-Product for another project without obtaining a separate license.
-
-5. OWNERSHIP
+5. OWNERSHIP AND BRANDING
 
 The Product is licensed, not sold. Licensor retains all right, title, and
 interest in the Product and all first-party materials. Licensee owns its
@@ -93,44 +144,56 @@ original content and original code that does not derive from the Product.
 Except for the express rights granted here, no rights are transferred.
 
 "StatDash" and associated branding may not be used to market a competing
-product or imply endorsement by Licensor. Licensee may remove or replace
-StatDash branding inside a licensed End Product.
+product or imply Licensor's sponsorship or endorsement. Licensee may remove or
+replace StatDash branding inside a licensed End Product.
 
 6. THIRD-PARTY SOFTWARE
 
 The Product includes or depends on third-party software governed by separate
-open-source licenses. Those components are not relicensed under this
-Agreement. Their notices and license obligations remain applicable and are
-listed in THIRD_PARTY_LICENSES.md and the dependency lockfiles. If this
-Agreement conflicts with a third-party license for that third-party component,
-the third-party license controls for that component only.
+licenses. Those components are not relicensed under this Agreement. Their
+license rights, notices, source-disclosure obligations, and attribution
+requirements remain applicable. THIRD_PARTY_LICENSES.md and the dependency
+lockfiles identify the shipped dependencies. If this Agreement conflicts with
+a third-party license for that third-party component, the third-party license
+controls for that component only.
 
 7. UPDATES AND SUPPORT
 
 Updates, support duration, response targets, and compatibility commitments are
-only those expressly stated in the Purchase Record or support policy. Licensor
-is not required to provide custom implementation, data analysis, hosting,
-migration, or consulting services unless separately agreed in writing.
+only those expressly stated in the Purchase Record or support policy. Licensee
+may continue using Updates lawfully obtained during its entitlement, but only
+for the same licensed End Product and allowance. Expiration of support or
+update access does not terminate an otherwise valid license. Licensor is not
+required to provide custom implementation, data analysis, hosting, migration,
+or consulting unless separately agreed in writing.
 
-8. CONFIDENTIALITY
+8. PAYMENT, REFUNDS, AND CHARGEBACKS
 
-Any non-public Product source code, license key, Purchase Record, private
-download link, or commercial documentation must be treated as confidential.
-Licensee must use reasonable safeguards to prevent unauthorized access or
-distribution.
+The license grant is conditional on successful payment. If payment is reversed,
+refunded, disputed, or charged back, the license terminates when the reversal
+becomes effective, unless the Purchase Record, sales-channel rules, or mandatory
+consumer law provides otherwise. Licensee must then stop using and delete the
+Product as required by Section 12. A refund policy does not limit non-waivable
+consumer rights.
 
-9. TERMINATION
+9. CONFIDENTIALITY AND SECURITY
 
-This Agreement terminates automatically if Licensee materially breaches it and
-does not cure the breach within fourteen days after written notice, when cure
-is possible. Unauthorized public distribution or sale as a competing product
-may result in immediate termination. Upon termination, Licensee must stop using
-the Product and delete all copies, except archival copies required by law.
+Non-public Product source code, license keys, Purchase Records, private download
+links, and commercial documentation are Licensor's confidential information.
+Licensee must use reasonable technical and organizational safeguards and notify
+Licensor without undue delay after discovering unauthorized disclosure.
 
-Sections concerning restrictions, ownership, third-party software,
-confidentiality, warranty, liability, and general terms survive termination.
+10. LICENSEE RESPONSIBILITY AND INDEMNITY
 
-10. DISCLAIMER OF WARRANTY
+Licensee is solely responsible for its End Product, datasets, statistical
+interpretations, security configuration, privacy compliance, disclosures to
+end users, and compliance with laws applicable to its business. To the maximum
+extent permitted by law, Licensee will defend, indemnify, and hold harmless
+Licensor from third-party claims, damages, and reasonable costs arising from
+Licensee's End Product, data, unlawful use, or material breach of this
+Agreement, except to the extent caused by Licensor's intentional misconduct.
+
+11. DISCLAIMER OF WARRANTY
 
 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE PRODUCT IS PROVIDED
 "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR
@@ -139,38 +202,85 @@ NON-INFRINGEMENT, ACCURACY, OR UNINTERRUPTED OPERATION. LICENSEE IS RESPONSIBLE
 FOR TESTING THE PRODUCT AND DETERMINING WHETHER IT IS APPROPRIATE FOR THE
 INTENDED DATA, SECURITY, PRIVACY, REGULATORY, AND STATISTICAL CONTEXT.
 
-11. LIMITATION OF LIABILITY
+12. TERMINATION
+
+This Agreement terminates automatically if Licensee materially breaches it and
+does not cure the breach within fourteen days after written notice, when cure
+is possible. Unauthorized public distribution, intentional license sharing, or
+sale as a competing product may result in immediate termination. Termination is
+without prejudice to accrued rights and remedies.
+
+Upon termination, Licensee must stop using the Product and delete all copies,
+including contractor copies, except one inaccessible archival copy required by
+law. Sections concerning restrictions, ownership, third-party software,
+confidentiality, indemnity, warranty, liability, dispute resolution, and general
+terms survive termination.
+
+13. LIMITATION OF LIABILITY
 
 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LICENSOR WILL NOT BE LIABLE
 FOR INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, CONSEQUENTIAL, OR PUNITIVE
 DAMAGES, OR FOR LOST PROFITS, LOST REVENUE, LOST DATA, BUSINESS INTERRUPTION,
 OR THE COST OF SUBSTITUTE SERVICES. LICENSOR'S TOTAL AGGREGATE LIABILITY
-ARISING FROM THE PRODUCT OR THIS AGREEMENT WILL NOT EXCEED THE AMOUNT PAID BY
-LICENSEE FOR THE APPLICABLE LICENSE DURING THE TWELVE MONTHS BEFORE THE EVENT
-GIVING RISE TO THE CLAIM.
+ARISING FROM THE PRODUCT OR THIS AGREEMENT WILL NOT EXCEED THE TOTAL AMOUNT
+ACTUALLY PAID BY LICENSEE FOR THE APPLICABLE PRODUCT LICENSE.
 
-Some jurisdictions do not allow certain exclusions or limitations, so portions
-of Sections 10 or 11 may not apply. In that event, liability is limited to the
-greatest extent permitted by law.
+Some jurisdictions do not allow certain exclusions or limitations. In that
+event, Sections 11 and 13 apply only to the greatest extent permitted by law.
+Nothing in this Agreement excludes liability that cannot lawfully be excluded.
 
-12. GENERAL TERMS
+14. GOVERNING LAW AND DISPUTES
 
-a. Licensee may not assign this Agreement without Licensor's prior written
-   consent, except as part of a merger or sale of substantially all of
-   Licensee's business where the successor accepts this Agreement.
-b. If any provision is unenforceable, it will be modified to the minimum
-   extent necessary and the remaining provisions remain effective.
-c. Failure to enforce a provision is not a waiver.
-d. This Agreement and the Purchase Record constitute the entire agreement for
-   the Product unless Licensor and Licensee sign a separate written agreement.
-e. Headings are for convenience and do not affect interpretation.
-f. Electronic acceptance and purchase records are treated as written records.
+This Agreement is governed by the laws of the Republic of Indonesia, without
+regard to conflict-of-law principles. Subject to mandatory consumer law, the
+courts having jurisdiction over the Licensor's legal address stated in the
+Purchase Record have exclusive jurisdiction. Either party may seek urgent
+injunctive or equitable relief from a court of competent jurisdiction to
+prevent unauthorized disclosure or distribution of intellectual property.
 
-13. CONTACT
+15. GENERAL TERMS
+
+15.1 Licensee may not assign this Agreement without Licensor's prior written
+consent, except for the Client transfer permitted by Section 2.2 or as part of a
+merger or sale of substantially all Licensee's business where the successor
+accepts this Agreement.
+
+15.2 If any provision is unenforceable, it will be modified to the minimum
+extent necessary and the remaining provisions remain effective. Failure to
+enforce a provision is not a waiver.
+
+15.3 This Agreement, the Purchase Record, and policies expressly incorporated
+by them constitute the entire agreement for the Product. A conflicting term in
+a Licensee purchase order does not apply unless Licensor expressly agrees to it
+in a signed writing.
+
+15.4 Amendments require a writing accepted by both parties. New license terms
+do not retroactively replace the terms attached to a previously completed
+purchase. Electronic acceptance and purchase records are treated as written
+records to the extent permitted by law.
+
+15.5 Notices must be sent to the physical or electronic notice addresses in the
+Purchase Record. Operational support messages are not legal notices unless
+clearly identified as such.
+
+15.6 The English version controls if a translation conflicts with it. Headings
+are for convenience and do not affect interpretation.
+
+16. MARKETPLACE PURCHASES
+
+If a marketplace Purchase Record identifies a marketplace-provided license,
+including an Envato/CodeCanyon Regular or Extended License, that
+marketplace-provided license exclusively determines the permitted use of the
+Product. This Agreement does not add restrictions to or expand that license.
+An Agency Commercial License is available only when expressly sold under this
+Agreement; it is not created by a standard marketplace license.
+
+17. LICENSOR AND CONTACT
 
 Licensor: Sala Jalaludin
 Product: StatDash
-Repository and support contact details may be provided in the Purchase Record
-or SUPPORT.md distributed with the Product.
+Legal address: As stated in the Purchase Record
+Legal notice email: As stated in the Purchase Record
+Support contact: As stated in the Purchase Record or SUPPORT.md
 
 END OF AGREEMENT

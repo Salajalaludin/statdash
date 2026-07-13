@@ -1,0 +1,16 @@
+STATDASH CODECANYON PURCHASE NOTICE
+
+This copy of StatDash is licensed under the Envato/CodeCanyon Regular or
+Extended License identified in the buyer's Envato Purchase Record. That
+marketplace-provided license exclusively determines permitted use.
+
+The StatDash Direct Commercial License Agreement and its Agency Commercial
+License tier do not apply to this CodeCanyon copy, do not add restrictions to
+the Envato license, and do not expand it. Keep the Envato Purchase Record as
+proof of the applicable license.
+
+Third-party components remain governed by their respective licenses. See
+THIRD_PARTY_LICENSES.md, THIRD_PARTY_INVENTORY.md, and the dependency lockfiles.
+
+Copyright (c) 2026 Sala Jalaludin. All rights reserved in StatDash first-party
+materials except for the rights granted by the applicable Envato license.

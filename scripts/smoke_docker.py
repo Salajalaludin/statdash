@@ -40,7 +40,6 @@ def main() -> None:
                     "title": "Docker validation",
                     "includedSections": ["metadata", "types", "charts", "limitations"],
                 },
-                "analysis": analysis["config"],
             }
             pdf = client.post(f"{BASE}/api/v1/sessions/{session_id}/reports/pdf", json=report_body)
             docx = client.post(f"{BASE}/api/v1/sessions/{session_id}/reports/docx", json=report_body)

@@ -40,17 +40,13 @@ export interface ColumnProfile {
   max?: number | string;
   q1?: number;
   q3?: number;
-  range?: number;
   iqr?: number;
   skewness?: number;
   kurtosis?: number;
-  coefficientVariation?: number;
   lowerFence?: number;
   upperFence?: number;
   outliers?: number;
   outlierPct?: number;
-  lowerOutliers?: number;
-  upperOutliers?: number;
   mode?: string;
   modeFrequency?: number;
   modePercentage?: number;
@@ -72,8 +68,6 @@ export interface DatasetProfile {
   columns: number;
   missingCells: number;
   duplicates: number;
-  emptyRows: number;
-  emptyColumns: number;
   memory: string;
   analyzedAt: string;
   parsingOptions: Record<string, unknown>;
@@ -156,5 +150,4 @@ export interface ApiEnvelope<T> {
   success: boolean;
   requestId: string;
   data: T;
-  warnings: WarningItem[];
 }

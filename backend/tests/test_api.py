@@ -203,19 +203,28 @@ def test_top_categories_can_exceed_initial_profile_limit(client):
 
 
 def test_configured_reports_are_downloadable(client):
-    test_client, _ = client
+    test_client, test_store = client
     profile = upload_csv(test_client).json()["data"]
-    body = {"report": {"title": "Verified report", "includedSections": ["metadata", "descriptive", "limitations"]}, "analysis": {}}
+    body = {"report": {"title": "Verified report", "includedSections": ["metadata", "descriptive", "limitations"]}}
     pdf = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/pdf", json=body)
     docx = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     assert docx.status_code == 200 and docx.content.startswith(b"PK")
+    assert test_store.get_metadata(profile["sessionId"])["analysis"] is not None
+
+
+def test_report_reuses_canonical_analysis(client):
+    test_client, test_store = client
+    profile = upload_csv(test_client).json()["data"]
+    test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={"correlationMethod": "spearman"})
+    test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/pdf", json={})
+    assert test_store.get_metadata(profile["sessionId"])["analysis"]["config"]["correlationMethod"] == "spearman"
 
 
 def test_docx_report_embeds_selected_charts(client):
     test_client, _ = client
     profile = upload_csv(test_client).json()["data"]
-    body = {"report": {"title": "Chart report", "includedSections": ["charts"]}, "analysis": {}}
+    body = {"report": {"title": "Chart report", "includedSections": ["charts"]}}
     response = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
     with zipfile.ZipFile(io.BytesIO(response.content)) as document:
         assert any(name.startswith("word/media/") for name in document.namelist())
@@ -242,3 +251,9 @@ def test_openapi_exposes_typed_analysis_contract(client):
     } & schema["paths"].keys()
     response_schema = schema["paths"]["/api/v1/sessions/{session_id}/analysis"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
     assert "ApiEnvelope_AnalysisResult_" in response_schema["$ref"]
+    components = schema["components"]["schemas"]
+    assert "warnings" not in components["ApiEnvelope_AnalysisResult_"]["properties"]
+    assert "analysis" not in components["ReportRequest"]["properties"]
+    assert "preparedFor" not in components["ReportConfig"]["properties"]
+    assert not {"range", "coefficientVariation", "lowerOutliers", "upperOutliers"} & components["ColumnProfile"]["properties"].keys()
+    assert not {"emptyRows", "emptyColumns"} & components["DatasetProfile"]["properties"].keys()

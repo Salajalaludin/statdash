@@ -66,11 +66,9 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
               title,
               subtitle,
               organization,
-              preparedFor: "",
               logoDataUrl: logo,
               includedSections: sections,
             },
-            analysis: analysis.config,
           }),
         },
       );
@@ -89,7 +87,7 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     <>
       <PageTitle
         title="Report builder"
-        desc="Configuration is sent to the canonical analysis and report engine."
+        desc="Exports the latest canonical analysis result."
       />
       {error && (
         <div className="error-banner" role="alert">

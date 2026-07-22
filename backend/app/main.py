@@ -69,8 +69,8 @@ async def request_context(request: Request, call_next):
     return response
 
 
-def payload(request: Request, data, warnings: list | None = None) -> dict:
-    return {"success": True, "requestId": request.state.request_id, "data": data, "warnings": warnings or []}
+def payload(request: Request, data) -> dict:
+    return {"success": True, "requestId": request.state.request_id, "data": data}
 
 
 @app.exception_handler(HTTPException)
@@ -142,7 +142,7 @@ async def ingest(
     session_id = str(uuid.uuid4())
     profile = build_profile(result.frame, filename, session_id, ingestion_warnings=result.warnings, parsing_options=result.options.public(), sheet=result.sheet)
     store.save(session_id, result.frame, profile, parsing_options=result.options.public())
-    return payload(request, profile, result.warnings)
+    return payload(request, profile)
 
 
 @app.get("/api/v1/health", response_model=ApiEnvelope[dict[str, str]])
@@ -157,7 +157,7 @@ def retail_demo(request: Request):
     store.save(session_id, frame, profile, parsing_options=options)
     analysis = build_analysis(frame, profile, AnalysisConfig())
     store.update(session_id, analysis=analysis)
-    return payload(request, analysis, profile["warnings"])
+    return payload(request, analysis)
 
 
 @app.post("/api/v1/uploads/preview", response_model=ApiEnvelope[DatasetProfile])
@@ -197,7 +197,7 @@ def update_schema(request: Request, session_id: str, update: SchemaUpdate):
     profile = build_profile(frame, old_profile["filename"], session_id, overrides=merged_overrides, excluded=update.excluded, ingestion_warnings=ingestion_warnings, parsing_options=metadata["parsing_options"], sheet=old_profile.get("sheet"))
     profile["expiresAt"] = metadata["expires_at"]
     store.update(session_id, schema_overrides=merged_overrides, excluded_columns=update.excluded, profile=profile, analysis=None)
-    return payload(request, profile, profile["warnings"])
+    return payload(request, profile)
 
 
 @app.post("/api/v1/sessions/{session_id}/analysis", response_model=ApiEnvelope[AnalysisResult])
@@ -207,13 +207,15 @@ def analysis_session(request: Request, session_id: str, config: AnalysisConfig):
     effective = config.model_copy(update={"excludedColumns": merged_excluded})
     analysis = build_analysis(frame, metadata["profile"], effective)
     store.update(session_id, analysis=analysis)
-    return payload(request, analysis, metadata["profile"]["warnings"])
+    return payload(request, analysis)
 
 
 def generate_report(session_id: str, kind: str, request_body: ReportRequest) -> Response:
     frame, metadata = get_session_data(session_id)
-    analysis = build_analysis(frame, metadata["profile"], request_body.analysis)
-    store.update(session_id, analysis=analysis)
+    analysis = metadata["analysis"]
+    if analysis is None:
+        analysis = build_analysis(frame, metadata["profile"], AnalysisConfig())
+        store.update(session_id, analysis=analysis)
     data = render_pdf(analysis, request_body.report) if kind == "pdf" else render_docx(analysis, request_body.report)
     media = "application/pdf" if kind == "pdf" else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="statdash-report.{kind}"'})

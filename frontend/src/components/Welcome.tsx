@@ -108,7 +108,9 @@ export function Welcome({
                 : "or click to browse your files"}
             </span>
           </div>
-          <small>CSV, XLSX, XLS · Up to 25 MB · 100,000 rows</small>
+          <small>
+            CSV, XLSX, XLS · Deployment-configured size limit · 100,000 rows
+          </small>
         </button>
         {file && (
           <div className="import-options" aria-label="Import configuration">

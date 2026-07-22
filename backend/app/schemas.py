@@ -200,18 +200,6 @@ class ApiEnvelope(BaseModel, Generic[T]):
     warnings: list[WarningItem] = Field(default_factory=list)
 
 
-class NormalityRequest(BaseModel):
-    columns: list[str] = Field(default_factory=list)
-    alpha: float = Field(default=0.05, gt=0, lt=1)
-    max_sample: int = Field(default=5000, ge=3, le=5000)
-    random_seed: int = 42
-
-
-class CorrelationRequest(BaseModel):
-    columns: list[str] = Field(default_factory=list)
-    method: Literal["pearson", "spearman"] = "pearson"
-
-
 class ReportConfig(BaseModel):
     title: str = Field(default="Statistical Profile", max_length=180)
     subtitle: str = Field(default="Exploratory data analysis", max_length=240)

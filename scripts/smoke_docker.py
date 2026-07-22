@@ -1,7 +1,5 @@
 """End-to-end smoke test for the running Docker Compose stack."""
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 

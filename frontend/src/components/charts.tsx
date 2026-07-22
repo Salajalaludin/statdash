@@ -37,7 +37,11 @@ export function Histogram({
     </div>
   );
 }
-export function downloadText(filename: string, content: string, type: string) {
+export function downloadFile(
+  filename: string,
+  content: BlobPart,
+  type?: string,
+) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -55,7 +59,7 @@ export function downloadHistogram(distribution: DistributionResult) {
     )
     .join("");
   const safe = distribution.column.replace(/[<>&"]/g, "");
-  downloadText(
+  downloadFile(
     `${safe}-histogram.svg`,
     `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300"><rect width="600" height="300" fill="white"/><text x="40" y="30" font-family="sans-serif" font-size="18" fill="#173d35">${safe} distribution</text><line x1="40" y1="245" x2="560" y2="245" stroke="#83918d"/>${bars}<text x="40" y="275" font-family="sans-serif" font-size="11">${fmt(bins[0]?.start)}</text><text x="520" y="275" font-family="sans-serif" font-size="11">${fmt(bins.at(-1)?.end)}</text></svg>`,
     "image/svg+xml",

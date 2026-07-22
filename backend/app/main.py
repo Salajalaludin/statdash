@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import asyncio
 import uuid
 from contextlib import asynccontextmanager
@@ -13,12 +11,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
-from .analysis import build_analysis, correlation, normality
+from .analysis import build_analysis
 from .config import settings
 from .ingestion import IngestionOptions, parse_missing_tokens, read_upload
 from .profiling import build_profile
 from .reports import render_docx, render_pdf
-from .schemas import AnalysisConfig, AnalysisResult, ApiEnvelope, CorrelationRequest, DatasetProfile, NormalityRequest, ReportRequest, SchemaUpdate
+from .schemas import AnalysisConfig, AnalysisResult, ApiEnvelope, DatasetProfile, ReportRequest, SchemaUpdate
 from .storage import SessionExpiredError, store
 
 
@@ -149,15 +147,6 @@ async def upload_preview(
     return await ingest(request, file, delimiter, encoding, decimal, thousands, header_row, sheet, missing_tokens)
 
 
-@app.post("/api/v1/sessions", response_model=ApiEnvelope[DatasetProfile])
-async def create_session(
-    request: Request, file: UploadFile = File(...), delimiter: str | None = Form(None), encoding: str | None = Form(None),
-    decimal: str = Form("."), thousands: str | None = Form(None), header_row: int = Form(0),
-    sheet: str | None = Form(None), missing_tokens: str | None = Form(None),
-):
-    return await ingest(request, file, delimiter, encoding, decimal, thousands, header_row, sheet, missing_tokens)
-
-
 @app.get("/api/v1/sessions/{session_id}", response_model=ApiEnvelope[dict[str, Any]])
 def get_session(request: Request, session_id: str):
     _, metadata = get_session_data(session_id)
@@ -187,12 +176,6 @@ def update_schema(request: Request, session_id: str, update: SchemaUpdate):
     return payload(request, profile, profile["warnings"])
 
 
-@app.post("/api/v1/sessions/{session_id}/profile", response_model=ApiEnvelope[DatasetProfile])
-def profile_session(request: Request, session_id: str):
-    _, metadata = get_session_data(session_id)
-    return payload(request, metadata["profile"], metadata["profile"]["warnings"])
-
-
 @app.post("/api/v1/sessions/{session_id}/analysis", response_model=ApiEnvelope[AnalysisResult])
 def analysis_session(request: Request, session_id: str, config: AnalysisConfig):
     frame, metadata = get_session_data(session_id)
@@ -201,21 +184,6 @@ def analysis_session(request: Request, session_id: str, config: AnalysisConfig):
     analysis = build_analysis(frame, metadata["profile"], effective)
     store.update(session_id, analysis=analysis)
     return payload(request, analysis, metadata["profile"]["warnings"])
-
-
-@app.post("/api/v1/sessions/{session_id}/normality", response_model=ApiEnvelope[dict[str, Any]])
-def normality_session(request: Request, session_id: str, config: NormalityRequest):
-    frame, metadata = get_session_data(session_id); profile = metadata["profile"]
-    type_map = {item["name"]: item["type"] for item in profile["columnsProfile"]}
-    results = normality(frame, config.columns, config.alpha, config.max_sample, config.random_seed, type_map, metadata["excluded_columns"])
-    return payload(request, {"results": results, "missing_strategy": "available_case"})
-
-
-@app.post("/api/v1/sessions/{session_id}/correlation", response_model=ApiEnvelope[dict[str, Any]])
-def correlation_session(request: Request, session_id: str, config: CorrelationRequest):
-    frame, metadata = get_session_data(session_id); profile = metadata["profile"]
-    type_map = {item["name"]: item["type"] for item in profile["columnsProfile"]}
-    return payload(request, correlation(frame, config.columns, config.method, type_map, metadata["excluded_columns"]))
 
 
 def generate_report(session_id: str, kind: str, request_body: ReportRequest) -> Response:

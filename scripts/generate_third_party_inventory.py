@@ -1,7 +1,5 @@
 """Generate the reviewed dependency inventory shipped with StatDash."""
 
-from __future__ import annotations
-
 import argparse
 import json
 import re

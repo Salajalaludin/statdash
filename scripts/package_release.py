@@ -1,7 +1,5 @@
 """Validate and create a clean, reproducible StatDash source release archive."""
 
-from __future__ import annotations
-
 import argparse
 import json
 import re
@@ -20,7 +18,7 @@ REQUIRED = [
     "frontend/Dockerfile", "frontend/package.json",
     "frontend/package-lock.json", "demo-data/retail_sample.csv",
     "demo-data/manufacturing_quality.csv", "demo-data/survey_responses.csv",
-    "docs/QUICK_START.md", "docs/DEPLOYMENT.md", "docs/API.md", "docs/LICENSING.md",
+    "docs/DEPLOYMENT.md", "docs/API.md", "docs/LICENSING.md",
     "docs/LICENSE_CERTIFICATE_TEMPLATE.md",
     "docs/CODECANYON_LICENSE_NOTICE.txt",
     "docs/DEPENDENCIES.md",

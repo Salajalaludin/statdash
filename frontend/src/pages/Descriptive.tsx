@@ -1,5 +1,6 @@
 import { Download, Info } from "lucide-react";
 import type { DatasetProfile } from "../types";
+import { downloadFile } from "../components/charts";
 import { CardHead, PageTitle, fmt } from "../components/ui";
 
 export function Descriptive({ profile }: { profile: DatasetProfile }) {
@@ -57,11 +58,7 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
         row.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","),
       )
       .join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "statdash-descriptive.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadFile("statdash-descriptive.csv", csv, "text/csv");
   };
   return (
     <>

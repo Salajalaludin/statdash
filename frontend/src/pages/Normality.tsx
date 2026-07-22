@@ -1,15 +1,9 @@
 import { useState } from "react";
-import { AlertTriangle, FlaskConical, Info } from "lucide-react";
-import type { AnalysisConfig, AnalysisResult } from "../types";
+import { AlertTriangle, Info } from "lucide-react";
+import type { AnalysisResult } from "../types";
 import { CardHead, PageTitle, fmt } from "../components/ui";
 
-export function Normality({
-  analysis,
-  onRerun,
-}: {
-  analysis: AnalysisResult;
-  onRerun: (config: AnalysisConfig) => void;
-}) {
+export function Normality({ analysis }: { analysis: AnalysisResult }) {
   const [selected, setSelected] = useState(analysis.normality[0]?.column ?? "");
   const result = analysis.normality.find((r) => r.column === selected);
   return (
@@ -28,12 +22,6 @@ export function Normality({
               <option key={r.column}>{r.column}</option>
             ))}
           </select>
-          <button
-            className="primary-small"
-            onClick={() => onRerun(analysis.config)}
-          >
-            <FlaskConical /> Run analysis
-          </button>
         </div>
       </PageTitle>
       <div className="notice amber">

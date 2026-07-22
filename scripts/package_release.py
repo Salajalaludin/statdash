@@ -16,7 +16,8 @@ VERSION = "1.0.0"
 REQUIRED = [
     "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "LICENSE-NOTICE.md",
     "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_INVENTORY.md", "docker-compose.yml",
-    "backend/Dockerfile", "backend/requirements.txt", "backend/requirements-lock.txt",
+    "backend/Dockerfile", "backend/requirements.txt", "backend/requirements-dev.txt",
+    "backend/requirements-lock.txt", "backend/requirements-prod-lock.txt",
     "frontend/Dockerfile", "frontend/package.json",
     "frontend/package-lock.json", "demo-data/retail_sample.csv",
     "demo-data/manufacturing_quality.csv", "demo-data/survey_responses.csv",

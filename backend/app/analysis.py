@@ -117,6 +117,26 @@ def distributions(frame: pd.DataFrame, columns: list[str]) -> list[dict[str, Any
     return results
 
 
+def categorical_distributions(
+    frame: pd.DataFrame, type_map: dict[str, str], selected: list[str], excluded: list[str], limit: int,
+) -> list[dict[str, Any]]:
+    results = []
+    for name, semantic_type in type_map.items():
+        if semantic_type not in {"Categorical", "Boolean"} or name in excluded or (selected and name not in selected):
+            continue
+        values = frame[name].dropna().astype(str)
+        counts = values.value_counts().head(limit)
+        valid_n = len(values)
+        results.append({
+            "column": name,
+            "values": [
+                {"label": str(label), "value": int(count), "percentage": round(int(count) / valid_n * 100, 2)}
+                for label, count in counts.items()
+            ],
+        })
+    return results
+
+
 def datetime_distributions(frame: pd.DataFrame, type_map: dict[str, str], selected: list[str], excluded: list[str]) -> list[dict[str, Any]]:
     results = []
     for name, semantic_type in type_map.items():
@@ -149,15 +169,25 @@ def scatter_sample(frame: pd.DataFrame, correlation_result: dict[str, Any], seed
 def build_analysis(frame: pd.DataFrame, profile: dict[str, Any], config: AnalysisConfig) -> dict[str, Any]:
     type_map = {item["name"]: item["type"] for item in profile["columnsProfile"]}
     selected = config.selectedColumns
-    eligible = _eligible_numeric(frame, type_map, selected, config.excludedColumns)
-    correlation_result = correlation(frame, eligible, config.correlationMethod, type_map, config.excludedColumns, config.missingStrategy)
+    analysis_frame = frame
+    if config.missingStrategy == "listwise":
+        included = [
+            name for name, semantic_type in type_map.items()
+            if name not in config.excludedColumns
+            and (not selected or name in selected)
+            and semantic_type not in {"Identifier", "Free text", "Unsupported or mixed"}
+        ]
+        if included:
+            analysis_frame = frame.dropna(subset=included)
+    eligible = _eligible_numeric(analysis_frame, type_map, selected, config.excludedColumns)
+    correlation_result = correlation(analysis_frame, eligible, config.correlationMethod, type_map, config.excludedColumns, config.missingStrategy)
     result = {
         "generatedAt": datetime.now(UTC).isoformat(), "config": config.model_dump(), "profile": profile,
-        "normality": normality(frame, eligible, config.significanceLevel, config.normalitySampleLimit, config.randomSeed, type_map, config.excludedColumns),
+        "normality": normality(analysis_frame, eligible, config.significanceLevel, config.normalitySampleLimit, config.randomSeed, type_map, config.excludedColumns),
         "correlation": correlation_result,
-        "distributions": distributions(frame, eligible),
-        "categoricalDistributions": [{"column": item["name"], "values": (item.get("topValues") or [])[:config.topCategories]} for item in profile["columnsProfile"] if item["type"] in {"Categorical", "Boolean"} and item["name"] not in config.excludedColumns and (not selected or item["name"] in selected)],
-        "datetimeDistributions": datetime_distributions(frame, type_map, selected, config.excludedColumns),
-        "scatter": scatter_sample(frame, correlation_result, config.randomSeed, config.missingStrategy),
+        "distributions": distributions(analysis_frame, eligible),
+        "categoricalDistributions": categorical_distributions(analysis_frame, type_map, selected, config.excludedColumns, config.topCategories),
+        "datetimeDistributions": datetime_distributions(analysis_frame, type_map, selected, config.excludedColumns),
+        "scatter": scatter_sample(analysis_frame, correlation_result, config.randomSeed, config.missingStrategy),
     }
     return result

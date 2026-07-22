@@ -143,6 +143,65 @@ def test_schema_override_changes_eligible_analysis_columns(client):
     assert all(item["column"] != "value" for item in analysis["normality"])
 
 
+def test_schema_updates_merge_with_previous_overrides(client):
+    test_client, _ = client
+    content = b"x,y\n1,10\n2,20\n3,30\n"
+    profile = upload_csv(test_client, content).json()["data"]
+    session_id = profile["sessionId"]
+    test_client.put(f"/api/v1/sessions/{session_id}/schema", json={"overrides": {"x": "Identifier"}, "excluded": []})
+    updated = test_client.put(f"/api/v1/sessions/{session_id}/schema", json={"overrides": {"y": "Categorical"}, "excluded": []})
+    types = {item["name"]: item["type"] for item in updated.json()["data"]["columnsProfile"]}
+    assert types == {"x": "Identifier", "y": "Categorical"}
+
+
+def test_random_seed_outside_numpy_range_returns_422(client):
+    test_client, _ = client
+    profile = upload_csv(test_client).json()["data"]
+    response = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={"randomSeed": -1})
+    assert response.status_code == 422
+
+
+def test_upload_content_length_is_rejected_before_multipart_parsing(client):
+    test_client, _ = client
+    response = test_client.post(
+        "/api/v1/uploads/preview",
+        content=b"not multipart",
+        headers={"content-type": "multipart/form-data; boundary=x", "content-length": str(27 * 1024 * 1024)},
+    )
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "request_too_large"
+
+
+def test_listwise_strategy_is_used_across_analysis_outputs(client):
+    test_client, _ = client
+    content = b"x,y,group\n1,10,A\n2,,B\n,30,C\n4,40,D\n"
+    profile = upload_csv(test_client, content).json()["data"]
+    result = test_client.post(
+        f"/api/v1/sessions/{profile['sessionId']}/analysis",
+        json={"missingStrategy": "listwise"},
+    ).json()["data"]
+    assert result["correlation"]["sample_sizes"][0][1] == 2
+    assert {item["valid_n"] for item in result["normality"]} == {2}
+    assert {item["valid_n"] for item in result["distributions"]} == {2}
+    assert sum(item["value"] for item in result["categoricalDistributions"][0]["values"]) == 2
+
+
+def test_top_categories_can_exceed_initial_profile_limit(client):
+    test_client, _ = client
+    rows = "\n".join(f"{index % 2},{index % 3},category-{index:02d}" for index in range(25))
+    profile = upload_csv(test_client, f"x,y,group\n{rows}\n".encode()).json()["data"]
+    test_client.put(
+        f"/api/v1/sessions/{profile['sessionId']}/schema",
+        json={"overrides": {"group": "Categorical"}, "excluded": []},
+    )
+    result = test_client.post(
+        f"/api/v1/sessions/{profile['sessionId']}/analysis",
+        json={"topCategories": 25},
+    ).json()["data"]
+    group = next(item for item in result["categoricalDistributions"] if item["column"] == "group")
+    assert len(group["values"]) == 25
+
+
 def test_configured_reports_are_downloadable(client):
     test_client, _ = client
     profile = upload_csv(test_client).json()["data"]

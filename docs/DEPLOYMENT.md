@@ -1,6 +1,6 @@
 # Deployment guide
 
-The supported reference deployment is Docker Compose. The frontend Nginx container proxies `/api` to the FastAPI container. For split hosting, deploy the static frontend separately and place FastAPI on a persistent Python service; set `VITE_API_URL` and the API CORS allowlist accordingly.
+The supported reference deployment is Docker Compose. The frontend Nginx container proxies `/api` to the FastAPI container. For split hosting, set build-time `VITE_API_URL`, the API `STATDASH_CORS_ORIGINS` allowlist, and runtime `STATDASH_CONNECT_SRC` to include the API origin.
 
 After `docker compose up --build -d` reports both services running, execute `backend/.venv/Scripts/python.exe scripts/smoke_docker.py` on Windows or `backend/.venv/bin/python scripts/smoke_docker.py` on macOS/Linux. The smoke test verifies the frontend, proxied API, upload, configured analysis, PDF/DOCX generation, and session deletion.
 

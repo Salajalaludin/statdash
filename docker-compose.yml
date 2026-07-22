@@ -2,7 +2,8 @@ services:
   api:
     build: ./backend
     environment:
-      STATDASH_CORS_ORIGINS: http://localhost:5173
+      STATDASH_CORS_ORIGINS: ${STATDASH_CORS_ORIGINS:-http://localhost:5173}
+      STATDASH_MAX_UPLOAD_MB: ${STATDASH_MAX_UPLOAD_MB:-25}
     ports:
       - "8000:8000"
     healthcheck:
@@ -11,7 +12,13 @@ services:
       timeout: 3s
       retries: 5
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    environment:
+      STATDASH_CONNECT_SRC: "${STATDASH_CONNECT_SRC:-'self'}"
+      STATDASH_MAX_UPLOAD_SIZE: ${STATDASH_MAX_UPLOAD_SIZE:-26m}
     ports:
       - "5173:8080"
     depends_on:

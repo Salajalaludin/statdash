@@ -67,6 +67,7 @@ class ColumnProfile(BaseModel):
 
 class DatasetProfile(BaseModel):
     sessionId: str
+    expiresAt: str
     filename: str
     sheet: str | None = None
     rows: int
@@ -173,7 +174,7 @@ class AnalysisConfig(BaseModel):
     significanceLevel: float = Field(default=0.05, gt=0, lt=1)
     correlationMethod: Literal["pearson", "spearman"] = "pearson"
     normalitySampleLimit: int = Field(default=5000, ge=3, le=5000)
-    randomSeed: int = 42
+    randomSeed: int = Field(default=42, ge=0, le=2**32 - 1)
     topCategories: int = Field(default=10, ge=1, le=50)
     missingStrategy: Literal["available_case", "listwise"] = "available_case"
 

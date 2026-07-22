@@ -59,13 +59,15 @@ export function Dashboard({
   const [sidebar, setSidebar] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [minutes, setMinutes] = useState(30);
+  const remainingMinutes = () =>
+    Math.max(
+      0,
+      Math.ceil((Date.parse(initial.profile.expiresAt) - Date.now()) / 60000),
+    );
+  const [minutes, setMinutes] = useState(remainingMinutes);
   const profile = analysis.profile;
   useEffect(() => {
-    const timer = setInterval(
-      () => setMinutes((value) => Math.max(0, value - 1)),
-      60000,
-    );
+    const timer = setInterval(() => setMinutes(remainingMinutes()), 60000);
     return () => clearInterval(timer);
   }, []);
   const rerun = async (config: AnalysisConfig = analysis.config) => {

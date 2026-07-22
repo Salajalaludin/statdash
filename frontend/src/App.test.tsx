@@ -7,9 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { safeCsvValue } from "./pages/Descriptive";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
+  expiresAt: "2099-01-01T00:00:00Z",
   filename: "sample.csv",
   rows: 2,
   columns: 1,
@@ -91,6 +93,14 @@ afterEach(() => {
 });
 
 describe("StatDash error handling", () => {
+  it("neutralizes spreadsheet formulas in CSV values", () => {
+    expect(safeCsvValue('=WEBSERVICE("https://example.test")')).toBe(
+      '\'=WEBSERVICE("https://example.test")',
+    );
+    expect(safeCsvValue("  @SUM(1,2)")).toBe("'  @SUM(1,2)");
+    expect(safeCsvValue("ordinary text")).toBe("ordinary text");
+  });
+
   it("shows the real API error instead of substituting demo statistics", async () => {
     vi.stubGlobal(
       "fetch",

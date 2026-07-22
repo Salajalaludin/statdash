@@ -65,6 +65,7 @@ export interface ColumnProfile {
 }
 export interface DatasetProfile {
   sessionId: string;
+  expiresAt: string;
   filename: string;
   sheet?: string;
   rows: number;

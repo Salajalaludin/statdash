@@ -3,6 +3,11 @@ import type { DatasetProfile } from "../types";
 import { downloadFile } from "../components/charts";
 import { CardHead, PageTitle, fmt } from "../components/ui";
 
+export const safeCsvValue = (value: unknown) => {
+  const text = String(value ?? "");
+  return /^(?:[\t\r\n]|\s*[=+\-@])/.test(text) ? `'${text}` : text;
+};
+
 export function Descriptive({ profile }: { profile: DatasetProfile }) {
   const numeric = profile.columnsProfile.filter((c) =>
     c.type.startsWith("Numeric"),
@@ -55,7 +60,7 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
     ]);
     const csv = [headers, ...rows]
       .map((row) =>
-        row.map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","),
+        row.map((v) => `"${safeCsvValue(v).replaceAll('"', '""')}"`).join(","),
       )
       .join("\n");
     downloadFile("statdash-descriptive.csv", csv, "text/csv");

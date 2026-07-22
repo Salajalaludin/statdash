@@ -43,11 +43,25 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title=settings.app_name, version=settings.app_version, description="Responsible statistical profiling for tabular data.", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()], allow_credentials=False, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type", "X-Request-ID"], expose_headers=["X-Request-ID"])
 
+MAX_MULTIPART_OVERHEAD = 1024 * 1024
+
 
 @app.middleware("http")
 async def request_context(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
     request.state.request_id = request_id
+    if request.url.path == "/api/v1/uploads/preview":
+        content_length = request.headers.get("content-length")
+        try:
+            request_bytes = int(content_length) if content_length is not None else None
+        except ValueError:
+            request_bytes = -1
+        if request_bytes is not None and (request_bytes < 0 or request_bytes > settings.max_upload_mb * 1024 * 1024 + MAX_MULTIPART_OVERHEAD):
+            return JSONResponse(
+                status_code=413,
+                content={"success": False, "requestId": request_id, "error": {"code": "request_too_large", "message": f"Maximum upload size is {settings.max_upload_mb} MB."}},
+                headers={"X-Request-ID": request_id},
+            )
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -109,10 +123,18 @@ async def ingest(
     decimal: str, thousands: str | None, header_row: int, sheet: str | None, missing_tokens: str | None,
 ) -> dict:
     filename = Path(file.filename or "upload").name
-    content = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
+    limit = settings.max_upload_mb * 1024 * 1024
+    chunks: list[bytes] = []
+    total = 0
+    while chunk := await file.read(min(1024 * 1024, limit + 1 - total)):
+        chunks.append(chunk)
+        total += len(chunk)
+        if total > limit:
+            break
     await file.close()
-    if len(content) > settings.max_upload_mb * 1024 * 1024:
+    if total > limit:
         raise HTTPException(413, detail={"code": "file_too_large", "message": f"Maximum upload size is {settings.max_upload_mb} MB."})
+    content = b"".join(chunks)
     if header_row < 0 or header_row > 100:
         raise HTTPException(422, detail={"code": "invalid_header", "message": "header_row must be between 0 and 100."})
     options = IngestionOptions(delimiter=delimiter or None, encoding=encoding or None, decimal=decimal, thousands=thousands or None, header_row=header_row, sheet=sheet or None, missing_tokens=parse_missing_tokens(missing_tokens))
@@ -169,10 +191,12 @@ def update_schema(request: Request, session_id: str, update: SchemaUpdate):
     unknown = (set(update.overrides) | set(update.excluded)) - set(frame.columns)
     if unknown:
         raise HTTPException(422, detail={"code": "unknown_columns", "message": f"Unknown columns: {', '.join(sorted(unknown))}."})
+    merged_overrides = {**metadata["schema_overrides"], **update.overrides}
     old_profile = metadata["profile"]
     ingestion_warnings = [warning for warning in old_profile["warnings"] if warning.get("code") in {"encoding_fallback", "delimiter_fallback", "duplicate_columns"}]
-    profile = build_profile(frame, old_profile["filename"], session_id, overrides=update.overrides, excluded=update.excluded, ingestion_warnings=ingestion_warnings, parsing_options=metadata["parsing_options"], sheet=old_profile.get("sheet"))
-    store.update(session_id, schema_overrides=update.overrides, excluded_columns=update.excluded, profile=profile, analysis=None)
+    profile = build_profile(frame, old_profile["filename"], session_id, overrides=merged_overrides, excluded=update.excluded, ingestion_warnings=ingestion_warnings, parsing_options=metadata["parsing_options"], sheet=old_profile.get("sheet"))
+    profile["expiresAt"] = metadata["expires_at"]
+    store.update(session_id, schema_overrides=merged_overrides, excluded_columns=update.excluded, profile=profile, analysis=None)
     return payload(request, profile, profile["warnings"])
 
 

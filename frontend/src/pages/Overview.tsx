@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   AlertTriangle,
   ArrowUp,
@@ -22,13 +21,12 @@ export function Overview({
   onTab: (tab: string) => void;
 }) {
   const p = analysis.profile;
-  const typeCounts = useMemo(
-    () =>
-      p.columnsProfile.reduce<Record<string, number>>((acc, c) => {
-        acc[c.type] = (acc[c.type] ?? 0) + 1;
-        return acc;
-      }, {}),
-    [p],
+  const typeCounts = p.columnsProfile.reduce<Record<string, number>>(
+    (acc, c) => {
+      acc[c.type] = (acc[c.type] ?? 0) + 1;
+      return acc;
+    },
+    {},
   );
   const missing = p.columnsProfile
     .filter((c) => c.missing)

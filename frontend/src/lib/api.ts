@@ -1,17 +1,6 @@
-import type { AnalysisConfig, ApiEnvelope, SemanticType } from "../types";
+import type { ApiEnvelope, SemanticType } from "../types";
 
 export const API = import.meta.env.VITE_API_URL ?? "";
-
-export const defaultConfig: AnalysisConfig = {
-  selectedColumns: [],
-  excludedColumns: [],
-  significanceLevel: 0.05,
-  correlationMethod: "pearson",
-  normalitySampleLimit: 5000,
-  randomSeed: 42,
-  topCategories: 10,
-  missingStrategy: "available_case",
-};
 
 export const semanticTypes: SemanticType[] = [
   "Numeric continuous",

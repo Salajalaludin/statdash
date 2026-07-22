@@ -7,8 +7,22 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { AnalysisResult } from "../types";
+import { downloadFile } from "../components/charts";
 import { API } from "../lib/api";
 import { CardHead, PageTitle } from "../components/ui";
+
+const choices = [
+  ["metadata", "Dataset metadata"],
+  ["quality", "Data-quality summary"],
+  ["types", "Column-type summary"],
+  ["descriptive", "Descriptive statistics"],
+  ["missingness", "Missing-value report"],
+  ["outliers", "Outlier diagnostics"],
+  ["normality", "Normality results"],
+  ["correlation", "Correlation results"],
+  ["charts", "Selected charts"],
+  ["limitations", "Warnings & limitations"],
+];
 
 export function Report({ analysis }: { analysis: AnalysisResult }) {
   const [title, setTitle] = useState(
@@ -19,18 +33,7 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     "Exploratory data quality and statistical analysis",
   );
   const [logo, setLogo] = useState<string | null>(null);
-  const [sections, setSections] = useState([
-    "metadata",
-    "quality",
-    "types",
-    "descriptive",
-    "missingness",
-    "outliers",
-    "normality",
-    "correlation",
-    "charts",
-    "limitations",
-  ]);
+  const [sections, setSections] = useState(() => choices.map(([key]) => key));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const chooseLogo = (file?: File) => {
@@ -75,30 +78,13 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
         const body = await response.json();
         throw new Error(body?.error?.message ?? "Report generation failed.");
       }
-      const url = URL.createObjectURL(await response.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `statdash-report.${kind}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadFile(`statdash-report.${kind}`, await response.blob());
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy("");
     }
   };
-  const choices = [
-    ["metadata", "Dataset metadata"],
-    ["quality", "Data-quality summary"],
-    ["types", "Column-type summary"],
-    ["descriptive", "Descriptive statistics"],
-    ["missingness", "Missing-value report"],
-    ["outliers", "Outlier diagnostics"],
-    ["normality", "Normality results"],
-    ["correlation", "Correlation results"],
-    ["charts", "Selected charts"],
-    ["limitations", "Warnings & limitations"],
-  ];
   return (
     <>
       <PageTitle

@@ -202,11 +202,7 @@ export function Dashboard({
             </div>
           )}
           {tab === "Overview" && (
-            <Overview
-              analysis={analysis}
-              onTab={setTab}
-              onRerun={() => rerun()}
-            />
+            <Overview analysis={analysis} onTab={setTab} />
           )}{" "}
           {tab === "Schema review" && (
             <Schema
@@ -224,9 +220,7 @@ export function Dashboard({
           {tab === "Data quality" && <Quality profile={profile} />}{" "}
           {tab === "Descriptive" && <Descriptive profile={profile} />}{" "}
           {tab === "Distributions" && <Distribution analysis={analysis} />}{" "}
-          {tab === "Normality" && (
-            <Normality analysis={analysis} onRerun={rerun} />
-          )}{" "}
+          {tab === "Normality" && <Normality analysis={analysis} />}{" "}
           {tab === "Correlation" && (
             <Correlation analysis={analysis} onRerun={rerun} />
           )}{" "}

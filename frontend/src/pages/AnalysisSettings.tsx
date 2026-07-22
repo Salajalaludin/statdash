@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
-import { downloadText } from "../components/charts";
+import { downloadFile } from "../components/charts";
 import { CardHead, PageTitle } from "../components/ui";
 
 export function AnalysisSettings({
@@ -41,7 +41,7 @@ export function AnalysisSettings({
           <button
             className="outline-btn"
             onClick={() =>
-              downloadText(
+              downloadFile(
                 "statdash-analysis-config.json",
                 JSON.stringify(config, null, 2),
                 "application/json",

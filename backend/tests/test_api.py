@@ -175,5 +175,11 @@ def test_analysis_returns_all_type_aware_chart_payloads(client):
 def test_openapi_exposes_typed_analysis_contract(client):
     test_client, _ = client
     schema = test_client.get("/openapi.json").json()
+    assert not {
+        "/api/v1/sessions",
+        "/api/v1/sessions/{session_id}/profile",
+        "/api/v1/sessions/{session_id}/normality",
+        "/api/v1/sessions/{session_id}/correlation",
+    } & schema["paths"].keys()
     response_schema = schema["paths"]["/api/v1/sessions/{session_id}/analysis"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
     assert "ApiEnvelope_AnalysisResult_" in response_schema["$ref"]

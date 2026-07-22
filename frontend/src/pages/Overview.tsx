@@ -8,7 +8,6 @@ import {
   Database,
   Gauge,
   Info,
-  RefreshCw,
   Table2,
 } from "lucide-react";
 import type { AnalysisResult } from "../types";
@@ -18,11 +17,9 @@ import { CardHead, DataTable, Metric, PageTitle, fmt } from "../components/ui";
 export function Overview({
   analysis,
   onTab,
-  onRerun,
 }: {
   analysis: AnalysisResult;
   onTab: (tab: string) => void;
-  onRerun: () => void;
 }) {
   const p = analysis.profile;
   const typeCounts = useMemo(
@@ -42,11 +39,7 @@ export function Overview({
       <PageTitle
         title="Overview"
         desc="A data-driven snapshot of analysis readiness."
-      >
-        <button className="outline-btn" onClick={onRerun}>
-          <RefreshCw size={15} /> Re-run analysis
-        </button>
-      </PageTitle>
+      />
       <div className="status-strip">
         <div>
           <Check size={17} />

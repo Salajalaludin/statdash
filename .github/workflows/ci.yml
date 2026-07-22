@@ -20,7 +20,7 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
         working-directory: backend
-      - run: pytest
+      - run: python -m pytest
         working-directory: backend
       - run: python scripts/package_release.py --validate-only
       - uses: actions/setup-node@v4

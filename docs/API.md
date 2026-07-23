@@ -1,6 +1,6 @@
 # API guide
 
-Every JSON response includes `success`, `requestId`, typed `data`, and `warnings` or a structured `error`. Send `X-Request-ID` to correlate client logs.
+Every JSON response includes `success`, `requestId`, and typed `data` or a structured `error`. Dataset profiles carry their data-quality warnings. Send `X-Request-ID` to correlate client logs.
 
 Core endpoints:
 
@@ -8,6 +8,6 @@ Core endpoints:
 - `GET/DELETE /api/v1/sessions/{uuid}` — inspect or delete a session.
 - `PUT /api/v1/sessions/{uuid}/schema` — apply semantic overrides and exclusions.
 - `POST /api/v1/sessions/{uuid}/analysis` — create the canonical analysis result.
-- `POST /api/v1/sessions/{uuid}/reports/pdf|docx` — configured report exports.
+- `POST /api/v1/sessions/{uuid}/reports/pdf|docx` — export the latest canonical analysis result.
 
 Use `/docs` for the generated OpenAPI contract.

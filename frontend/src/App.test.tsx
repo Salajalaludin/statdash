@@ -17,8 +17,6 @@ const profile = {
   columns: 1,
   missingCells: 0,
   duplicates: 0,
-  emptyRows: 0,
-  emptyColumns: 0,
   memory: "1 KB",
   analyzedAt: "2026-01-01",
   parsingOptions: {},
@@ -83,7 +81,6 @@ const ok = (data: unknown) => ({
     success: true,
     requestId: "request",
     data,
-    warnings: [],
   }),
 });
 

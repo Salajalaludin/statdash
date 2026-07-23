@@ -118,13 +118,11 @@ def column_profile(series: pd.Series, semantic_type: str, top_categories: int = 
             result.update(
                 mean=_safe(mean), median=_safe(values.median()), std=_safe(values.std(ddof=1)),
                 variance=_safe(values.var(ddof=1)), min=_safe(values.min()), max=_safe(values.max()),
-                q1=_safe(q1), q3=_safe(q3), range=_safe(values.max() - values.min()), iqr=_safe(iqr),
+                q1=_safe(q1), q3=_safe(q3), iqr=_safe(iqr),
                 skewness=_safe(values.skew()), kurtosis=_safe(values.kurt()),
-                coefficientVariation=_safe(values.std(ddof=1) / mean) if mean != 0 else None,
                 lowerFence=lower if iqr else None, upperFence=upper if iqr else None,
                 outliers=lower_count + upper_count,
                 outlierPct=round((lower_count + upper_count) / len(values) * 100, 2),
-                lowerOutliers=lower_count, upperOutliers=upper_count,
             )
             if iqr == 0:
                 result["warnings"].append("IQR outlier detection suppressed because IQR is zero.")
@@ -168,7 +166,6 @@ def build_profile(
     sid = session_id or str(uuid.uuid4()); overrides = overrides or {}; excluded = excluded or []
     columns = [column_profile(frame[name], overrides.get(str(name), infer_type(frame[name])), top_categories) for name in frame.columns]
     missing = int(frame.isna().sum().sum()); duplicates = int(frame.duplicated().sum())
-    empty_rows = int(frame.isna().all(axis=1).sum()); empty_columns = int(frame.isna().all(axis=0).sum())
     warnings: list[dict[str, Any]] = list(ingestion_warnings or [])
     if missing:
         affected = sum(1 for c in columns if c["missing"])
@@ -202,7 +199,7 @@ def build_profile(
     memory = int(frame.memory_usage(deep=True).sum())
     return {
         "sessionId": sid, "filename": filename, "sheet": sheet, "rows": len(frame), "columns": len(frame.columns),
-        "missingCells": missing, "duplicates": duplicates, "emptyRows": empty_rows, "emptyColumns": empty_columns,
+        "missingCells": missing, "duplicates": duplicates,
         "memory": f"{memory / 1024 / 1024:.2f} MB" if memory >= 1024**2 else f"{memory / 1024:.1f} KB",
         "analyzedAt": datetime.now(UTC).strftime("%b %d, %Y · %H:%M UTC"), "parsingOptions": parsing_options or {},
         "columnsProfile": columns, "warnings": warnings, "preview": preview,

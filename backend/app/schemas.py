@@ -41,17 +41,13 @@ class ColumnProfile(BaseModel):
     max: float | str | None = None
     q1: float | None = None
     q3: float | None = None
-    range: float | None = None
     iqr: float | None = None
     skewness: float | None = None
     kurtosis: float | None = None
-    coefficientVariation: float | None = None
     lowerFence: float | None = None
     upperFence: float | None = None
     outliers: int | None = None
     outlierPct: float | None = None
-    lowerOutliers: int | None = None
-    upperOutliers: int | None = None
     mode: str | None = None
     modeFrequency: int | None = None
     modePercentage: float | None = None
@@ -74,8 +70,6 @@ class DatasetProfile(BaseModel):
     columns: int
     missingCells: int
     duplicates: int
-    emptyRows: int
-    emptyColumns: int
     memory: str
     analyzedAt: str
     parsingOptions: dict[str, Any]
@@ -198,14 +192,12 @@ class ApiEnvelope(BaseModel, Generic[T]):
     success: bool
     requestId: str
     data: T
-    warnings: list[WarningItem] = Field(default_factory=list)
 
 
 class ReportConfig(BaseModel):
     title: str = Field(default="Statistical Profile", max_length=180)
     subtitle: str = Field(default="Exploratory data analysis", max_length=240)
     organization: str = Field(default="", max_length=120)
-    preparedFor: str = Field(default="", max_length=120)
     logoDataUrl: str | None = Field(default=None, max_length=1_500_000)
     includedSections: list[str] = Field(default_factory=lambda: [
         "metadata", "quality", "types", "descriptive", "missingness", "outliers",
@@ -228,4 +220,3 @@ class ReportConfig(BaseModel):
 
 class ReportRequest(BaseModel):
     report: ReportConfig = Field(default_factory=ReportConfig)
-    analysis: AnalysisConfig = Field(default_factory=AnalysisConfig)

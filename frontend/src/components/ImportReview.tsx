@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Activity, LoaderCircle } from "lucide-react";
 import type { AnalysisResult, DatasetProfile, SemanticType } from "../types";
-import { defaultConfig, jsonRequest, semanticTypes } from "../lib/api";
+import { jsonRequest, semanticTypes } from "../lib/api";
 import { Brand, CardHead, DataTable, PageTitle } from "./ui";
 
 export function ImportReview({
@@ -30,7 +30,7 @@ export function ImportReview({
         await jsonRequest(`/api/v1/sessions/${profile.sessionId}/analysis`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...defaultConfig, excludedColumns: excluded }),
+          body: JSON.stringify({ excludedColumns: excluded }),
         }),
       );
     } catch (e) {

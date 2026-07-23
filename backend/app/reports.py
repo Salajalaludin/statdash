@@ -4,8 +4,7 @@ from xml.sax.saxutils import escape
 
 from docx import Document
 from docx.shared import Inches, Pt
-from PIL import Image, ImageDraw
-from reportlab.graphics.shapes import Drawing, Rect, String
+from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -50,21 +49,10 @@ def _table(rows, widths=None, repeat=1):
     return table
 
 
-def _histogram_drawing(histogram: list[dict], label: str) -> Drawing:
-    drawing = Drawing(470, 145); drawing.add(String(0, 132, escape(label), fontSize=9, fillColor=colors.HexColor("#173D35")))
-    maximum = max((item["count"] for item in histogram), default=1); width = 450 / max(1, len(histogram))
-    for index, item in enumerate(histogram):
-        height = 105 * item["count"] / maximum
-        drawing.add(Rect(index * width, 18, max(1, width - 1), height, fillColor=colors.HexColor("#219B80"), strokeColor=None))
-    drawing.add(String(0, 3, _fmt(histogram[0]["start"]) if histogram else "", fontSize=6, fillColor=colors.grey))
-    drawing.add(String(420, 3, _fmt(histogram[-1]["end"]) if histogram else "", fontSize=6, fillColor=colors.grey))
-    return drawing
-
-
 def _histogram_png(histogram: list[dict], label: str) -> BytesIO:
     image = Image.new("RGB", (1200, 520), "white")
     draw = ImageDraw.Draw(image)
-    draw.text((65, 28), label, fill="#173D35")
+    draw.text((65, 28), label, fill="#173D35", font=ImageFont.load_default(size=24))
     left, top, right, bottom = 65, 85, 1140, 440
     draw.line((left, bottom, right, bottom), fill="#83918D", width=2)
     maximum = max((item["count"] for item in histogram), default=1)
@@ -74,8 +62,9 @@ def _histogram_png(histogram: list[dict], label: str) -> BytesIO:
         x0 = left + index * width
         draw.rectangle((x0, bottom - height, x0 + max(2, width - 3), bottom), fill="#219B80")
     if histogram:
-        draw.text((left, bottom + 20), _fmt(histogram[0]["start"]), fill="#667873")
-        draw.text((right - 90, bottom + 20), _fmt(histogram[-1]["end"]), fill="#667873")
+        axis_font = ImageFont.load_default(size=18)
+        draw.text((left, bottom + 20), _fmt(histogram[0]["start"]), fill="#667873", font=axis_font)
+        draw.text((right - 90, bottom + 20), _fmt(histogram[-1]["end"]), fill="#667873", font=axis_font)
     output = BytesIO()
     image.save(output, format="PNG", optimize=True)
     output.seek(0)
@@ -150,7 +139,7 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
     if "charts" in sections and analysis["distributions"]:
         story.append(Paragraph("Selected charts", styles["Heading1"]))
         for item in analysis["distributions"][:5]:
-            story += [_histogram_drawing(item["histogram"], f"{item['column']} distribution · n={item['valid_n']}"), Spacer(1, 3*mm)]
+            story += [ReportImage(_histogram_png(item["histogram"], f"{item['column']} distribution · n={item['valid_n']}"), width=165*mm, height=71.5*mm), Spacer(1, 3*mm)]
     if "limitations" in sections:
         story += [Paragraph("Warnings, limitations, and statistical disclaimer", styles["Heading1"]), Paragraph("This report provides automated exploratory summaries. Results depend on assumptions, data quality, configuration, and missing-data handling. Correlation does not establish causation, normality tests do not prove a distribution, and IQR outliers are not necessarily invalid values.", styles["Muted"])]
     doc.build(story); return output.getvalue()

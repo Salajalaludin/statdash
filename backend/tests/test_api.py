@@ -212,12 +212,14 @@ def test_configured_reports_are_downloadable(client):
     assert docx.status_code == 200 and docx.content.startswith(b"PK")
 
 
-def test_docx_report_embeds_selected_charts(client):
+def test_reports_embed_selected_charts(client):
     test_client, _ = client
     profile = upload_csv(test_client).json()["data"]
     body = {"report": {"title": "Chart report", "includedSections": ["charts"]}, "analysis": {}}
-    response = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
-    with zipfile.ZipFile(io.BytesIO(response.content)) as document:
+    pdf = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/pdf", json=body)
+    docx = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/docx", json=body)
+    assert pdf.content.startswith(b"%PDF")
+    with zipfile.ZipFile(io.BytesIO(docx.content)) as document:
         assert any(name.startswith("word/media/") for name in document.namelist())
 
 

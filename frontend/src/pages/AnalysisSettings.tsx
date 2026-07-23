@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
@@ -12,7 +12,6 @@ export function AnalysisSettings({
   onApply: (config: AnalysisConfig) => void;
 }) {
   const [config, setConfig] = useState(analysis.config);
-  useEffect(() => setConfig(analysis.config), [analysis.config]);
   const columns = analysis.profile.columnsProfile;
   const toggle = (
     key: "selectedColumns" | "excludedColumns",

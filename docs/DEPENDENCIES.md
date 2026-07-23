@@ -18,7 +18,7 @@ The backend baseline was refreshed and verified on 13 July 2026 against current 
 | Pillow | 12.3.0 |
 | pydantic-settings | 2.14.2 |
 
-openpyxl 3.1.5, defusedxml 0.7.1, HTTPX2 2.5.0, python-docx 1.2.0, and xlrd 2.0.2 are also pinned to their current stable releases at that review date. pytest 9.1.1 and HTTPX2 are declared in `requirements-dev.txt` and the full development lockfile; the production container installs only `requirements-prod-lock.txt`.
+openpyxl 3.1.5, defusedxml 0.7.1, HTTPX2 2.5.0, python-docx 1.2.0, and xlrd 2.0.2 are also pinned to their current stable releases at that review date. pytest 9.1.1 and HTTPX2 are declared in `requirements-dev.txt`. Production and development installs use `requirements-lock.txt` as constraints, so production installs only `requirements.txt` while both environments share one reviewed set of pins.
 
 ## pandas 3 migration
 

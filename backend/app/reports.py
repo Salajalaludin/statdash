@@ -15,6 +15,10 @@ from reportlab.platypus import Image as ReportImage, PageBreak, Paragraph, Simpl
 from .schemas import ReportConfig
 
 
+_TABLE_CELL_STYLE = ParagraphStyle("TableCell", fontSize=7, leading=8, splitLongWords=True)
+_TABLE_HEADER_STYLE = ParagraphStyle("TableHeader", parent=_TABLE_CELL_STYLE, textColor=colors.white)
+
+
 def _fmt(value):
     if value is None:
         return "—"
@@ -23,8 +27,17 @@ def _fmt(value):
     return f"{value:,}" if isinstance(value, int) else str(value)
 
 
+def _pdf_cell_text(value):
+    text = _fmt(value)
+    return f"{text[:10]}<br/>{text[11:]}" if len(text) >= 19 and text[4:5] == "-" and text[7:8] == "-" and text[10:11] == "T" else text
+
+
 def _table(rows, widths=None, repeat=1):
-    table = Table(rows, repeatRows=repeat, colWidths=widths)
+    wrapped_rows = [
+        [Paragraph(_pdf_cell_text(value), _TABLE_HEADER_STYLE if index < repeat else _TABLE_CELL_STYLE) for value in row]
+        for index, row in enumerate(rows)
+    ]
+    table = Table(wrapped_rows, repeatRows=repeat, colWidths=widths)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#173D35")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),

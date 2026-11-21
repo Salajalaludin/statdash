@@ -134,11 +134,38 @@ describe("StatDash error handling", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("API unavailable"),
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Can't reach the StatDash API",
+      ),
     );
     expect(
       screen.getByRole("heading", { name: /open a dataset/i }),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "a proxy 502 without an API body",
+      () =>
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 502,
+          json: async () => {
+            throw new SyntaxError("Unexpected token '<'");
+          },
+        }),
+    ],
+    [
+      "a network failure",
+      () => vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
+    ],
+  ])("explains an unreachable API on %s", async (_case, makeFetch) => {
+    vi.stubGlobal("fetch", makeFetch());
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Can't reach the StatDash API. Check that the backend is running, then try again.",
+    );
   });
 
   it("exposes the upload control with an accessible name", () => {

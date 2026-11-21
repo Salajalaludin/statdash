@@ -18,7 +18,7 @@ def main() -> None:
 
         health = client.get(f"{BASE}/api/v1/health")
         health.raise_for_status()
-        assert health.json()["data"]["version"] == "1.0.0"
+        assert health.json()["data"]["version"] == "1.0.1"
 
         dataset = ROOT / "demo-data" / "retail_sample.csv"
         upload = client.post(

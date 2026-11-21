@@ -137,7 +137,7 @@ describe("StatDash error handling", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("API unavailable"),
     );
     expect(
-      screen.getByRole("heading", { name: /turn tabular data/i }),
+      screen.getByRole("heading", { name: /open a dataset/i }),
     ).toBeInTheDocument();
   });
 
@@ -173,7 +173,7 @@ describe("StatDash error handling", () => {
       ),
     );
     expect(
-      await screen.findByRole("heading", { name: /turn tabular data/i }),
+      await screen.findByRole("heading", { name: /open a dataset/i }),
     ).toBeVisible();
   });
 

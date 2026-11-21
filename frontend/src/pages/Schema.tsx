@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import type {
   AnalysisConfig,
   AnalysisResult,
   DatasetProfile,
   SemanticType,
 } from "../types";
-import { jsonRequest, semanticTypes } from "../lib/api";
+import { jsonRequest } from "../lib/api";
 import { PageTitle } from "../components/ui";
+import { SchemaTable } from "../components/SchemaTable";
 
 export function Schema({
   profile,
@@ -50,10 +51,13 @@ export function Schema({
     <>
       <PageTitle
         title="Schema review"
-        desc="Confirm semantic types and exclude columns before analysis."
+        desc="Confirm semantic types and exclude columns. Applying reruns the analysis."
       >
-        <button className="primary-small" onClick={apply} disabled={busy}>
-          {busy ? <LoaderCircle className="spin" /> : <Check />} Apply schema
+        <button className="btn primary" onClick={apply} disabled={busy}>
+          {busy && (
+            <LoaderCircle className="spin" size={16} aria-hidden="true" />
+          )}
+          Apply schema
         </button>
       </PageTitle>
       {error && (
@@ -61,60 +65,21 @@ export function Schema({
           {error}
         </div>
       )}
-      <div className="card table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>Column</th>
-              <th>Detected type</th>
-              <th>Final type</th>
-              <th>Examples</th>
-              <th>Exclude</th>
-            </tr>
-          </thead>
-          <tbody>
-            {profile.columnsProfile.map((c) => (
-              <tr key={c.name}>
-                <td>
-                  <b>{c.name}</b>
-                </td>
-                <td>{c.type}</td>
-                <td>
-                  <select
-                    aria-label={`Type for ${c.name}`}
-                    value={overrides[c.name] ?? c.type}
-                    onChange={(e) =>
-                      setOverrides({
-                        ...overrides,
-                        [c.name]: e.target.value as SemanticType,
-                      })
-                    }
-                  >
-                    {semanticTypes.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                </td>
-                <td>{c.examples.join(", ") || "—"}</td>
-                <td>
-                  <input
-                    aria-label={`Exclude ${c.name}`}
-                    type="checkbox"
-                    checked={excluded.includes(c.name)}
-                    onChange={(e) =>
-                      setExcluded(
-                        e.target.checked
-                          ? [...excluded, c.name]
-                          : excluded.filter((x) => x !== c.name),
-                      )
-                    }
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <section className="panel">
+        <SchemaTable
+          columns={profile.columnsProfile}
+          overrides={overrides}
+          excluded={excluded}
+          onOverride={(name, type) =>
+            setOverrides({ ...overrides, [name]: type })
+          }
+          onExclude={(name, out) =>
+            setExcluded(
+              out ? [...excluded, name] : excluded.filter((x) => x !== name),
+            )
+          }
+        />
+      </section>
     </>
   );
 }

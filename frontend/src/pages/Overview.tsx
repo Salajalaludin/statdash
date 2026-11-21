@@ -1,17 +1,14 @@
-import {
-  AlertTriangle,
-  ArrowUp,
-  Box,
-  Check,
-  ChevronDown,
-  Database,
-  Gauge,
-  Info,
-  Table2,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Info } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { Histogram } from "../components/charts";
-import { CardHead, DataTable, Metric, PageTitle, fmt } from "../components/ui";
+import {
+  CardHead,
+  DataTable,
+  Figures,
+  PageTitle,
+  TypeLabel,
+  fmt,
+} from "../components/ui";
 
 export function Overview({
   analysis,
@@ -21,150 +18,142 @@ export function Overview({
   onTab: (tab: string) => void;
 }) {
   const p = analysis.profile;
-  const typeCounts = p.columnsProfile.reduce<Record<string, number>>(
-    (acc, c) => {
-      acc[c.type] = (acc[c.type] ?? 0) + 1;
-      return acc;
-    },
-    {},
-  );
+  const excluded = analysis.config.excludedColumns;
   const missing = p.columnsProfile
     .filter((c) => c.missing)
     .sort((a, b) => b.missingPct - a.missingPct);
+  const cells = p.rows * p.columns;
   const first = analysis.distributions[0];
   return (
     <>
       <PageTitle
         title="Overview"
-        desc="A data-driven snapshot of analysis readiness."
+        desc="What was read, what is excluded, and what needs a look before you trust the results."
       />
-      <div className="status-strip">
-        <div>
-          <Check size={17} />
-        </div>
-        <p>
-          <b>Analysis complete</b>
-          <span>
-            {p.rows.toLocaleString()} rows · {p.analyzedAt}
-          </span>
-        </p>
-        <button onClick={() => onTab("Schema review")}>
-          View configuration <ArrowUp className="rotate" size={14} />
+      <p className="status-line">
+        <Check size={16} aria-hidden="true" />
+        <b>Analysis complete</b>
+        <span>
+          {p.rows.toLocaleString()} rows · {p.analyzedAt}
+        </span>
+        <button className="link-btn" onClick={() => onTab("Schema review")}>
+          Review schema <ArrowRight size={14} aria-hidden="true" />
         </button>
-      </div>
-      <div className="metrics">
-        <Metric
-          icon={<Table2 />}
-          label="ROWS"
-          value={p.rows.toLocaleString()}
-          note={`${p.duplicates.toLocaleString()} duplicates`}
-          warn={p.duplicates > 0}
-        />
-        <Metric
-          icon={<Box />}
-          label="COLUMNS"
-          value={String(p.columns)}
-          note={`${Object.keys(typeCounts).length} semantic types`}
-        />
-        <Metric
-          icon={<Database />}
-          label="MISSING CELLS"
-          value={p.missingCells.toLocaleString()}
-          note={`${fmt(p.rows * p.columns ? (p.missingCells / (p.rows * p.columns)) * 100 : 0)}% of all cells`}
-          warn={p.missingCells > 0}
-        />
-        <Metric
-          icon={<Gauge />}
-          label="MEMORY"
-          value={p.memory}
-          note="In-memory estimate"
-        />
-      </div>
+      </p>
+      <Figures
+        items={[
+          {
+            label: "Rows",
+            value: p.rows.toLocaleString(),
+            note: `${p.duplicates.toLocaleString()} duplicates`,
+            warn: p.duplicates > 0,
+          },
+          {
+            label: "Columns",
+            value: String(p.columns),
+            note: excluded.length
+              ? `${excluded.length} excluded`
+              : "None excluded",
+          },
+          {
+            label: "Missing cells",
+            value: p.missingCells.toLocaleString(),
+            note: `${fmt(cells ? (p.missingCells / cells) * 100 : 0)}% of all cells`,
+            warn: p.missingCells > 0,
+          },
+          { label: "Memory", value: p.memory, note: "In-memory estimate" },
+        ]}
+      />
       <div className="overview-grid">
-        <section className="card quality-card">
-          <CardHead
-            title="Data quality"
-            sub={`${p.warnings.length} transparent findings`}
-          >
-            <button onClick={() => onTab("Data quality")}>
-              View all <ArrowUp className="rotate" size={14} />
+        <section className="panel">
+          <CardHead title="Data quality" sub={`${p.warnings.length} findings`}>
+            <button className="link-btn" onClick={() => onTab("Data quality")}>
+              All findings <ArrowRight size={14} aria-hidden="true" />
             </button>
           </CardHead>
-          <div className="warning-list">
-            {p.warnings.slice(0, 4).map((w, i) => (
-              <article key={`${w.code}-${i}`} className={w.severity}>
-                <div>
-                  {w.severity === "info" ? <Info /> : <AlertTriangle />}
-                </div>
-                <p>
-                  <b>{w.title}</b>
-                  <span>{w.detail}</span>
-                </p>
-                <ChevronDown size={17} />
-              </article>
-            ))}
-          </div>
+          {p.warnings.length ? (
+            <ul className="finding-list">
+              {p.warnings.slice(0, 5).map((w, i) => (
+                <li key={`${w.code}-${i}`} className={w.severity}>
+                  {w.severity === "info" ? (
+                    <Info size={16} aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle size={16} aria-hidden="true" />
+                  )}
+                  <p>
+                    <b>{w.title}</b>
+                    <span>{w.detail}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty-compact">
+              <Check size={16} aria-hidden="true" /> No findings.
+            </p>
+          )}
         </section>
-        <section className="card">
-          <CardHead
-            title="Column types"
-            sub="Inferred or user-overridden semantic types"
-          />
-          <div className="type-summary">
-            {Object.entries(typeCounts).map(([type, count]) => (
-              <p key={type}>
-                <span>{type}</span>
-                <b>{count}</b>
-              </p>
+        <section className="panel">
+          <CardHead title="Columns" sub="Type as analysed" />
+          <ul className="column-list">
+            {p.columnsProfile.map((c) => (
+              <li
+                key={c.name}
+                className={excluded.includes(c.name) ? "is-excluded" : ""}
+              >
+                <span className="col-name">{c.name}</span>
+                <TypeLabel type={c.type} excluded={excluded.includes(c.name)} />
+              </li>
             ))}
-          </div>
-          <button className="full-link" onClick={() => onTab("Schema review")}>
-            Review detected schema <ArrowUp className="rotate" size={14} />
-          </button>
+          </ul>
         </section>
-        <section className="card">
-          <CardHead title="Missing values" sub="Percentage missing by column">
+        <section className="panel">
+          <CardHead title="Missing values" sub="Share missing, by column">
             <span className="tag">{missing.length} affected</span>
           </CardHead>
-          <div className="missing-bars">
-            {missing.length ? (
-              missing.slice(0, 6).map((c, i) => (
-                <div className="m-row" key={c.name}>
+          {missing.length ? (
+            <div className="meter-list">
+              {missing.slice(0, 8).map((c) => (
+                <div key={c.name}>
                   <span>{c.name}</span>
-                  <div>
-                    <i
-                      style={{
-                        width: `${Math.max(2, c.missingPct)}%`,
-                        background: i === 0 ? "#ed704c" : "#edaa4c",
-                      }}
-                    />
-                  </div>
-                  <b>{fmt(c.missingPct)}%</b>
+                  <i>
+                    <b style={{ width: `${Math.max(1, c.missingPct)}%` }} />
+                  </i>
+                  <strong>{fmt(c.missingPct)}%</strong>
                 </div>
-              ))
-            ) : (
-              <div className="empty-compact">
-                <Check />
-                No missing values
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-compact">
+              <Check size={16} aria-hidden="true" /> No missing values.
+            </p>
+          )}
         </section>
-        <section className="card revenue-card">
+        <section className="panel">
           <CardHead
-            title={`${first?.column ?? "Numeric"} distribution`}
-            sub={`${first?.valid_n.toLocaleString() ?? 0} valid observations`}
+            title={first ? `${first.column} distribution` : "Distribution"}
+            sub={
+              first
+                ? `n = ${first.valid_n.toLocaleString()} valid observations`
+                : "No numeric columns"
+            }
           />
-          <Histogram distribution={first} />
+          {first ? (
+            <Histogram distribution={first} />
+          ) : (
+            <p className="empty-compact">No numeric column to plot.</p>
+          )}
         </section>
       </div>
-      <div className="card preview-card">
-        <CardHead
-          title="Data preview"
-          sub={`First ${Math.min(100, p.preview.length)} rows · Original values are preserved`}
+      <section className="panel">
+        <CardHead title="Data preview" sub="Original values are preserved" />
+        <DataTable
+          rows={p.preview}
+          columns={p.columnsProfile}
+          excluded={excluded}
+          totalRows={p.rows}
         />
-        <DataTable rows={p.preview} />
-      </div>
+      </section>
     </>
   );
 }

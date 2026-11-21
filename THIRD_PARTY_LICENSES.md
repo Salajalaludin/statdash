@@ -7,6 +7,7 @@ Direct dependencies included by StatDash v1.0.0:
 | React / React DOM | 19.2.7 | MIT |
 | Vite | 8.1.4 | MIT |
 | Lucide React | 1.24.0 | ISC |
+| Fontsource Barlow / Barlow Semi Condensed | 5.3.0 / 5.3.0 | OFL-1.1 (font files) |
 | Vitest | 4.1.10 | MIT |
 | Prettier | 3.9.5 | MIT |
 | Testing Library | 16.3.2 / 10.4.1 / 6.9.1 | MIT |
@@ -29,4 +30,4 @@ The complete resolved dependency list is generated in [THIRD_PARTY_INVENTORY.md]
 
 The resolved graph contains no package declared as GPL, AGPL, or LGPL. It is not limited to MIT/BSD/ISC: transitive and build dependencies also include Apache-2.0, MPL-2.0 (Lightning CSS), PSF-2.0, BlueOak-1.0.0, and CC0-1.0. MPL-2.0 is a file-level copyleft license; preserve its notices and provide source for covered MPL files if those files are distributed in a form that triggers that obligation. It does not relicense independent StatDash first-party files.
 
-The StatDash commercial license does not replace or restrict rights granted by third-party authors. No third-party images, datasets, or remote fonts are bundled. Dependency metadata must be reviewed again whenever either lockfile changes.
+The StatDash commercial license does not replace or restrict rights granted by third-party authors. No third-party images or datasets are bundled, and no font is loaded from a remote service. The Barlow and Barlow Semi Condensed font files are installed from npm and copied into the compiled frontend by `npm run build`; they are licensed under the SIL Open Font License 1.1, which requires the license text to accompany any redistribution of the fonts. The license ships inside each `@fontsource` package. Dependency metadata must be reviewed again whenever either lockfile changes.

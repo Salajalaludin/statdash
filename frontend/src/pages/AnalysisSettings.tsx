@@ -36,9 +36,9 @@ export function AnalysisSettings({
         title="Analysis settings"
         desc="Configure reproducible statistical behavior and save the exact settings used."
       >
-        <div className="page-controls">
+        <>
           <button
-            className="outline-btn"
+            className="btn"
             onClick={() =>
               downloadFile(
                 "statdash-analysis-config.json",
@@ -47,15 +47,15 @@ export function AnalysisSettings({
               )
             }
           >
-            <Download size={15} /> Download JSON
+            <Download size={15} aria-hidden="true" /> Download JSON
           </button>
-          <button className="primary-small" onClick={() => onApply(config)}>
-            <RefreshCw /> Apply and rerun
+          <button className="btn primary" onClick={() => onApply(config)}>
+            <RefreshCw size={16} aria-hidden="true" /> Apply and rerun
           </button>
-        </div>
+        </>
       </PageTitle>
       <div className="settings-grid">
-        <section className="card settings-form">
+        <section className="panel settings-form">
           <CardHead
             title="Statistical configuration"
             sub="Stored with the canonical result and included in reports"
@@ -154,7 +154,7 @@ export function AnalysisSettings({
             />
           </label>
         </section>
-        <section className="card column-picker">
+        <section className="panel column-picker">
           <CardHead
             title="Column scope"
             sub="Empty selection means every eligible, non-excluded column"
@@ -165,9 +165,16 @@ export function AnalysisSettings({
             <b>Exclude</b>
           </div>
           {columns.map((column) => (
-            <div key={column.name}>
+            <div
+              key={column.name}
+              className={
+                config.excludedColumns.includes(column.name)
+                  ? "is-excluded"
+                  : undefined
+              }
+            >
               <span>
-                <b>{column.name}</b>
+                <b className="col-name">{column.name}</b>
                 <small>{column.type}</small>
               </span>
               <input

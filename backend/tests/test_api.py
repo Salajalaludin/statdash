@@ -51,7 +51,7 @@ def test_health_has_typed_envelope_and_request_id(client):
     response = test_client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json()["success"] is True
-    assert response.json()["data"]["version"] == "1.0.1"
+    assert response.json()["data"]["version"] == "1.1.0"
     assert response.headers["X-Request-ID"] == response.json()["requestId"]
 
 

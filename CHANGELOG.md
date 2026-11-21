@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-11-21
+
+Analysis:
 
 - Added reproducible script export: Report builder downloads a commented Python (pandas/SciPy) or base-R script that reads the original file with the same parsing, types, exclusions, filters, and settings, and recomputes the analysis. Automated tests run both scripts and check that their numbers match the API.
 - Added linear regression (OLS) with numeric, categorical, and boolean predictors. Results include coefficients with intervals, standardized β, VIF, R², adjusted R², the F test, residual diagnostics (Shapiro–Wilk and a residual-vs-fitted plot), and warnings for small samples, multicollinearity, and dropped rows. Shown on a new Regression screen and in PDF/DOCX reports.
@@ -8,6 +10,11 @@
 - Added group comparisons: Welch's t-test or Mann–Whitney U for two groups, and Welch's ANOVA or Kruskal–Wallis with Holm-adjusted pairwise tests for more. Results include effect sizes with intervals, group means with intervals, a variance check, and the stated reason for the chosen test. p-values are adjusted across all tests (Holm by default, or Benjamini–Hochberg). Shown on a new Group comparison screen and in PDF/DOCX reports.
 - Added row filters (equals, one of, numeric and date ranges, missing) that restrict every statistic, chart, and report to one segment. When filters are active the profile is recomputed from the remaining rows, and the screen and reports state the filter and the remaining row count.
 - Added confidence intervals at the configured level (1 − α): t intervals for means, distribution-free intervals for medians, and Wilson intervals for category shares. They appear on the Descriptive and Distributions screens and in PDF/DOCX reports.
+
+Fixes:
+
+- Setup scripts now select Python 3.12 explicitly, rebuild a virtual environment created with another Python, and the start scripts check that the backend imports before launching it.
+- When the API cannot be reached, the app explains that the backend is not running instead of showing "Request failed (502)"; report downloads no longer show a JSON parse error in that case.
 
 ## 1.0.1 - 2026-11-21
 

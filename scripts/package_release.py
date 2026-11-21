@@ -11,6 +11,8 @@ from generate_third_party_inventory import render as render_third_party_inventor
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "1.0.0"
+# Internal product and design records for maintainers; not buyer deliverables.
+INTERNAL_DOCS = {"PRODUCT.md", "DESIGN.md"}
 REQUIRED = [
     "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "LICENSE-NOTICE.md",
     "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_INVENTORY.md", "docker-compose.yml",
@@ -82,6 +84,8 @@ def release_files() -> list[Path]:
         if not path.is_file() or any(part in EXCLUDED_PARTS for part in relative.parts):
             continue
         if path.name in EXCLUDED_NAMES or path.suffix in {".pyc", ".tsbuildinfo"}:
+            continue
+        if relative.as_posix() in INTERNAL_DOCS:
             continue
         files.append(path)
     return sorted(files)

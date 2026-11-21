@@ -1,6 +1,16 @@
 # Customization and rebranding
 
-Brand colors and visual tokens are defined at the start of `frontend/src/styles.css`. Product name and mark are isolated in the `Brand` component. Report branding is supplied in each report request and rendered by both exporters.
+Brand colors and visual tokens are defined at the start of `frontend/src/styles.css`, with light values on `:root` and dark values under both `prefers-color-scheme: dark` and `[data-theme="dark"]`. Change a token in all three places so the system preference and the theme toggle agree. Product name and mark are isolated in the `Brand` component. Report branding is supplied in each report request and rendered by both exporters.
+
+Key tokens:
+
+- `--band` is the product colour used for the sheet-title band at the top of every screen; `--accent` is the primary-action and selection colour.
+- `--t-numeric`, `--t-categorical`, `--t-datetime`, `--t-text`, `--t-mixed`, and `--t-excluded` mark semantic column types everywhere they appear (tables, schema review, the Key panel, and charts). Keep them distinct from each other and from `--warn` and `--crit`.
+- `--pos-1` … `--pos-5` and `--neg-1` … `--neg-5` are the fixed correlation ramp, one step per 0.2 of |coefficient|.
+
+Fonts are self-hosted from the `@fontsource/barlow` and `@fontsource/barlow-semi-condensed` packages and imported in `frontend/src/main.tsx`; no font is fetched from a remote service at runtime. To change typefaces, replace those imports and the `--font-ui` and `--font-label` tokens.
+
+The theme choice is stored per browser under the `statdash-theme` localStorage key and falls back to the operating-system preference.
 
 Keep semantic types and result contracts stable when replacing visual components. Do not calculate statistics in React; extend the canonical backend analysis result and consume it in every presentation layer.
 

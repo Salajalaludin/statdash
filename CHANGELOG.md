@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Redesigned the frontend as an analyst workspace: a sheet-title band with the dataset and session countdown, a persistent Key panel stating column types and analysis assumptions, one colour per semantic type across every screen, grid-referenced data tables, and excluded columns kept visible but struck through.
+- Replaced the marketing-style entry screen with a direct file, parsing, and demo screen.
+- Added a fixed correlation colour ramp with a legend, row and column focus in the correlation matrix, and previous/next stepping between distributions.
+- Self-hosted the Barlow and Barlow Semi Condensed fonts; the theme now follows the system preference and remembers the user's choice.
+
 ## 1.0.0 - 2026-07-13
 
 - Replaced static analytical UI values with canonical API results.

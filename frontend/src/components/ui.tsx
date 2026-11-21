@@ -16,6 +16,22 @@ export function fmt(value: number | null | undefined, digits = 2) {
     : value.toLocaleString(undefined, { maximumFractionDigits: digits });
 }
 
+/** "low to high", or a dash when the interval is undefined. */
+export function fmtInterval(
+  low: number | null | undefined,
+  high: number | null | undefined,
+  digits = 2,
+) {
+  return low == null || high == null
+    ? "—"
+    : `${fmt(low, digits)} to ${fmt(high, digits)}`;
+}
+
+/** 0.95 -> "95%" */
+export function fmtLevel(level: number | undefined) {
+  return level == null ? "" : `${fmt(level * 100, 1)}%`;
+}
+
 /* ---------- semantic type symbols ---------- */
 
 export type TypeGroup =

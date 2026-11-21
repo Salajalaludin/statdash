@@ -28,6 +28,20 @@ def _fmt(value):
     return f"{value:,}" if isinstance(value, int) else str(value)
 
 
+def _interval(low, high):
+    return "—" if low is None or high is None else f"{_fmt(low)} to {_fmt(high)}"
+
+
+def _interval_rows(analysis: dict) -> tuple[str, list[list]]:
+    intervals = analysis.get("intervals") or []
+    level = f"{intervals[0]['level'] * 100:g}%" if intervals else ""
+    rows = [[
+        item["column"], item["n"], _fmt(item["mean"]), _interval(item.get("meanLower"), item.get("meanUpper")),
+        _fmt(item["median"]), _interval(item.get("medianLower"), item.get("medianUpper")),
+    ] for item in intervals]
+    return level, rows
+
+
 def _pdf_cell_text(value):
     text = _fmt(value)
     return f"{text[:10]}<br/>{text[11:]}" if len(text) >= 19 and text[4:5] == "-" and text[7:8] == "-" and text[10:11] == "T" else text
@@ -117,7 +131,14 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
         story.append(Paragraph("Descriptive statistics", styles["Heading1"]))
         rows = [["Variable", "Type", "Valid n", "Missing", "Mean", "Median", "Std. dev.", "Min", "Max"]]
         rows += [[escape(c["name"]), c["type"], c["valid"], c["missing"], _fmt(c.get("mean")), _fmt(c.get("median")), _fmt(c.get("std")), _fmt(c.get("min")), _fmt(c.get("max"))] for c in profile["columnsProfile"]]
-        story += [_table(rows, [27*mm,26*mm,15*mm,15*mm,17*mm,17*mm,17*mm,16*mm,16*mm]), Spacer(1, 7*mm)]
+        story += [_table(rows, [27*mm,26*mm,15*mm,15*mm,17*mm,17*mm,17*mm,16*mm,16*mm]), Spacer(1, 4*mm)]
+        level, interval_rows = _interval_rows(analysis)
+        if interval_rows:
+            story.append(Paragraph(f"Confidence intervals ({level})", styles["Heading2"]))
+            header = ["Variable", "n", "Mean", f"Mean {level} CI", "Median", f"Median {level} CI"]
+            story += [_table([header] + [[escape(str(r[0]))] + r[1:] for r in interval_rows], [36*mm, 14*mm, 20*mm, 35*mm, 20*mm, 35*mm]),
+                      Paragraph("Mean intervals use the t distribution; median intervals use order statistics and cover at least the stated level.", styles["Muted"])]
+        story.append(Spacer(1, 7*mm))
     if "missingness" in sections:
         story.append(Paragraph("Missing-value report", styles["Heading1"]))
         rows = [["Column", "Valid", "Missing", "Missing %", "Strategy"]] + [[escape(c["name"]), c["valid"], c["missing"], _fmt(c["missingPct"]), analysis["config"]["missingStrategy"]] for c in profile["columnsProfile"]]
@@ -168,6 +189,11 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
         document.add_heading("Column-type summary", 1); add_table(["Semantic type", "Columns"], sorted(counts.items()))
     if "descriptive" in sections:
         document.add_heading("Descriptive statistics", 1); add_table(["Variable", "Type", "Valid n", "Missing", "Mean", "Median", "Std. dev.", "Min", "Max"], [[c["name"], c["type"], c["valid"], c["missing"], c.get("mean"), c.get("median"), c.get("std"), c.get("min"), c.get("max")] for c in profile["columnsProfile"]])
+        level, interval_rows = _interval_rows(analysis)
+        if interval_rows:
+            document.add_heading(f"Confidence intervals ({level})", 2)
+            add_table(["Variable", "n", "Mean", f"Mean {level} CI", "Median", f"Median {level} CI"], interval_rows)
+            document.add_paragraph("Mean intervals use the t distribution; median intervals use order statistics and cover at least the stated level.")
     if "missingness" in sections:
         document.add_heading("Missing-value report", 1); add_table(["Column", "Valid", "Missing", "Missing %"], [[c["name"], c["valid"], c["missing"], c["missingPct"]] for c in profile["columnsProfile"]])
     if "outliers" in sections:

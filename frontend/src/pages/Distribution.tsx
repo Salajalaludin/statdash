@@ -2,7 +2,14 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { BarList, Histogram, downloadHistogram } from "../components/charts";
-import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
+import {
+  CardHead,
+  Notice,
+  PageTitle,
+  fmt,
+  fmtInterval,
+  fmtLevel,
+} from "../components/ui";
 
 export function Distribution({ analysis }: { analysis: AnalysisResult }) {
   const options = [
@@ -32,6 +39,7 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
   const summary = analysis.profile.columnsProfile.find(
     (item) => item.name === selected,
   );
+  const interval = analysis.intervals?.find((item) => item.column === selected);
   const index = options.findIndex((item) => item.column === selected);
   const step = (delta: number) =>
     options.length &&
@@ -123,6 +131,7 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
               {[
                 ["Valid n", summary?.valid],
                 ["Mean", summary?.mean],
+                [`Mean ${fmtLevel(interval?.level)} CI`, interval],
                 ["Median", summary?.median],
                 ["Std. dev.", summary?.std],
                 ["Skewness", summary?.skewness],
@@ -130,8 +139,14 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
                 ["IQR outliers", summary?.outliers],
               ].map(([label, value]) => (
                 <div key={String(label)}>
-                  <dt>{label}</dt>
-                  <dd>{typeof value === "number" ? fmt(value) : "—"}</dd>
+                  <dt>{String(label)}</dt>
+                  <dd>
+                    {typeof value === "number"
+                      ? fmt(value)
+                      : value && typeof value === "object"
+                        ? fmtInterval(value.meanLower, value.meanUpper)
+                        : "—"}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -163,6 +178,7 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
                   <th>Category</th>
                   <th>Count</th>
                   <th>Percentage</th>
+                  <th>{fmtLevel(category.level)} CI (Wilson)</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,6 +187,11 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
                     <td>{item.label}</td>
                     <td>{item.value.toLocaleString()}</td>
                     <td>{fmt(item.percentage)}%</td>
+                    <td>
+                      {item.ciLower == null || item.ciUpper == null
+                        ? "—"
+                        : `${fmt(item.ciLower)}% to ${fmt(item.ciUpper)}%`}
+                    </td>
                   </tr>
                 ))}
               </tbody>

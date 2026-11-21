@@ -20,6 +20,8 @@ export interface TopValue {
   label: string;
   value: number;
   percentage: number;
+  ciLower?: number | null;
+  ciUpper?: number | null;
 }
 export interface ColumnProfile {
   name: string;
@@ -114,7 +116,21 @@ export interface DistributionResult {
 }
 export interface CategoryDistribution {
   column: string;
+  n?: number;
+  level?: number;
   values: TopValue[];
+}
+export interface DescriptiveInterval {
+  column: string;
+  n: number;
+  level: number;
+  mean: number;
+  meanLower?: number | null;
+  meanUpper?: number | null;
+  median: number;
+  medianLower?: number | null;
+  medianUpper?: number | null;
+  medianCoverage?: number | null;
 }
 export interface DatetimeDistribution {
   column: string;
@@ -145,6 +161,7 @@ export interface AnalysisResult {
   categoricalDistributions: CategoryDistribution[];
   datetimeDistributions: DatetimeDistribution[];
   scatter?: ScatterResult;
+  intervals?: DescriptiveInterval[];
 }
 export interface ApiEnvelope<T> {
   success: boolean;

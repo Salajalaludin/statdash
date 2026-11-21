@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import type { DatasetProfile } from "../types";
+import type { DatasetProfile, DescriptiveInterval } from "../types";
 import { downloadFile } from "../components/charts";
 import {
   CardHead,
@@ -8,6 +8,8 @@ import {
   TypeMark,
   columnLetter,
   fmt,
+  fmtInterval,
+  fmtLevel,
   typeGroup,
 } from "../components/ui";
 
@@ -19,10 +21,15 @@ export const safeCsvValue = (value: unknown) => {
 export function Descriptive({
   profile,
   excluded = [],
+  intervals = [],
 }: {
   profile: DatasetProfile;
   excluded?: string[];
+  intervals?: DescriptiveInterval[];
 }) {
+  const intervalOf = (name: string) =>
+    intervals.find((item) => item.column === name);
+  const level = fmtLevel(intervals[0]?.level);
   const ref = (name: string) =>
     columnLetter(profile.columnsProfile.findIndex((c) => c.name === name));
   const numeric = profile.columnsProfile.filter((c) =>
@@ -93,6 +100,8 @@ export function Descriptive({
       </PageTitle>
       <Notice title="Missing-data strategy: available-case analysis">
         Each variable uses its valid observations, so n differs between rows.
+        {level &&
+          ` Mean intervals use the t distribution; median intervals use order statistics and cover at least ${level}.`}
       </Notice>
       {numeric.length > 0 && (
         <section className="panel">
@@ -110,7 +119,9 @@ export function Descriptive({
                   <th>Variable</th>
                   <th>Valid n</th>
                   <th>Mean</th>
+                  <th>Mean {level} CI</th>
                   <th>Median</th>
+                  <th>Median {level} CI</th>
                   <th>Std.</th>
                   <th>Variance</th>
                   <th>Min</th>
@@ -143,7 +154,19 @@ export function Descriptive({
                     </th>
                     <td>{c.valid.toLocaleString()}</td>
                     <td>{fmt(c.mean)}</td>
+                    <td>
+                      {fmtInterval(
+                        intervalOf(c.name)?.meanLower,
+                        intervalOf(c.name)?.meanUpper,
+                      )}
+                    </td>
                     <td>{fmt(c.median)}</td>
+                    <td>
+                      {fmtInterval(
+                        intervalOf(c.name)?.medianLower,
+                        intervalOf(c.name)?.medianUpper,
+                      )}
+                    </td>
                     <td>{fmt(c.std)}</td>
                     <td>{fmt(c.variance)}</td>
                     <td>{fmt(typeof c.min === "number" ? c.min : null)}</td>

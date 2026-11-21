@@ -1788,10 +1788,9 @@ td.r-neg-5 {
 }
 .filter-row {
   display: grid;
-  grid-template-columns: minmax(140px, 200px) minmax(120px, 170px) minmax(
-      0,
-      1fr
-    ) auto;
+  grid-template-columns:
+    minmax(140px, 200px) minmax(120px, 170px) minmax(0, 1fr)
+    auto;
   align-items: start;
   gap: 8px;
   width: 100%;

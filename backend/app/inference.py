@@ -1,4 +1,4 @@
-"""Inferential tests built on SciPy: group comparisons and multiple-testing adjustment."""
+"""Inferential tests built on SciPy: group comparisons, cross-tabulations, and multiple-testing adjustment."""
 
 from itertools import combinations
 from typing import Any
@@ -198,6 +198,71 @@ def compare_groups(frame: pd.DataFrame, spec: dict, type_map: dict[str, str], ex
         "n": int(sum(len(values) for values in arrays)), "level": level, "alpha": alpha,
         "groups": groups_out, "droppedGroups": dropped, "variance": variance,
         **test, "posthoc": posthoc, "warnings": warnings,
+    }
+
+
+MAX_LEVELS = 20
+
+
+def _cramers_v_magnitude(value: float, smaller_dimension: int) -> str:
+    # Cohen's thresholds scaled by the degrees of freedom of the smaller dimension.
+    scale = np.sqrt(max(1, smaller_dimension - 1))
+    return _magnitude(value, 0.1 / scale, 0.3 / scale, 0.5 / scale)
+
+
+def crosstab(frame: pd.DataFrame, spec: dict, type_map: dict[str, str], excluded: list[str], alpha: float) -> dict[str, Any]:
+    row, column = spec["row"], spec["column"]
+    level = 1 - alpha
+    if row == column:
+        return _error(spec, "Choose two different columns.")
+    for name in (row, column):
+        if name not in frame.columns:
+            return _error(spec, f"{name} is not a column in this dataset.")
+        if name in excluded:
+            return _error(spec, f"{name} is excluded from analysis.")
+        if type_map.get(name) not in {"Categorical", "Boolean"}:
+            return _error(spec, f"{name} must be categorical or boolean; it is {type_map.get(name)}.")
+    data = frame[[row, column]].dropna().astype(str)
+    table = pd.crosstab(data[row], data[column])
+    if table.shape[0] > MAX_LEVELS or table.shape[1] > MAX_LEVELS:
+        return _error(spec, f"Cross-tabulation supports up to {MAX_LEVELS} levels per variable; this table is {table.shape[0]} × {table.shape[1]}.")
+    if table.shape[0] < 2 or table.shape[1] < 2:
+        return _error(spec, "Each variable needs at least two observed levels.")
+    table = table.sort_index().sort_index(axis=1)
+    counts = table.to_numpy(dtype=float)
+    n = counts.sum()
+    expected = stats.contingency.expected_freq(counts)
+    row_totals, column_totals = counts.sum(axis=1), counts.sum(axis=0)
+    residuals = (counts - expected) / np.sqrt(expected * np.outer(1 - row_totals / n, 1 - column_totals / n))
+    low_share = float((expected < 5).mean())
+    is_2x2 = counts.shape == (2, 2)
+    plain = stats.chi2_contingency(counts, correction=False)
+    smaller = min(counts.shape)
+    v = float(np.sqrt(plain.statistic / (n * (smaller - 1))))
+    warnings = []
+    odds = None
+    if is_2x2:
+        ratio = stats.contingency.odds_ratio(counts.astype(int))
+        interval = ratio.confidence_interval(level)
+        odds = {"estimate": float(ratio.statistic), "lower": float(interval.low), "upper": float(interval.high), "kind": "conditional MLE"}
+    if is_2x2 and (expected < 5).any():
+        exact = stats.fisher_exact(counts.astype(int))
+        test = {"method": "fisher", "methodLabel": "Fisher's exact test", "statistic": None, "statisticLabel": None, "df": None, "pValue": float(exact.pvalue)}
+        reason = "Fisher's exact test: a 2 × 2 table with an expected count below 5."
+    else:
+        chi = stats.chi2_contingency(counts)  # Yates continuity correction on 2 × 2 tables
+        test = {"method": "chi_square", "methodLabel": "Chi-square test of independence", "statistic": float(chi.statistic), "statisticLabel": "χ²", "df": [float(chi.dof)], "pValue": float(chi.pvalue)}
+        reason = "Chi-square test of independence" + (" with Yates' continuity correction (2 × 2 table)." if is_2x2 else ".")
+        if low_share > 0.2:
+            warnings.append(f"{low_share:.0%} of expected counts are below 5; the chi-square approximation may be unreliable. Consider merging sparse levels.")
+    return {
+        **spec, "status": "ok", **test, "selectionReason": reason, "n": int(n), "level": level, "alpha": alpha,
+        "rowLevels": [str(x) for x in table.index], "columnLevels": [str(x) for x in table.columns],
+        "counts": counts.astype(int).tolist(), "expected": expected.tolist(), "residuals": residuals.tolist(),
+        "rowTotals": row_totals.astype(int).tolist(), "columnTotals": column_totals.astype(int).tolist(),
+        "lowExpectedShare": low_share,
+        "effect": {"name": "Cramér's V", "value": v, "lower": None, "upper": None, "magnitude": _cramers_v_magnitude(v, smaller)},
+        "oddsRatio": odds, "warnings": warnings,
     }
 
 

@@ -131,3 +131,84 @@ def test_family_adjustment_sets_adjusted_p_and_decisions():
     single = [{"status": "ok", "pValue": 0.04}]
     apply_family_adjustment(single, "holm", 0.05)
     assert single[0]["pAdjusted"] is None and single[0]["decision"] == "reject"
+
+
+# ---------- cross-tabulation ----------
+
+from app.inference import crosstab  # noqa: E402
+
+XT_TYPES = {"region": "Categorical", "bought": "Boolean", "score": "Numeric continuous"}
+
+
+def table_frame(cells: dict[tuple[str, str], int]) -> pd.DataFrame:
+    rows = [(r, c) for (r, c), count in cells.items() for _ in range(count)]
+    return pd.DataFrame(rows, columns=["region", "bought"])
+
+
+def run_crosstab(frame, excluded=None, row="region", column="bought"):
+    return crosstab(frame, {"row": row, "column": column}, XT_TYPES, excluded or [], 0.05)
+
+
+def test_crosstab_chi_square_matches_scipy_with_residuals_and_cramers_v():
+    cells = {("East", "no"): 30, ("East", "yes"): 10, ("North", "no"): 20, ("North", "yes"): 25, ("South", "no"): 15, ("South", "yes"): 30}
+    result = run_crosstab(table_frame(cells))
+    counts = np.array([[30, 10], [20, 25], [15, 30]])
+    reference = stats.chi2_contingency(counts)
+    assert result["method"] == "chi_square"
+    assert result["rowLevels"] == ["East", "North", "South"] and result["columnLevels"] == ["no", "yes"]
+    assert result["counts"] == counts.tolist()
+    assert result["statistic"] == pytest.approx(reference.statistic)
+    assert result["pValue"] == pytest.approx(reference.pvalue)
+    assert result["df"] == [2]
+    n = counts.sum()
+    assert result["effect"]["value"] == pytest.approx(np.sqrt(reference.statistic / (n * 1)))
+    expected = reference.expected_freq
+    rows, cols = counts.sum(1), counts.sum(0)
+    z = (counts[0, 0] - expected[0, 0]) / np.sqrt(expected[0, 0] * (1 - rows[0] / n) * (1 - cols[0] / n))
+    assert result["residuals"][0][0] == pytest.approx(z)
+    assert result["oddsRatio"] is None
+
+
+def test_sparse_2x2_uses_fisher_with_odds_ratio():
+    cells = {("East", "no"): 8, ("East", "yes"): 2, ("North", "no"): 1, ("North", "yes"): 5}
+    result = run_crosstab(table_frame(cells))
+    counts = np.array([[8, 2], [1, 5]])
+    assert result["method"] == "fisher"
+    assert result["pValue"] == pytest.approx(stats.fisher_exact(counts).pvalue)
+    reference = stats.contingency.odds_ratio(counts)
+    assert result["oddsRatio"]["estimate"] == pytest.approx(reference.statistic)
+    assert result["oddsRatio"]["kind"] == "conditional MLE"
+
+
+def test_large_2x2_uses_yates_corrected_chi_square():
+    cells = {("East", "no"): 40, ("East", "yes"): 25, ("North", "no"): 20, ("North", "yes"): 35}
+    result = run_crosstab(table_frame(cells))
+    reference = stats.chi2_contingency(np.array([[40, 25], [20, 35]]))
+    assert result["method"] == "chi_square" and "Yates" in result["selectionReason"]
+    assert result["statistic"] == pytest.approx(reference.statistic)
+
+
+def test_sparse_larger_tables_warn_about_expected_counts():
+    cells = {("East", "no"): 1, ("East", "yes"): 2, ("North", "no"): 3, ("North", "yes"): 1, ("South", "no"): 2, ("South", "yes"): 4}
+    result = run_crosstab(table_frame(cells))
+    assert result["method"] == "chi_square"
+    assert any("expected counts are below 5" in w for w in result["warnings"])
+
+
+@pytest.mark.parametrize(("kwargs", "message"), [
+    ({"row": "region", "column": "region"}, "two different columns"),
+    ({"row": "region", "column": "score"}, "must be categorical or boolean"),
+    ({"excluded": ["bought"]}, "excluded from analysis"),
+    ({"row": "nope"}, "not a column"),
+])
+def test_invalid_crosstabs_return_error_items(kwargs, message):
+    frame = table_frame({("East", "no"): 3, ("North", "yes"): 3}).assign(score=1.0)
+    result = run_crosstab(frame, **kwargs)
+    assert result["status"] == "error" and message in result["message"]
+
+
+def test_crosstab_needs_two_levels_and_respects_level_limit():
+    single = table_frame({("East", "no"): 3, ("East", "yes"): 3})
+    assert "at least two observed levels" in run_crosstab(single)["message"]
+    wide = pd.DataFrame({"region": [f"r{i}" for i in range(21)] * 2, "bought": ["no", "yes"] * 21})
+    assert "up to 20 levels" in run_crosstab(wide)["message"]

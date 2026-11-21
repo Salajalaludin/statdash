@@ -108,6 +108,30 @@ def _comparison_tables(item: dict) -> tuple[list[list], list[list]]:
     return groups, posthoc
 
 
+def crosstab_summary(item: dict) -> str:
+    if item["method"] == "fisher":
+        text = f"{item['methodLabel']}: p = {_p(item['pValue'])}"
+    else:
+        text = f"{item['methodLabel']}: χ²({item['df'][0]:g}) = {item['statistic']:.3f}, p = {_p(item['pValue'])}"
+    if item.get("pAdjusted") is not None:
+        text += f" (adjusted p = {_p(item['pAdjusted'])})"
+    effect = item["effect"]
+    text += f"; {effect['name']} = {effect['value']:.2f} ({effect['magnitude']})"
+    odds = item.get("oddsRatio")
+    if odds:
+        text += f"; odds ratio = {_fmt(odds['estimate'])} [{_fmt(odds['lower'])}, {_fmt(odds['upper'])}]"
+    return text + f"; n = {item['n']:,}."
+
+
+def _crosstab_rows(item: dict) -> list[list]:
+    header = [f"{item['row']} \\ {item['column']}"] + item["columnLevels"] + ["Total"]
+    rows = [header]
+    for label, counts, total in zip(item["rowLevels"], item["counts"], item["rowTotals"]):
+        rows.append([label] + [f"{c:,} ({c / total:.0%})" if total else f"{c:,}" for c in counts] + [f"{total:,}"])
+    rows.append(["Total"] + [f"{t:,}" for t in item["columnTotals"]] + [f"{item['n']:,}"])
+    return rows
+
+
 def _interval(low, high):
     return "—" if low is None or high is None else f"{_fmt(low)} to {_fmt(high)}"
 
@@ -258,6 +282,23 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
             for warning in item.get("warnings") or []:
                 story.append(Paragraph(escape(warning), styles["Muted"]))
             story.append(Spacer(1, 5*mm))
+    if "crosstabs" in sections and analysis.get("crosstabs"):
+        story.append(Paragraph("Cross-tabulations", styles["Heading1"]))
+        note = testing_note(analysis)
+        if note:
+            story.append(Paragraph(note, styles["Muted"]))
+        for item in analysis["crosstabs"]:
+            story.append(Paragraph(f"{escape(item['row'])} × {escape(item['column'])}", styles["Heading2"]))
+            if item["status"] != "ok":
+                story += [Paragraph(f"Not run: {escape(item['message'])}", styles["Muted"]), Spacer(1, 4*mm)]
+                continue
+            rows = _crosstab_rows(item)
+            width = 160 / len(rows[0])
+            story += [Paragraph(escape(crosstab_summary(item)), styles["BodyText"]), Paragraph(escape(item["selectionReason"]) + " Cells show counts and row percentages.", styles["Muted"]), Spacer(1, 2*mm),
+                      _table([[escape(str(v)) for v in row] for row in rows], [width*mm] * len(rows[0]))]
+            for warning in item.get("warnings") or []:
+                story.append(Paragraph(escape(warning), styles["Muted"]))
+            story.append(Spacer(1, 5*mm))
     if "charts" in sections and analysis["distributions"]:
         story.append(Paragraph("Selected charts", styles["Heading1"]))
         for item in analysis["distributions"][:5]:
@@ -323,6 +364,22 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
                 document.add_paragraph(difference)
             if posthoc:
                 add_table(posthoc[0], posthoc[1:])
+            for warning in item.get("warnings") or []:
+                document.add_paragraph(warning)
+    if "crosstabs" in sections and analysis.get("crosstabs"):
+        document.add_heading("Cross-tabulations", 1)
+        note = testing_note(analysis)
+        if note:
+            document.add_paragraph(note)
+        for item in analysis["crosstabs"]:
+            document.add_heading(f"{item['row']} × {item['column']}", 2)
+            if item["status"] != "ok":
+                document.add_paragraph(f"Not run: {item['message']}")
+                continue
+            rows = _crosstab_rows(item)
+            document.add_paragraph(crosstab_summary(item))
+            document.add_paragraph(item["selectionReason"] + " Cells show counts and row percentages.")
+            add_table(rows[0], rows[1:])
             for warning in item.get("warnings") or []:
                 document.add_paragraph(warning)
     if "charts" in sections and analysis["distributions"]:

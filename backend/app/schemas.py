@@ -284,6 +284,48 @@ class ComparisonResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class CrosstabSpec(BaseModel):
+    row: str = Field(min_length=1, max_length=300)
+    column: str = Field(min_length=1, max_length=300)
+
+
+class OddsRatio(BaseModel):
+    estimate: float
+    lower: float | None = None
+    upper: float | None = None
+    kind: str
+
+
+class CrosstabResult(BaseModel):
+    row: str
+    column: str
+    status: Literal["ok", "error"]
+    message: str | None = None
+    method: str | None = None
+    methodLabel: str | None = None
+    selectionReason: str | None = None
+    statistic: float | None = None
+    statisticLabel: str | None = None
+    df: list[float] | None = None
+    pValue: float | None = None
+    pAdjusted: float | None = None
+    decision: str | None = None
+    n: int | None = None
+    level: float | None = None
+    alpha: float | None = None
+    rowLevels: list[str] = Field(default_factory=list)
+    columnLevels: list[str] = Field(default_factory=list)
+    counts: list[list[int]] = Field(default_factory=list)
+    expected: list[list[float]] = Field(default_factory=list)
+    residuals: list[list[float]] = Field(default_factory=list)
+    rowTotals: list[int] = Field(default_factory=list)
+    columnTotals: list[int] = Field(default_factory=list)
+    lowExpectedShare: float | None = None
+    effect: EffectSize | None = None
+    oddsRatio: OddsRatio | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
 class MultipleTesting(BaseModel):
     method: Literal["holm", "bh", "none"]
     tests: int
@@ -300,6 +342,7 @@ class AnalysisConfig(BaseModel):
     missingStrategy: Literal["available_case", "listwise"] = "available_case"
     filters: list[FilterSpec] = Field(default_factory=list, max_length=10)
     comparisons: list[ComparisonSpec] = Field(default_factory=list, max_length=10)
+    crosstabs: list[CrosstabSpec] = Field(default_factory=list, max_length=10)
     pAdjust: Literal["holm", "bh", "none"] = "holm"
 
 
@@ -317,6 +360,7 @@ class AnalysisResult(BaseModel):
     filter: FilterSummary | None = None
     filterOptions: list[FilterOption] = Field(default_factory=list)
     comparisons: list[ComparisonResult] = Field(default_factory=list)
+    crosstabs: list[CrosstabResult] = Field(default_factory=list)
     multipleTesting: MultipleTesting | None = None
 
 
@@ -336,13 +380,13 @@ class ReportConfig(BaseModel):
     logoDataUrl: str | None = Field(default=None, max_length=1_500_000)
     includedSections: list[str] = Field(default_factory=lambda: [
         "metadata", "quality", "types", "descriptive", "missingness", "outliers",
-        "normality", "correlation", "comparisons", "charts", "limitations",
+        "normality", "correlation", "comparisons", "crosstabs", "charts", "limitations",
     ])
 
     @field_validator("includedSections")
     @classmethod
     def sections_are_known(cls, value: list[str]) -> list[str]:
-        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "comparisons", "charts", "limitations"}
+        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "comparisons", "crosstabs", "charts", "limitations"}
         return [section for section in value if section in allowed]
 
     @field_validator("logoDataUrl")

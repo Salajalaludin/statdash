@@ -7,6 +7,7 @@ import {
   Download,
   FileChartColumn,
   FlaskConical,
+  Grid3x3,
   LayoutDashboard,
   LoaderCircle,
   Menu,
@@ -29,6 +30,7 @@ import { Distribution } from "../pages/Distribution";
 import { Normality } from "../pages/Normality";
 import { Correlation } from "../pages/Correlation";
 import { Comparison } from "../pages/Comparison";
+import { Crosstab } from "../pages/Crosstab";
 import { Report } from "../pages/Report";
 
 const nav = [
@@ -41,6 +43,7 @@ const nav = [
   ["Normality", FlaskConical],
   ["Correlation", Activity],
   ["Group comparison", Scale],
+  ["Cross-tabulation", Grid3x3],
   ["Report builder", FileChartColumn],
 ] as const;
 
@@ -220,6 +223,9 @@ export function Dashboard({
         )}
         {tab === "Group comparison" && (
           <Comparison analysis={analysis} onRerun={rerun} />
+        )}
+        {tab === "Cross-tabulation" && (
+          <Crosstab analysis={analysis} onRerun={rerun} />
         )}
         {tab === "Report builder" && <Report analysis={analysis} />}
       </main>

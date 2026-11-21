@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  BarChart3,
-  Check,
-  FileText,
-  LoaderCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { FileText, LoaderCircle, ShieldCheck } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
 import { API } from "../lib/api";
@@ -95,7 +89,7 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
         </div>
       )}
       <div className="report-grid">
-        <section className="card report-form">
+        <section className="panel report-form">
           <CardHead title="Report details" sub="Applied to both PDF and DOCX" />
           <label>
             Report title
@@ -125,63 +119,71 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
               onChange={(e) => chooseLogo(e.target.files?.[0])}
             />
           </label>
-          <h3>Included sections</h3>
-          {choices.map(([key, label]) => (
-            <label className="check" key={key}>
-              <input
-                type="checkbox"
-                checked={sections.includes(key)}
-                onChange={(e) =>
-                  setSections(
-                    e.target.checked
-                      ? [...sections, key]
-                      : sections.filter((s) => s !== key),
-                  )
-                }
-              />
-              <span>{sections.includes(key) && <Check size={13} />}</span>
-              {label}
-            </label>
-          ))}
+          <fieldset className="section-picks">
+            <legend>Included sections</legend>
+            {choices.map(([key, label]) => (
+              <label className="check" key={key}>
+                <input
+                  type="checkbox"
+                  checked={sections.includes(key)}
+                  onChange={(e) =>
+                    setSections(
+                      e.target.checked
+                        ? [...sections, key]
+                        : sections.filter((s) => s !== key),
+                    )
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
         </section>
-        <aside className="card export-card">
+        <aside className="panel export-card">
           <div className="report-sheet">
             <div className="mini-brand">
-              {logo ? (
-                <img src={logo} alt="Report logo preview" />
-              ) : (
-                <BarChart3 />
-              )}{" "}
-              {organization || "STATDASH"}
+              {logo && <img src={logo} alt="Report logo preview" />}
+              {organization || "StatDash"}
             </div>
             <h2>{title}</h2>
             <p>{subtitle}</p>
-            <div />
+            <hr />
             <span>
               {analysis.profile.rows.toLocaleString()} rows ·{" "}
               {analysis.profile.columns} columns
             </span>
             <small>{new Date().toLocaleDateString()}</small>
           </div>
-          <button
-            className="export-pdf"
-            onClick={() => download("pdf")}
-            disabled={!!busy}
-          >
-            {busy === "pdf" ? <LoaderCircle className="spin" /> : <FileText />}{" "}
-            Export PDF
-          </button>
-          <button
-            className="export-docx"
-            onClick={() => download("docx")}
-            disabled={!!busy}
-          >
-            {busy === "docx" ? <LoaderCircle className="spin" /> : <FileText />}{" "}
-            Export DOCX
-          </button>
+          <div className="export-actions">
+            <button
+              className="btn primary"
+              onClick={() => download("pdf")}
+              disabled={!!busy}
+            >
+              {busy === "pdf" ? (
+                <LoaderCircle className="spin" size={16} aria-hidden="true" />
+              ) : (
+                <FileText size={16} aria-hidden="true" />
+              )}
+              Export PDF
+            </button>
+            <button
+              className="btn"
+              onClick={() => download("docx")}
+              disabled={!!busy}
+            >
+              {busy === "docx" ? (
+                <LoaderCircle className="spin" size={16} aria-hidden="true" />
+              ) : (
+                <FileText size={16} aria-hidden="true" />
+              )}
+              Export DOCX
+            </button>
+          </div>
           <p className="safe-note">
-            <ShieldCheck /> Dashboard and report use the same canonical result
-            and configuration.
+            <ShieldCheck size={15} aria-hidden="true" /> The report is built
+            from the same result and settings shown on screen. {sections.length}{" "}
+            of {choices.length} sections selected.
           </p>
         </aside>
       </div>

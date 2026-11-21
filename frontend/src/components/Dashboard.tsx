@@ -4,27 +4,21 @@ import {
   AlertTriangle,
   BarChart3,
   BookOpen,
-  Database,
   Download,
   FileChartColumn,
-  FileSpreadsheet,
   FlaskConical,
   LayoutDashboard,
   LoaderCircle,
   Menu,
-  Moon,
-  MoreHorizontal,
-  PanelLeftClose,
-  Plus,
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Table2,
+  X,
 } from "lucide-react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
 import { API, jsonRequest } from "../lib/api";
-import { Brand } from "./ui";
+import { Band, KeyPanel } from "./ui";
 import { Overview } from "../pages/Overview";
 import { Schema } from "../pages/Schema";
 import { AnalysisSettings } from "../pages/AnalysisSettings";
@@ -46,6 +40,7 @@ const nav = [
   ["Correlation", Activity],
   ["Report builder", FileChartColumn],
 ] as const;
+
 export function Dashboard({
   initial,
   onClose,
@@ -55,8 +50,7 @@ export function Dashboard({
 }) {
   const [analysis, setAnalysis] = useState(initial);
   const [tab, setTab] = useState("Overview");
-  const [dark, setDark] = useState(false);
-  const [sidebar, setSidebar] = useState(true);
+  const [navOpen, setNavOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const remainingMinutes = () =>
@@ -66,10 +60,17 @@ export function Dashboard({
     );
   const [minutes, setMinutes] = useState(remainingMinutes);
   const profile = analysis.profile;
+  const flagged = profile.warnings.filter(
+    (w) => w.severity === "warning" || w.severity === "critical",
+  ).length;
   useEffect(() => {
     const timer = setInterval(() => setMinutes(remainingMinutes()), 60000);
     return () => clearInterval(timer);
   }, []);
+  const go = (next: string) => {
+    setTab(next);
+    setNavOpen(false);
+  };
   const rerun = async (config: AnalysisConfig = analysis.config) => {
     setBusy(true);
     setError("");
@@ -98,137 +99,115 @@ export function Dashboard({
     onClose();
   };
   return (
-    <div className={`app ${dark ? "dark" : ""} ${sidebar ? "" : "collapsed"}`}>
-      <aside>
-        <div className="side-top">
-          <Brand />
+    <div className={`shell app${navOpen ? " nav-open" : ""}`}>
+      <Band
+        sheet="Sheet"
+        lead={
           <button
-            aria-label="Collapse sidebar"
-            onClick={() => setSidebar(false)}
+            className="band-icon nav-toggle"
+            aria-label={navOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen(!navOpen)}
           >
-            <PanelLeftClose size={18} />
+            {navOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-        </div>
-        <button className="new-analysis" onClick={close}>
-          <Plus size={17} /> New analysis
-        </button>
-        <div className="side-label">ANALYSIS</div>
-        <nav>
-          {nav.map(([label, Icon]) => (
+        }
+        actions={
+          <>
             <button
-              key={label}
-              className={tab === label ? "active" : ""}
-              onClick={() => setTab(label)}
+              className="btn band-btn quiet"
+              onClick={() => go("Report builder")}
             >
-              <Icon size={17} />
-              <span>{label}</span>
-              {label === "Data quality" && (
-                <i>
-                  {
-                    profile.warnings.filter(
-                      (w) =>
-                        w.severity === "warning" || w.severity === "critical",
-                    ).length
-                  }
-                </i>
-              )}
+              <Download size={15} aria-hidden="true" />
+              <span>Export report</span>
             </button>
-          ))}
-        </nav>
-        <div className="side-label">DATASET</div>
-        <div className="dataset-chip">
-          <div>
-            <FileSpreadsheet size={17} />
-          </div>
-          <span>
-            <b>{profile.filename}</b>
-            <small>
-              {profile.rows.toLocaleString()} rows · {profile.columns} columns
-            </small>
-          </span>
-          <MoreHorizontal size={17} />
-        </div>
-        <div className="side-bottom">
-          <a
-            className="side-link"
-            href={`${API}/docs`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <BookOpen size={17} />
-            Documentation
-          </a>
-          <div className="privacy-chip">
-            <ShieldCheck size={16} />
-            <span>
-              <b>Temporary session</b>
-              <small>Expires in about {minutes} minutes</small>
-            </span>
-          </div>
-        </div>
-      </aside>
-      <section className="workspace">
-        <header className="topbar">
+            <span className="band-gap" aria-hidden="true" />
+            <button className="btn band-btn" onClick={close}>
+              New analysis
+            </button>
+          </>
+        }
+      >
+        <b title={profile.filename}>{profile.filename}</b>
+        <span className="band-muted">
+          {profile.rows.toLocaleString()} rows · {profile.columns} columns
+        </span>
+        <span
+          className={`band-clock${minutes <= 5 ? " soon" : ""}`}
+          aria-live="polite"
+        >
+          {minutes > 0
+            ? `Session ends in ${minutes} min`
+            : "Session expired — start a new analysis"}
+        </span>
+      </Band>
+      <nav className="rail" aria-label="Analysis">
+        <p className="rail-label">Analysis</p>
+        {nav.map(([label, Icon]) => (
           <button
-            className="mobile-menu"
-            aria-label="Open navigation"
-            onClick={() => setSidebar(true)}
+            key={label}
+            className={tab === label ? "active" : ""}
+            aria-current={tab === label ? "page" : undefined}
+            onClick={() => go(label)}
           >
-            <Menu size={19} />
+            <Icon size={16} aria-hidden="true" />
+            <span>{label}</span>
+            {label === "Data quality" && flagged > 0 && (
+              <i aria-label={`${flagged} warnings`}>{flagged}</i>
+            )}
           </button>
-          <div className="crumb">
-            <Database size={16} />
-            <span>{profile.filename}</span>
-            <b>/</b>
-            <strong>{tab}</strong>
+        ))}
+        <a
+          className="rail-link"
+          href={`${API}/docs`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <BookOpen size={16} aria-hidden="true" />
+          API documentation
+        </a>
+      </nav>
+      <main className="content">
+        {error && (
+          <div className="error-banner" role="alert">
+            <AlertTriangle size={17} aria-hidden="true" />
+            {error}
           </div>
-          <div className="top-actions">
-            <button aria-label="Toggle theme" onClick={() => setDark(!dark)}>
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-            <button className="export" onClick={() => setTab("Report builder")}>
-              <Download size={16} /> Export report
-            </button>
+        )}
+        {busy && (
+          <div className="loading-line" role="status">
+            <LoaderCircle className="spin" size={16} aria-hidden="true" />
+            Updating analysis…
           </div>
-        </header>
-        <main className="content">
-          {error && (
-            <div className="error-banner" role="alert">
-              <AlertTriangle size={17} />
-              {error}
-            </div>
-          )}
-          {busy && (
-            <div className="loading-line" role="status">
-              <LoaderCircle className="spin" /> Updating analysis…
-            </div>
-          )}
-          {tab === "Overview" && (
-            <Overview analysis={analysis} onTab={setTab} />
-          )}{" "}
-          {tab === "Schema review" && (
-            <Schema
-              profile={profile}
-              config={analysis.config}
-              onUpdated={(result) => {
-                setAnalysis(result);
-                setTab("Overview");
-              }}
-            />
-          )}{" "}
-          {tab === "Analysis settings" && (
-            <AnalysisSettings analysis={analysis} onApply={rerun} />
-          )}{" "}
-          {tab === "Data quality" && <Quality profile={profile} />}{" "}
-          {tab === "Descriptive" && <Descriptive profile={profile} />}{" "}
-          {tab === "Distributions" && <Distribution analysis={analysis} />}{" "}
-          {tab === "Normality" && <Normality analysis={analysis} />}{" "}
-          {tab === "Correlation" && (
-            <Correlation analysis={analysis} onRerun={rerun} />
-          )}{" "}
-          {tab === "Report builder" && <Report analysis={analysis} />}{" "}
-        </main>
-      </section>
+        )}
+        {tab === "Overview" && <Overview analysis={analysis} onTab={go} />}
+        {tab === "Schema review" && (
+          <Schema
+            profile={profile}
+            config={analysis.config}
+            onUpdated={(result) => {
+              setAnalysis(result);
+              setTab("Overview");
+            }}
+          />
+        )}
+        {tab === "Analysis settings" && (
+          <AnalysisSettings analysis={analysis} onApply={rerun} />
+        )}
+        {tab === "Data quality" && <Quality profile={profile} />}
+        {tab === "Descriptive" && <Descriptive profile={profile} />}
+        {tab === "Distributions" && <Distribution analysis={analysis} />}
+        {tab === "Normality" && <Normality analysis={analysis} />}
+        {tab === "Correlation" && (
+          <Correlation analysis={analysis} onRerun={rerun} />
+        )}
+        {tab === "Report builder" && <Report analysis={analysis} />}
+      </main>
+      <KeyPanel
+        columns={profile.columnsProfile}
+        excluded={analysis.config.excludedColumns}
+        config={analysis.config}
+      />
     </div>
   );
 }

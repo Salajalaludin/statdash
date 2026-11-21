@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Activity, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import type { AnalysisResult, DatasetProfile, SemanticType } from "../types";
-import { jsonRequest, semanticTypes } from "../lib/api";
-import { Brand, CardHead, DataTable, PageTitle } from "./ui";
+import { jsonRequest } from "../lib/api";
+import { Band, CardHead, DataTable, KeyPanel, PageTitle } from "./ui";
+import { SchemaTable } from "./SchemaTable";
 
 export function ImportReview({
   profile,
@@ -17,6 +18,10 @@ export function ImportReview({
   const [excluded, setExcluded] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const columns = profile.columnsProfile.map((c) => ({
+    ...c,
+    type: overrides[c.name] ?? c.type,
+  }));
   const analyze = async () => {
     setBusy(true);
     setError("");
@@ -52,91 +57,75 @@ export function ImportReview({
     }
   };
   return (
-    <main className="review-page">
-      <header className="welcome-head">
-        <Brand />
-        <button className="outline-btn" onClick={cancel} disabled={busy}>
-          Cancel
-        </button>
-      </header>
-      <section className="review-content">
-        <PageTitle
-          title="Review import and schema"
-          desc={`${profile.filename} · ${profile.rows.toLocaleString()} rows · confirm before statistical analysis.`}
-        >
-          <button className="primary-small" onClick={analyze} disabled={busy}>
-            {busy ? <LoaderCircle className="spin" /> : <Activity />} Run
-            analysis
+    <div className="shell review">
+      <Band
+        sheet="Import review"
+        actions={
+          <button className="btn band-btn" onClick={cancel} disabled={busy}>
+            Cancel
           </button>
-        </PageTitle>
-        {error && (
-          <div className="error-banner" role="alert">
-            {error}
-          </div>
-        )}
-        <div className="card preview-card">
-          <CardHead title="Data preview" sub="Original values are preserved" />
-          <DataTable rows={profile.preview.slice(0, 10)} />
+        }
+      >
+        <b>{profile.filename}</b>
+        <span className="band-muted">
+          {profile.rows.toLocaleString()} rows · {profile.columns} columns
+        </span>
+      </Band>
+      <main className="review-work">
+        <div className="content">
+          <PageTitle
+            title="Review import and schema"
+            desc="Nothing has been computed yet. Check that the file was read correctly, then confirm each column's type."
+          >
+            <button className="btn primary" onClick={analyze} disabled={busy}>
+              {busy && (
+                <LoaderCircle className="spin" size={16} aria-hidden="true" />
+              )}
+              Run analysis
+            </button>
+          </PageTitle>
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
+          <section className="panel">
+            <CardHead
+              title="Data preview"
+              sub="Original values, exactly as read"
+            />
+            <DataTable
+              rows={profile.preview}
+              columns={columns}
+              excluded={excluded}
+              totalRows={profile.rows}
+              limit={10}
+            />
+          </section>
+          <section className="panel">
+            <CardHead
+              title="Detected schema"
+              sub="Override a type or exclude a column before analysis"
+            />
+            <SchemaTable
+              columns={profile.columnsProfile}
+              overrides={overrides}
+              excluded={excluded}
+              onOverride={(name, type) =>
+                setOverrides({ ...overrides, [name]: type })
+              }
+              onExclude={(name, out) =>
+                setExcluded(
+                  out
+                    ? [...excluded, name]
+                    : excluded.filter((x) => x !== name),
+                )
+              }
+            />
+          </section>
         </div>
-        <div className="card table-card review-schema">
-          <CardHead
-            title="Detected schema"
-            sub="Override types or exclude columns before analysis"
-          />
-          <table>
-            <thead>
-              <tr>
-                <th>Column</th>
-                <th>Detected</th>
-                <th>Final type</th>
-                <th>Examples</th>
-                <th>Exclude</th>
-              </tr>
-            </thead>
-            <tbody>
-              {profile.columnsProfile.map((c) => (
-                <tr key={c.name}>
-                  <td>
-                    <b>{c.name}</b>
-                  </td>
-                  <td>{c.type}</td>
-                  <td>
-                    <select
-                      aria-label={`Type for ${c.name}`}
-                      value={overrides[c.name] ?? c.type}
-                      onChange={(e) =>
-                        setOverrides({
-                          ...overrides,
-                          [c.name]: e.target.value as SemanticType,
-                        })
-                      }
-                    >
-                      {semanticTypes.map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>{c.examples.join(", ") || "—"}</td>
-                  <td>
-                    <input
-                      aria-label={`Exclude ${c.name}`}
-                      type="checkbox"
-                      checked={excluded.includes(c.name)}
-                      onChange={(e) =>
-                        setExcluded(
-                          e.target.checked
-                            ? [...excluded, c.name]
-                            : excluded.filter((x) => x !== c.name),
-                        )
-                      }
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+        <KeyPanel columns={columns} excluded={excluded} />
+      </main>
+    </div>
   );
 }

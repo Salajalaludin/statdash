@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { AlertTriangle, Info } from "lucide-react";
 import type { AnalysisResult } from "../types";
-import { CardHead, PageTitle, fmt } from "../components/ui";
+import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
 
 export function Normality({ analysis }: { analysis: AnalysisResult }) {
   const [selected, setSelected] = useState(analysis.normality[0]?.column ?? "");
@@ -12,42 +11,40 @@ export function Normality({ analysis }: { analysis: AnalysisResult }) {
         title="Normality"
         desc="Shapiro–Wilk paired with reproducible sampling and Q–Q diagnostics."
       >
-        <div className="page-controls">
-          <select
-            aria-label="Normality variable"
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
-            {analysis.normality.map((r) => (
-              <option key={r.column}>{r.column}</option>
-            ))}
-          </select>
-        </div>
+        <select
+          aria-label="Normality variable"
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+        >
+          {analysis.normality.map((r) => (
+            <option key={r.column}>{r.column}</option>
+          ))}
+        </select>
       </PageTitle>
-      <div className="notice amber">
-        <AlertTriangle />
-        <p>
-          <b>Interpret tests with visual diagnostics</b>
-          <span>
-            Large samples can detect trivial deviations; failure to reject does
-            not prove normality.
-          </span>
-        </p>
-      </div>
+      <Notice tone="warning" title="Read the test together with the Q–Q plot">
+        Large samples detect trivial deviations, and failing to reject does not
+        prove normality.
+      </Notice>
       {result ? (
         <div className="analysis-grid">
-          <section className="card result-card">
+          <section className="panel result-card">
             <div className="result-top">
               <div>
-                <span>{result.eligible ? "SHAPIRO–WILK" : "NOT ELIGIBLE"}</span>
                 <h2>{result.column}</h2>
+                <p>
+                  {result.eligible
+                    ? "Shapiro–Wilk test of normality"
+                    : "Not eligible for Shapiro–Wilk"}
+                </p>
               </div>
               <span
-                className={`status ${result.decision === "reject" ? "review" : "good"}`}
+                className={`status ${!result.eligible ? "muted" : result.decision === "reject" ? "review" : "good"}`}
               >
-                {result.decision === "reject"
-                  ? "Reject H₀"
-                  : "Insufficient evidence"}
+                {!result.eligible
+                  ? "Not tested"
+                  : result.decision === "reject"
+                    ? "Reject H₀"
+                    : "Insufficient evidence to reject H₀"}
               </span>
             </div>
             <div className="result-values">
@@ -75,19 +72,19 @@ export function Normality({ analysis }: { analysis: AnalysisResult }) {
               {result.interpretation ?? result.warning}
             </p>
           </section>
-          <section className="card qq-card">
+          <section className="panel qq-card">
             <CardHead
               title="Q–Q plot"
-              sub="Observed vs. theoretical quantiles"
+              sub={`Observed vs. theoretical quantiles · ${(result.qq ?? []).length.toLocaleString()} points`}
             />
             <QQ points={result.qq ?? []} />
           </section>
         </div>
       ) : (
-        <div className="notice">
-          <Info />
-          No eligible numeric variables.
-        </div>
+        <Notice title="No numeric variables in this analysis">
+          Shapiro–Wilk runs on numeric columns. Include one in Schema review or
+          Analysis settings.
+        </Notice>
       )}
     </>
   );

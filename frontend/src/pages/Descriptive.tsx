@@ -1,7 +1,7 @@
-import { Download, Info } from "lucide-react";
+import { Download } from "lucide-react";
 import type { DatasetProfile } from "../types";
 import { downloadFile } from "../components/charts";
-import { CardHead, PageTitle, fmt } from "../components/ui";
+import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
 
 export const safeCsvValue = (value: unknown) => {
   const text = String(value ?? "");
@@ -71,186 +71,188 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
         title="Descriptive statistics"
         desc="Type-aware summaries with sample size, missingness, shape, and context."
       >
-        <button className="outline-btn" onClick={download}>
-          <Download size={15} /> Download CSV
+        <button className="btn" onClick={download}>
+          <Download size={15} aria-hidden="true" /> Download CSV
         </button>
       </PageTitle>
-      <div className="notice">
-        <Info />
-        <p>
-          <b>Missing-data strategy: available-case analysis</b>
-          <span>
-            Each variable uses its valid observations; sample sizes can differ.
-          </span>
-        </p>
-      </div>
+      <Notice title="Missing-data strategy: available-case analysis">
+        Each variable uses its valid observations, so n differs between rows.
+      </Notice>
       {numeric.length > 0 && (
-        <div className="card table-card summary-block">
+        <section className="panel">
           <CardHead
             title="Numeric variables"
             sub={`${numeric.length} eligible columns`}
           />
-          <table className="stats-table">
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Valid n</th>
-                <th>Mean</th>
-                <th>Median</th>
-                <th>Std.</th>
-                <th>Variance</th>
-                <th>Min</th>
-                <th>Q1</th>
-                <th>Q3</th>
-                <th>Max</th>
-                <th>Skew</th>
-                <th>Kurtosis</th>
-                <th>Outliers</th>
-              </tr>
-            </thead>
-            <tbody>
-              {numeric.map((c) => (
-                <tr key={c.name}>
-                  <td>
-                    <b>{c.name}</b>
-                  </td>
-                  <td>{c.valid.toLocaleString()}</td>
-                  <td>{fmt(c.mean)}</td>
-                  <td>{fmt(c.median)}</td>
-                  <td>{fmt(c.std)}</td>
-                  <td>{fmt(c.variance)}</td>
-                  <td>{fmt(typeof c.min === "number" ? c.min : null)}</td>
-                  <td>{fmt(c.q1)}</td>
-                  <td>{fmt(c.q3)}</td>
-                  <td>{fmt(typeof c.max === "number" ? c.max : null)}</td>
-                  <td>{fmt(c.skewness)}</td>
-                  <td>{fmt(c.kurtosis)}</td>
-                  <td>
-                    {c.outliers ?? "—"} ({fmt(c.outlierPct)}%)
-                  </td>
+          <div className="table-scroll">
+            <table className="num-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Valid n</th>
+                  <th>Mean</th>
+                  <th>Median</th>
+                  <th>Std.</th>
+                  <th>Variance</th>
+                  <th>Min</th>
+                  <th>Q1</th>
+                  <th>Q3</th>
+                  <th>Max</th>
+                  <th>Skew</th>
+                  <th>Kurtosis</th>
+                  <th>Outliers</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {numeric.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row">
+                      <b className="col-name">{c.name}</b>
+                    </th>
+                    <td>{c.valid.toLocaleString()}</td>
+                    <td>{fmt(c.mean)}</td>
+                    <td>{fmt(c.median)}</td>
+                    <td>{fmt(c.std)}</td>
+                    <td>{fmt(c.variance)}</td>
+                    <td>{fmt(typeof c.min === "number" ? c.min : null)}</td>
+                    <td>{fmt(c.q1)}</td>
+                    <td>{fmt(c.q3)}</td>
+                    <td>{fmt(typeof c.max === "number" ? c.max : null)}</td>
+                    <td>{fmt(c.skewness)}</td>
+                    <td>{fmt(c.kurtosis)}</td>
+                    <td>
+                      {c.outliers ?? "—"} ({fmt(c.outlierPct)}%)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
       {categorical.length > 0 && (
-        <div className="card table-card summary-block">
+        <section className="panel">
           <CardHead
             title="Categorical and boolean variables"
             sub="Frequency-aware summaries"
           />
-          <table>
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Valid n</th>
-                <th>Missing</th>
-                <th>Categories</th>
-                <th>Mode</th>
-                <th>Mode frequency</th>
-                <th>Mode %</th>
-                <th>Top categories</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categorical.map((c) => (
-                <tr key={c.name}>
-                  <td>
-                    <b>{c.name}</b>
-                  </td>
-                  <td>{c.valid.toLocaleString()}</td>
-                  <td>{c.missing.toLocaleString()}</td>
-                  <td>{c.unique.toLocaleString()}</td>
-                  <td>{c.mode ?? "—"}</td>
-                  <td>{c.modeFrequency?.toLocaleString() ?? "—"}</td>
-                  <td>{fmt(c.modePercentage)}%</td>
-                  <td>
-                    {c.topValues
-                      ?.slice(0, 3)
-                      .map((v) => `${v.label} (${fmt(v.percentage)}%)`)
-                      .join(", ") ?? "—"}
-                  </td>
+          <div className="table-scroll">
+            <table className="num-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Valid n</th>
+                  <th>Missing</th>
+                  <th>Categories</th>
+                  <th>Mode</th>
+                  <th>Mode frequency</th>
+                  <th>Mode %</th>
+                  <th>Top categories</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {categorical.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row">
+                      <b className="col-name">{c.name}</b>
+                    </th>
+                    <td>{c.valid.toLocaleString()}</td>
+                    <td>{c.missing.toLocaleString()}</td>
+                    <td>{c.unique.toLocaleString()}</td>
+                    <td>{c.mode ?? "—"}</td>
+                    <td>{c.modeFrequency?.toLocaleString() ?? "—"}</td>
+                    <td>{fmt(c.modePercentage)}%</td>
+                    <td>
+                      {c.topValues
+                        ?.slice(0, 3)
+                        .map((v) => `${v.label} (${fmt(v.percentage)}%)`)
+                        .join(", ") ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
       {temporal.length > 0 && (
-        <div className="card table-card summary-block">
+        <section className="panel">
           <CardHead
             title="Datetime variables"
             sub="Range and inferred granularity"
           />
-          <table>
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Valid n</th>
-                <th>Missing</th>
-                <th>Earliest</th>
-                <th>Latest</th>
-                <th>Time span</th>
-                <th>Granularity</th>
-                <th>Invalid parse</th>
-              </tr>
-            </thead>
-            <tbody>
-              {temporal.map((c) => (
-                <tr key={c.name}>
-                  <td>
-                    <b>{c.name}</b>
-                  </td>
-                  <td>{c.valid.toLocaleString()}</td>
-                  <td>{c.missing}</td>
-                  <td>{c.earliest ?? "—"}</td>
-                  <td>{c.latest ?? "—"}</td>
-                  <td>{c.timeSpan ?? "—"}</td>
-                  <td>{c.granularity ?? "—"}</td>
-                  <td>{c.invalidParse}</td>
+          <div className="table-scroll">
+            <table className="num-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Valid n</th>
+                  <th>Missing</th>
+                  <th>Earliest</th>
+                  <th>Latest</th>
+                  <th>Time span</th>
+                  <th>Granularity</th>
+                  <th>Invalid parse</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {temporal.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row">
+                      <b className="col-name">{c.name}</b>
+                    </th>
+                    <td>{c.valid.toLocaleString()}</td>
+                    <td>{c.missing}</td>
+                    <td>{c.earliest ?? "—"}</td>
+                    <td>{c.latest ?? "—"}</td>
+                    <td>{c.timeSpan ?? "—"}</td>
+                    <td>{c.granularity ?? "—"}</td>
+                    <td>{c.invalidParse}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
       {text.length > 0 && (
-        <div className="card table-card summary-block">
+        <section className="panel">
           <CardHead title="Identifiers and text" sub="Limited profiling only" />
-          <table>
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Type</th>
-                <th>Valid n</th>
-                <th>Missing</th>
-                <th>Unique</th>
-                <th>Uniqueness</th>
-                <th>Min length</th>
-                <th>Median length</th>
-                <th>Max length</th>
-              </tr>
-            </thead>
-            <tbody>
-              {text.map((c) => (
-                <tr key={c.name}>
-                  <td>
-                    <b>{c.name}</b>
-                  </td>
-                  <td>{c.type}</td>
-                  <td>{c.valid.toLocaleString()}</td>
-                  <td>{c.missing}</td>
-                  <td>{c.unique.toLocaleString()}</td>
-                  <td>{fmt(c.uniquenessRatio * 100)}%</td>
-                  <td>{c.minTextLength ?? "—"}</td>
-                  <td>{c.medianTextLength ?? "—"}</td>
-                  <td>{c.maxTextLength ?? "—"}</td>
+          <div className="table-scroll">
+            <table className="num-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Type</th>
+                  <th>Valid n</th>
+                  <th>Missing</th>
+                  <th>Unique</th>
+                  <th>Uniqueness</th>
+                  <th>Min length</th>
+                  <th>Median length</th>
+                  <th>Max length</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {text.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row">
+                      <b className="col-name">{c.name}</b>
+                    </th>
+                    <td>{c.type}</td>
+                    <td>{c.valid.toLocaleString()}</td>
+                    <td>{c.missing}</td>
+                    <td>{c.unique.toLocaleString()}</td>
+                    <td>{fmt(c.uniquenessRatio * 100)}%</td>
+                    <td>{c.minTextLength ?? "—"}</td>
+                    <td>{c.medianTextLength ?? "—"}</td>
+                    <td>{c.maxTextLength ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </>
   );

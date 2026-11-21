@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { AlertTriangle, Download, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { BarList, Histogram, downloadHistogram } from "../components/charts";
-import { CardHead, PageTitle, fmt } from "../components/ui";
+import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
 
 export function Distribution({ analysis }: { analysis: AnalysisResult }) {
   const options = [
@@ -32,36 +32,63 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
   const summary = analysis.profile.columnsProfile.find(
     (item) => item.name === selected,
   );
+  const index = options.findIndex((item) => item.column === selected);
+  const step = (delta: number) =>
+    options.length &&
+    setSelected(
+      options[(index + delta + options.length) % options.length].column,
+    );
   return (
     <>
       <PageTitle
         title="Distributions"
         desc="Type-aware numeric, categorical, and datetime distributions."
       >
-        <select
-          aria-label="Selected variable"
-          value={selected}
-          onChange={(e) => setSelected(e.target.value)}
-        >
-          {options.map((item) => (
-            <option key={`${item.kind}-${item.column}`} value={item.column}>
-              {item.column} · {item.kind}
-            </option>
-          ))}
-        </select>
+        <div className="stepper">
+          <button
+            className="btn icon"
+            aria-label="Previous variable"
+            onClick={() => step(-1)}
+            disabled={options.length < 2}
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <select
+            aria-label="Selected variable"
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+          >
+            {options.map((item) => (
+              <option key={`${item.kind}-${item.column}`} value={item.column}>
+                {item.column} · {item.kind}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn icon"
+            aria-label="Next variable"
+            onClick={() => step(1)}
+            disabled={options.length < 2}
+          >
+            <ChevronRight size={16} />
+          </button>
+          <span className="stepper-count">
+            {index + 1} of {options.length}
+          </span>
+        </div>
       </PageTitle>
       {distribution && (
         <div className="analysis-grid">
-          <section className="card big-chart">
+          <section className="panel big-chart">
             <CardHead
               title={`${selected} distribution`}
-              sub={`${distribution.valid_n.toLocaleString()} valid observations`}
+              sub={`n = ${distribution.valid_n.toLocaleString()} valid observations · ${distribution.histogram.length} bins`}
             >
               <button
-                className="outline-btn"
+                className="btn"
                 onClick={() => downloadHistogram(distribution)}
               >
-                <Download size={14} /> SVG
+                <Download size={14} aria-hidden="true" /> Download SVG
               </button>
             </CardHead>
             <Histogram distribution={distribution} />
@@ -87,7 +114,7 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
               </table>
             </div>
           </section>
-          <section className="card summary-panel">
+          <section className="panel summary-panel">
             <CardHead
               title="Distribution summary"
               sub="Available-case analysis"
@@ -108,22 +135,21 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
                 </div>
               ))}
             </dl>
-            <div className="note">
-              <AlertTriangle />
-              <span>
-                The IQR rule is exploratory and does not prove invalidity.
-              </span>
-            </div>
+            <Notice tone="warning">
+              The IQR rule is exploratory. An outlier is not proof that a value
+              is wrong.
+            </Notice>
           </section>
         </div>
       )}
       {category && (
-        <section className="card distribution-card">
+        <section className="panel">
           <CardHead
             title={`${selected} categories`}
             sub={`Top ${category.values.length} categories · counts and percentages`}
           />
           <BarList
+            group="categorical"
             items={category.values.map((item) => ({
               label: item.label,
               count: item.value,
@@ -153,12 +179,12 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
         </section>
       )}
       {temporal && (
-        <section className="card distribution-card">
+        <section className="panel">
           <CardHead
             title={`${selected} over time`}
             sub="Automatically selected calendar buckets"
           />
-          <BarList items={temporal.buckets} />
+          <BarList group="datetime" items={temporal.buckets} />
           <div className="table-scroll chart-data">
             <table>
               <caption>Datetime frequency data</caption>
@@ -181,10 +207,9 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
         </section>
       )}
       {!options.length && (
-        <div className="notice">
-          <Info />
-          No eligible distributions.
-        </div>
+        <Notice title="No eligible distributions">
+          Every column is excluded or of a type that has no distribution view.
+        </Notice>
       )}
     </>
   );

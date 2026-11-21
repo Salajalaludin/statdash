@@ -1,22 +1,21 @@
 import { useRef, useState } from "react";
 import {
-  Activity,
   AlertTriangle,
-  ArrowUp,
-  BarChart3,
+  BookOpen,
   FileSpreadsheet,
-  FileText,
-  FlaskConical,
-  Gauge,
   LoaderCircle,
-  Moon,
   ShieldCheck,
-  Sparkles,
-  Sun,
-  UploadCloud,
+  Upload,
 } from "lucide-react";
 import { API } from "../lib/api";
-import { Brand } from "./ui";
+import { Band, KeyPanel } from "./ui";
+
+const checks = [
+  ["Encoding and delimiter", "Detected automatically unless you set them."],
+  ["Semantic types", "Inferred per column; you confirm or override them."],
+  ["Missing values", "Counted per column with your missing tokens."],
+  ["Duplicates", "Reported, never deleted."],
+];
 
 export function Welcome({
   onDemo,
@@ -31,7 +30,7 @@ export function Welcome({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [dark, setDark] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [options, setOptions] = useState({
     delimiter: "",
     encoding: "",
@@ -41,213 +40,188 @@ export function Welcome({
     sheet: "",
     missing_tokens: "[]",
   });
+  const set = (key: keyof typeof options) => (value: string) =>
+    setOptions({ ...options, [key]: value });
+  const isExcel = file ? /\.xlsx?$/i.test(file.name) : false;
   return (
-    <main className={`welcome ${dark ? "dark" : ""}`}>
-      <header className="welcome-head">
-        <Brand />
-        <nav aria-label="Product">
-          <a href="#features">Features</a>
-          <a href="#workflow">Workflow</a>
-          <a href={`${API}/docs`} target="_blank" rel="noreferrer">
-            API documentation
+    <div className="shell entry">
+      <Band
+        sheet="New sheet"
+        actions={
+          <a
+            className="band-link"
+            href={`${API}/docs`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookOpen size={16} aria-hidden="true" /> API docs
           </a>
-        </nav>
-        <button
-          className="theme-btn"
-          aria-label="Toggle theme"
-          onClick={() => setDark(!dark)}
-        >
-          {dark ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
-      </header>
-      <section className="hero">
-        <div className="eyebrow">
-          <Sparkles size={14} /> Statistical analysis, without the setup tax
-        </div>
-        <h1>
-          Turn tabular data into
-          <br />
-          <em>clear statistical insight.</em>
-        </h1>
-        <p>
-          Upload CSV or Excel data, inspect quality, run responsible analysis,
-          and export a report generated from the same results you see.
-        </p>
-        {error && (
-          <div className="error-banner" role="alert">
-            <AlertTriangle size={17} />
-            <span>{error}</span>
-          </div>
-        )}
-        <button
-          type="button"
-          className="dropzone"
-          onClick={() => input.current?.click()}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            setFile(event.dataTransfer.files[0] ?? null);
-          }}
-          aria-label="Choose a CSV or Excel dataset"
-        >
-          <input
-            ref={input}
-            type="file"
-            accept=".csv,.xlsx,.xls"
-            hidden
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-          <div className="upload-icon">
-            <UploadCloud size={26} />
-          </div>
-          <div>
-            <strong>{file?.name ?? "Drop your dataset here"}</strong>
+        }
+      >
+        <span className="band-muted">No dataset loaded</span>
+      </Band>
+      <main className="entry-work">
+        <div className="entry-column">
+          <h1>Open a dataset</h1>
+          <p className="lede">
+            StatDash reads one CSV or Excel file, shows you how it was parsed,
+            and waits for you to confirm the column types before it computes
+            anything.
+          </p>
+          {error && (
+            <div className="error-banner" role="alert">
+              <AlertTriangle size={17} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+          <button
+            type="button"
+            className={`file-field${dragging ? " dragging" : ""}${file ? " chosen" : ""}`}
+            onClick={() => input.current?.click()}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              setFile(event.dataTransfer.files[0] ?? null);
+            }}
+            aria-label="Choose a CSV or Excel dataset"
+          >
+            <input
+              ref={input}
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              hidden
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            />
+            {file ? (
+              <FileSpreadsheet size={22} aria-hidden="true" />
+            ) : (
+              <Upload size={22} aria-hidden="true" />
+            )}
             <span>
-              {file
-                ? "Configure parsing before analysis"
-                : "or click to browse your files"}
+              <strong>{file?.name ?? "Choose a file or drop it here"}</strong>
+              <small>
+                {file
+                  ? `${(file.size / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} KB · change file`
+                  : "CSV, XLSX or XLS · up to 100,000 rows · size limit set by your deployment"}
+              </small>
             </span>
-          </div>
-          <small>
-            CSV, XLSX, XLS · Deployment-configured size limit · 100,000 rows
-          </small>
-        </button>
-        {file && (
-          <div className="import-options" aria-label="Import configuration">
-            <label>
-              Delimiter
-              <input
-                value={options.delimiter}
-                placeholder="Auto"
-                onChange={(e) =>
-                  setOptions({ ...options, delimiter: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Encoding
-              <input
-                value={options.encoding}
-                placeholder="Auto"
-                onChange={(e) =>
-                  setOptions({ ...options, encoding: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Decimal
-              <select
-                value={options.decimal}
-                onChange={(e) =>
-                  setOptions({ ...options, decimal: e.target.value })
-                }
+          </button>
+
+          {file && (
+            <fieldset className="parse-options">
+              <legend>Parsing</legend>
+              <label>
+                Delimiter
+                <input
+                  value={options.delimiter}
+                  placeholder="Auto"
+                  onChange={(e) => set("delimiter")(e.target.value)}
+                />
+              </label>
+              <label>
+                Encoding
+                <input
+                  value={options.encoding}
+                  placeholder="Auto"
+                  onChange={(e) => set("encoding")(e.target.value)}
+                />
+              </label>
+              <label>
+                Decimal
+                <select
+                  value={options.decimal}
+                  onChange={(e) => set("decimal")(e.target.value)}
+                >
+                  <option>.</option>
+                  <option>,</option>
+                </select>
+              </label>
+              <label>
+                Thousands
+                <input
+                  value={options.thousands}
+                  placeholder="None"
+                  onChange={(e) => set("thousands")(e.target.value)}
+                />
+              </label>
+              <label>
+                Header row
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={options.header_row}
+                  onChange={(e) => set("header_row")(e.target.value)}
+                />
+              </label>
+              <label>
+                Excel sheet
+                <input
+                  value={options.sheet}
+                  placeholder={isExcel ? "First sheet" : "Excel only"}
+                  disabled={!isExcel}
+                  onChange={(e) => set("sheet")(e.target.value)}
+                />
+              </label>
+              <label className="wide">
+                Missing tokens (JSON list)
+                <input
+                  value={options.missing_tokens}
+                  placeholder='["NA","N/A"]'
+                  spellCheck={false}
+                  onChange={(e) => set("missing_tokens")(e.target.value)}
+                />
+              </label>
+              <button
+                className="btn primary"
+                disabled={loading}
+                onClick={() => onUpload(file, options)}
               >
-                <option>.</option>
-                <option>,</option>
-              </select>
-            </label>
-            <label>
-              Thousands
-              <input
-                value={options.thousands}
-                placeholder="None"
-                onChange={(e) =>
-                  setOptions({ ...options, thousands: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Header row
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={options.header_row}
-                onChange={(e) =>
-                  setOptions({ ...options, header_row: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Excel sheet
-              <input
-                value={options.sheet}
-                placeholder="First sheet"
-                onChange={(e) =>
-                  setOptions({ ...options, sheet: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Missing tokens (JSON)
-              <input
-                value={options.missing_tokens}
-                placeholder='["NA","N/A"]'
-                onChange={(e) =>
-                  setOptions({ ...options, missing_tokens: e.target.value })
-                }
-              />
-            </label>
-            <button
-              className="primary-small"
-              disabled={loading}
-              onClick={() => onUpload(file, options)}
-            >
-              {loading ? <LoaderCircle className="spin" /> : <Activity />}{" "}
-              Analyze dataset
+                {loading && (
+                  <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                )}
+                Analyze dataset
+              </button>
+            </fieldset>
+          )}
+
+          <div className="demo-row">
+            <p>
+              <b>No file at hand?</b> The retail demo is 12,480 synthetic orders
+              with missing revenue and discount values left in on purpose.
+            </p>
+            <button className="btn" onClick={onDemo} disabled={loading}>
+              {loading && (
+                <LoaderCircle className="spin" size={16} aria-hidden="true" />
+              )}
+              Try retail demo dataset
             </button>
           </div>
-        )}
-        <div className="or">
-          <span />
-          or explore instantly
-          <span />
         </div>
-        <button className="demo-btn" onClick={onDemo} disabled={loading}>
-          {loading ? (
-            <LoaderCircle className="spin" size={18} />
-          ) : (
-            <FileSpreadsheet size={18} />
-          )}{" "}
-          Try retail demo dataset <ArrowUp className="rotate" size={16} />
-        </button>
-        <div className="privacy">
-          <ShieldCheck size={14} /> Files are temporary and access expires
-          automatically after 30 minutes.
-        </div>
-      </section>
-      <section className="trust" id="features">
-        <span>Everything you need for responsible analysis</span>
-        <div>
-          <article>
-            <Gauge />
-            <b>Profile</b>
-            <small>Quality, missingness, types</small>
-          </article>
-          <article>
-            <FlaskConical />
-            <b>Analyze</b>
-            <small>Descriptive & diagnostic tests</small>
-          </article>
-          <article>
-            <BarChart3 />
-            <b>Visualize</b>
-            <small>Data-driven statistical charts</small>
-          </article>
-          <article>
-            <FileText />
-            <b>Report</b>
-            <small>Configured PDF & DOCX export</small>
-          </article>
-        </div>
-      </section>
-      <section id="workflow" className="sr-only">
-        Upload, configure, review schema, analyze, and export.
-      </section>
-      <footer>
-        <span>StatDash · Developer starter kit</span>
-        <span>Transparent, responsible statistics.</span>
-      </footer>
-    </main>
+        <KeyPanel>
+          <h2 className="key-title key-checks-title">
+            Checked before analysis
+          </h2>
+          <dl className="key-checks">
+            {checks.map(([title, detail]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="key-session">
+            <ShieldCheck size={15} aria-hidden="true" />
+            Files stay in a temporary session that is deleted after 30 minutes,
+            or as soon as you start a new analysis.
+          </p>
+        </KeyPanel>
+      </main>
+    </div>
   );
 }

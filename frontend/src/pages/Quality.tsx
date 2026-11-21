@@ -1,92 +1,132 @@
-import { AlertTriangle, Database, Info, Table2 } from "lucide-react";
+import { AlertTriangle, Info } from "lucide-react";
 import type { DatasetProfile } from "../types";
-import { CardHead, Metric, PageTitle, fmt } from "../components/ui";
+import {
+  CardHead,
+  Figures,
+  PageTitle,
+  TypeLabel,
+  columnLetter,
+  fmt,
+} from "../components/ui";
 
 export function Quality({ profile }: { profile: DatasetProfile }) {
-  const severe = profile.warnings.filter((w) => w.severity !== "info").length;
-  const notices = profile.warnings.length - severe;
-  const valid = profile.rows * profile.columns - profile.missingCells;
-  const completeness =
-    profile.rows * profile.columns
-      ? (valid / (profile.rows * profile.columns)) * 100
-      : 100;
+  const severe = profile.warnings.filter((w) => w.severity !== "info");
+  const notices = profile.warnings.length - severe.length;
+  const cells = profile.rows * profile.columns;
+  const valid = cells - profile.missingCells;
+  const completeness = cells ? (valid / cells) * 100 : 100;
   return (
     <>
       <PageTitle
         title="Data quality"
-        desc="Completeness, consistency, parse validity, and transparent warnings."
+        desc="Completeness, uniqueness, and parse validity per column. Findings are reported; nothing is changed."
       />
-      <div className="metrics">
-        <Metric
-          icon={<AlertTriangle />}
-          label="WARNINGS"
-          value={String(severe)}
-          note="Review recommended"
-          warn={severe > 0}
-        />
-        <Metric
-          icon={<Info />}
-          label="NOTICES"
-          value={String(notices)}
-          note="Context and exclusions"
-        />
-        <Metric
-          icon={<Table2 />}
-          label="DUPLICATES"
-          value={profile.duplicates.toLocaleString()}
-          note="Preserved, never deleted"
-        />
-        <Metric
-          icon={<Database />}
-          label="COMPLETENESS"
-          value={`${fmt(completeness)}%`}
-          note={`${valid.toLocaleString()} valid cells`}
-        />
-      </div>
-      <div className="card table-card">
+      <Figures
+        items={[
+          {
+            label: "Warnings",
+            value: String(severe.length),
+            note: severe.length ? "Review recommended" : "None",
+            warn: severe.length > 0,
+          },
+          {
+            label: "Notices",
+            value: String(notices),
+            note: "Context and exclusions",
+          },
+          {
+            label: "Duplicates",
+            value: profile.duplicates.toLocaleString(),
+            note: "Preserved, never deleted",
+          },
+          {
+            label: "Completeness",
+            value: `${fmt(completeness)}%`,
+            note: `${valid.toLocaleString()} valid cells`,
+          },
+        ]}
+      />
+      {profile.warnings.length > 0 && (
+        <section className="panel">
+          <CardHead title="Findings" sub="Most severe first" />
+          <ul className="finding-list">
+            {[
+              ...severe,
+              ...profile.warnings.filter((w) => w.severity === "info"),
+            ].map((w, i) => (
+              <li key={`${w.code}-${i}`} className={w.severity}>
+                {w.severity === "info" ? (
+                  <Info size={16} aria-hidden="true" />
+                ) : (
+                  <AlertTriangle size={16} aria-hidden="true" />
+                )}
+                <p>
+                  <b>
+                    {w.title}
+                    {w.column && <code>{w.column}</code>}
+                  </b>
+                  <span>{w.detail}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="panel">
         <CardHead
           title="Column diagnostics"
-          sub="Missingness, uniqueness, parse validity, and warnings"
+          sub="Missingness, uniqueness, parse validity"
         />
-        <table>
-          <thead>
-            <tr>
-              <th>Column</th>
-              <th>Type</th>
-              <th>Valid</th>
-              <th>Missing</th>
-              <th>Unique</th>
-              <th>Invalid parse</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {profile.columnsProfile.map((c) => (
-              <tr key={c.name}>
-                <td>
-                  <b>{c.name}</b>
-                </td>
-                <td>
-                  <span className="type-pill">{c.type}</span>
-                </td>
-                <td>{c.valid.toLocaleString()}</td>
-                <td>
-                  {c.missing.toLocaleString()} ({fmt(c.missingPct)}%)
-                </td>
-                <td>{c.unique.toLocaleString()}</td>
-                <td>{c.invalidParse}</td>
-                <td>
-                  <span
-                    className={`status ${c.warnings.length || c.missing ? "review" : "good"}`}
-                  >
-                    {c.warnings[0] ?? (c.missing ? "Missing values" : "Ready")}
-                  </span>
-                </td>
+        <div className="table-scroll">
+          <table className="num-table">
+            <thead>
+              <tr>
+                <th scope="col" className="row-ref">
+                  Ref
+                </th>
+                <th scope="col">Column</th>
+                <th scope="col">Type</th>
+                <th scope="col">Valid</th>
+                <th scope="col">Missing</th>
+                <th scope="col">Unique</th>
+                <th scope="col">Invalid parse</th>
+                <th scope="col">Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {profile.columnsProfile.map((c, i) => {
+                const review = c.warnings.length > 0 || c.missing > 0;
+                return (
+                  <tr key={c.name}>
+                    <th scope="row" className="row-ref">
+                      {columnLetter(i)}
+                    </th>
+                    <td>
+                      <b className="col-name">{c.name}</b>
+                    </td>
+                    <td>
+                      <TypeLabel type={c.type} />
+                    </td>
+                    <td>{c.valid.toLocaleString()}</td>
+                    <td>
+                      {c.missing.toLocaleString()}{" "}
+                      <small>({fmt(c.missingPct)}%)</small>
+                    </td>
+                    <td>{c.unique.toLocaleString()}</td>
+                    <td>{c.invalidParse.toLocaleString()}</td>
+                    <td>
+                      <span className={`status ${review ? "review" : "good"}`}>
+                        {c.warnings[0] ??
+                          (c.missing ? "Missing values" : "Ready")}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }

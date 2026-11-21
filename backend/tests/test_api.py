@@ -111,6 +111,28 @@ def test_unusable_filters_return_a_clear_422(client, filters, code):
     assert response.json()["error"]["code"] == code
 
 
+COMPARE_ROWS = [(1, "a"), (2, "a"), (3, "a"), (2, "a"), (8, "b"), (9, "b"), (7, "b"), (10, "b"), (4, "c"), (5, "c"), (6, "c")]
+COMPARE_CSV = ("score,team\n" + "".join(f"{v},{t}\n" for v, t in COMPARE_ROWS)).encode()
+
+
+def test_group_comparisons_run_through_the_api_and_reports(client):
+    test_client, _ = client
+    sid = upload_csv(test_client, COMPARE_CSV).json()["data"]["sessionId"]
+    response = test_client.post(f"/api/v1/sessions/{sid}/analysis", json={
+        "comparisons": [{"outcome": "score", "group": "team"}, {"outcome": "team", "group": "score"}],
+    })
+    assert response.status_code == 200
+    data = response.json()["data"]
+    ok, bad = data["comparisons"]
+    assert ok["status"] == "ok" and ok["method"] in {"welch_anova", "kruskal"}
+    assert [g["label"] for g in ok["groups"]] == ["a", "b", "c"] and len(ok["posthoc"]) == 3
+    assert bad["status"] == "error" and "must be numeric" in bad["message"]
+    assert data["multipleTesting"] == {"method": "holm", "tests": 1}
+    for kind in ("pdf", "docx"):
+        report = test_client.post(f"/api/v1/sessions/{sid}/reports/{kind}", json={})
+        assert report.status_code == 200
+
+
 def test_session_uses_safe_json_storage(client):
     test_client, test_store = client
     profile = upload_csv(test_client).json()["data"]

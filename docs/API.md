@@ -23,4 +23,17 @@ Core endpoints:
 
 When filters are active, the result's `profile` describes the filtered rows, and `filter` records `{conditions, rowsBefore, rowsAfter}`. `filterOptions` always describes the unfiltered columns: category values (up to 50), numeric min/max, and datetime range. An unusable filter returns 422 `invalid_filter`; a filter that leaves no rows returns 422 `empty_filter`.
 
+### Group comparisons
+
+`AnalysisConfig.comparisons` holds up to 10 `{outcome, group, method}` items: a numeric outcome compared across the levels of a categorical or boolean column (at most 20 groups; groups with fewer than two values are left out and listed in `droppedGroups`). `method` is `auto`, `parametric`, or `nonparametric`.
+
+| Groups | Parametric | Nonparametric | Effect size |
+|---|---|---|---|
+| 2 | Welch's t-test, with the mean difference and its CI | Mann–Whitney U, with the Hodges–Lehmann shift | Hedges' g with CI / rank-biserial r |
+| > 2 | Welch's ANOVA, with Welch degrees of freedom | Kruskal–Wallis | ω² / ε² |
+
+With `auto`, the parametric test is used when every group has n ≥ 30 or Shapiro–Wilk does not reject normality at α; the result states the reason in `selectionReason`. Each result also reports per-group n, mean with CI, SD, median, quartiles, and Shapiro–Wilk p (not run above n = 5,000), plus a Brown–Forsythe variance check. With more than two groups it adds pairwise tests with Holm-adjusted p-values.
+
+`AnalysisConfig.pAdjust` (`holm` by default, `bh`, or `none`) adjusts p-values across the whole family of tests. `pAdjusted` is set when the family holds more than one test, and `decision` uses the adjusted value. `multipleTesting` reports the method and family size. A comparison that cannot run returns `status: "error"` with a `message`; the rest of the analysis still runs.
+
 Use `/docs` for the generated OpenAPI contract.

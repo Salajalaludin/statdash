@@ -14,6 +14,7 @@ const choices = [
   ["outliers", "Outlier diagnostics"],
   ["normality", "Normality results"],
   ["correlation", "Correlation results"],
+  ["comparisons", "Group comparisons"],
   ["charts", "Selected charts"],
   ["limitations", "Warnings & limitations"],
 ];

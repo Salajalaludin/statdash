@@ -55,6 +55,59 @@ def _filter_rows(analysis: dict) -> list[list]:
     return rows
 
 
+def _p(value) -> str:
+    return "—" if value is None else ("< 0.001" if value < 0.001 else f"{value:.3f}")
+
+
+def comparison_summary(item: dict) -> str:
+    """One sentence a reader can quote: test, statistic, p, effect, n."""
+    df = item.get("df") or []
+    df_text = "(" + ", ".join(f"{d:.3g}" for d in df) + ")" if df else ""
+    text = f"{item['methodLabel']}: {item['statisticLabel']}{df_text} = {item['statistic']:.3f}, p = {_p(item['pValue'])}"
+    if item.get("pAdjusted") is not None:
+        text += f" (adjusted p = {_p(item['pAdjusted'])})"
+    effect = item.get("effect")
+    if effect:
+        text += f"; {effect['name']} = {effect['value']:.2f}"
+        if effect.get("lower") is not None:
+            text += f" [{effect['lower']:.2f}, {effect['upper']:.2f}]"
+        if effect.get("magnitude"):
+            text += f" ({effect['magnitude']})"
+    return text + f"; n = {item['n']:,}."
+
+
+def difference_text(item: dict) -> str | None:
+    d = item.get("difference")
+    if not d:
+        return None
+    text = f"{d['label']}: {_fmt(d['estimate'])}"
+    return text + (f", CI {_interval(d['lower'], d['upper'])}" if d.get("lower") is not None else "")
+
+
+def testing_note(analysis: dict) -> str | None:
+    testing = analysis.get("multipleTesting") or {}
+    if testing.get("tests", 0) > 1 and testing.get("method") != "none":
+        name = "Holm" if testing["method"] == "holm" else "Benjamini–Hochberg"
+        return f"p-values are adjusted across {testing['tests']} tests ({name})."
+    return None
+
+
+def _comparison_tables(item: dict) -> tuple[list[list], list[list]]:
+    level = f"{item['level'] * 100:g}%"
+    groups = [["Group", "n", "Mean", f"Mean {level} CI", "SD", "Median", "Q1–Q3"]] + [
+        [g["label"], g["n"], _fmt(g["mean"]), _interval(g.get("meanLower"), g.get("meanUpper")),
+         _fmt(g["sd"]), _fmt(g["median"]), f"{_fmt(g['q1'])}–{_fmt(g['q3'])}"]
+        for g in item["groups"]
+    ]
+    posthoc = []
+    if item.get("posthoc"):
+        posthoc = [["Pair", item["posthoc"][0]["statisticLabel"], "p", "Holm p", "Estimate"]] + [
+            [f"{p['a']} vs {p['b']}", _fmt(p["statistic"]), _p(p["pValue"]), _p(p.get("pAdjusted")), _fmt(p.get("estimate"))]
+            for p in item["posthoc"]
+        ]
+    return groups, posthoc
+
+
 def _interval(low, high):
     return "—" if low is None or high is None else f"{_fmt(low)} to {_fmt(high)}"
 
@@ -184,6 +237,27 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
         corr = analysis["correlation"]; story.append(Paragraph(f"Correlation results — {corr['method'].title()}", styles["Heading1"]))
         rows = [["Variable pair", "Coefficient", "p-value", "Pairwise n"]] + [[f"{escape(item['left'])} / {escape(item['right'])}", _fmt(item["coefficient"]), _fmt(item["p_value"]), item["n"]] for item in corr["relationships"]]
         story += [_table(rows, [82*mm,27*mm,25*mm,26*mm]), Paragraph("Correlation is exploratory and does not establish causation.", styles["Muted"]), Spacer(1, 6*mm)]
+    if "comparisons" in sections and analysis.get("comparisons"):
+        story.append(Paragraph("Group comparisons", styles["Heading1"]))
+        note = testing_note(analysis)
+        if note:
+            story.append(Paragraph(note, styles["Muted"]))
+        for item in analysis["comparisons"]:
+            story.append(Paragraph(f"{escape(item['outcome'])} by {escape(item['group'])}", styles["Heading2"]))
+            if item["status"] != "ok":
+                story += [Paragraph(f"Not run: {escape(item['message'])}", styles["Muted"]), Spacer(1, 4*mm)]
+                continue
+            groups, posthoc = _comparison_tables(item)
+            story += [Paragraph(escape(comparison_summary(item)), styles["BodyText"]), Paragraph(escape(item["selectionReason"]), styles["Muted"]), Spacer(1, 2*mm)]
+            story.append(_table([[escape(str(v)) for v in row] for row in groups], [34*mm, 12*mm, 20*mm, 36*mm, 18*mm, 20*mm, 26*mm]))
+            difference = difference_text(item)
+            if difference:
+                story.append(Paragraph(escape(difference), styles["Muted"]))
+            if posthoc:
+                story += [Spacer(1, 2*mm), _table([[escape(str(v)) for v in row] for row in posthoc], [52*mm, 22*mm, 24*mm, 24*mm, 26*mm])]
+            for warning in item.get("warnings") or []:
+                story.append(Paragraph(escape(warning), styles["Muted"]))
+            story.append(Spacer(1, 5*mm))
     if "charts" in sections and analysis["distributions"]:
         story.append(Paragraph("Selected charts", styles["Heading1"]))
         for item in analysis["distributions"][:5]:
@@ -230,6 +304,27 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
         document.add_heading("Normality results", 1); add_table(["Column", "Tested n", "W", "p-value", "α", "Decision"], [[r["column"], r.get("tested_n"), r.get("statistic"), r.get("p_value"), r.get("alpha"), r.get("decision", "Not eligible")] for r in analysis["normality"]])
     if "correlation" in sections:
         document.add_heading("Correlation results", 1); add_table(["Variable pair", "Coefficient", "p-value", "Pairwise n"], [[f"{r['left']} / {r['right']}", r["coefficient"], r["p_value"], r["n"]] for r in analysis["correlation"]["relationships"]])
+    if "comparisons" in sections and analysis.get("comparisons"):
+        document.add_heading("Group comparisons", 1)
+        note = testing_note(analysis)
+        if note:
+            document.add_paragraph(note)
+        for item in analysis["comparisons"]:
+            document.add_heading(f"{item['outcome']} by {item['group']}", 2)
+            if item["status"] != "ok":
+                document.add_paragraph(f"Not run: {item['message']}")
+                continue
+            groups, posthoc = _comparison_tables(item)
+            document.add_paragraph(comparison_summary(item))
+            document.add_paragraph(item["selectionReason"])
+            add_table(groups[0], groups[1:])
+            difference = difference_text(item)
+            if difference:
+                document.add_paragraph(difference)
+            if posthoc:
+                add_table(posthoc[0], posthoc[1:])
+            for warning in item.get("warnings") or []:
+                document.add_paragraph(warning)
     if "charts" in sections and analysis["distributions"]:
         document.add_heading("Selected charts", 1)
         for item in analysis["distributions"][:5]:

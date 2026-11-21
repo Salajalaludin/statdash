@@ -30,8 +30,18 @@ export function fmtInterval(
     : `${fmt(low, digits)} to ${fmt(high, digits)}`;
 }
 
+/** p-values: "0.031" / "< 0.001"; with `sign`, "= 0.031" / "< 0.001" for use after "p". */
+export function fmtP(value: number | null | undefined, sign = false) {
+  if (value == null || !Number.isFinite(value)) return "—";
+  if (value < 0.001) return "< 0.001";
+  return `${sign ? "= " : ""}${value.toLocaleString(undefined, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  })}`;
+}
+
 /** 0.95 -> "95%" */
-export function fmtLevel(level: number | undefined) {
+export function fmtLevel(level: number | null | undefined) {
   return level == null ? "" : `${fmt(level * 100, 1)}%`;
 }
 

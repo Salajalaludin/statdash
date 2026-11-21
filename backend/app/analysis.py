@@ -256,4 +256,11 @@ def build_analysis(frame: pd.DataFrame, profile: dict[str, Any], config: Analysi
         "datetimeDistributions": datetime_distributions(analysis_frame, type_map, selected, config.excludedColumns),
         "scatter": scatter_sample(analysis_frame, correlation_result, config.randomSeed, config.missingStrategy),
     }
+    from .inference import apply_family_adjustment, compare_groups  # inference builds on this module
+
+    result["comparisons"] = [
+        compare_groups(analysis_frame, spec.model_dump(), type_map, config.excludedColumns, config.significanceLevel)
+        for spec in config.comparisons
+    ]
+    result["multipleTesting"] = apply_family_adjustment(result["comparisons"], config.pAdjust, config.significanceLevel)
     return result

@@ -7,5 +7,6 @@
 5. Inspect quality warnings and descriptive results.
 6. Use numeric, categorical, and datetime distributions, normality, correlation, and scatter diagnostics with displayed sample sizes and accessible data tables. Numeric histograms can be downloaded as SVG.
 6a. In Analysis settings, add row filters to analyse one segment (for example one region or an age range). Every statistic, chart, and report then uses only the matching rows; the band, Overview, Key panel, and reports state the filter and how many rows remain.
+6b. Use Group comparison to test whether a numeric outcome differs across groups. StatDash picks Welch's test or a rank-based test (or uses the one you choose), and reports the test, p-value (adjusted when you run several), effect size with interval, group means with intervals, and pairwise comparisons.
 7. Configure the report title, organization, optional PNG/JPEG logo, and sections, then export PDF or DOCX. Both formats include selected charts.
 8. Use New analysis to delete the current session immediately. Cancelling import review also deletes its temporary session. Otherwise access expires automatically.

@@ -207,6 +207,88 @@ class FilterSummary(BaseModel):
     rowsAfter: int
 
 
+class ComparisonSpec(BaseModel):
+    outcome: str = Field(min_length=1, max_length=300)
+    group: str = Field(min_length=1, max_length=300)
+    method: Literal["auto", "parametric", "nonparametric"] = "auto"
+
+
+class GroupSummary(BaseModel):
+    label: str
+    n: int
+    mean: float
+    meanLower: float | None = None
+    meanUpper: float | None = None
+    sd: float
+    median: float
+    q1: float
+    q3: float
+    shapiroP: float | None = None
+
+
+class EffectSize(BaseModel):
+    name: str
+    value: float
+    lower: float | None = None
+    upper: float | None = None
+    magnitude: str | None = None
+
+
+class Difference(BaseModel):
+    label: str
+    estimate: float
+    lower: float | None = None
+    upper: float | None = None
+
+
+class PosthocPair(BaseModel):
+    a: str
+    b: str
+    statistic: float
+    statisticLabel: str
+    pValue: float
+    pAdjusted: float | None = None
+    estimate: float | None = None
+
+
+class VarianceCheck(BaseModel):
+    test: str
+    statistic: float
+    pValue: float
+
+
+class ComparisonResult(BaseModel):
+    outcome: str
+    group: str
+    method: str
+    status: Literal["ok", "error"]
+    message: str | None = None
+    methodLabel: str | None = None
+    selection: str | None = None
+    selectionReason: str | None = None
+    n: int | None = None
+    level: float | None = None
+    alpha: float | None = None
+    groups: list[GroupSummary] = Field(default_factory=list)
+    droppedGroups: list[dict[str, Any]] = Field(default_factory=list)
+    variance: VarianceCheck | None = None
+    statistic: float | None = None
+    statisticLabel: str | None = None
+    df: list[float] | None = None
+    pValue: float | None = None
+    pAdjusted: float | None = None
+    decision: str | None = None
+    effect: EffectSize | None = None
+    difference: Difference | None = None
+    posthoc: list[PosthocPair] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class MultipleTesting(BaseModel):
+    method: Literal["holm", "bh", "none"]
+    tests: int
+
+
 class AnalysisConfig(BaseModel):
     selectedColumns: list[str] = Field(default_factory=list)
     excludedColumns: list[str] = Field(default_factory=list)
@@ -217,6 +299,8 @@ class AnalysisConfig(BaseModel):
     topCategories: int = Field(default=10, ge=1, le=50)
     missingStrategy: Literal["available_case", "listwise"] = "available_case"
     filters: list[FilterSpec] = Field(default_factory=list, max_length=10)
+    comparisons: list[ComparisonSpec] = Field(default_factory=list, max_length=10)
+    pAdjust: Literal["holm", "bh", "none"] = "holm"
 
 
 class AnalysisResult(BaseModel):
@@ -232,6 +316,8 @@ class AnalysisResult(BaseModel):
     intervals: list[DescriptiveInterval] = Field(default_factory=list)
     filter: FilterSummary | None = None
     filterOptions: list[FilterOption] = Field(default_factory=list)
+    comparisons: list[ComparisonResult] = Field(default_factory=list)
+    multipleTesting: MultipleTesting | None = None
 
 
 T = TypeVar("T")
@@ -250,13 +336,13 @@ class ReportConfig(BaseModel):
     logoDataUrl: str | None = Field(default=None, max_length=1_500_000)
     includedSections: list[str] = Field(default_factory=lambda: [
         "metadata", "quality", "types", "descriptive", "missingness", "outliers",
-        "normality", "correlation", "charts", "limitations",
+        "normality", "correlation", "comparisons", "charts", "limitations",
     ])
 
     @field_validator("includedSections")
     @classmethod
     def sections_are_known(cls, value: list[str]) -> list[str]:
-        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "charts", "limitations"}
+        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "comparisons", "charts", "limitations"}
         return [section for section in value if section in allowed]
 
     @field_validator("logoDataUrl")

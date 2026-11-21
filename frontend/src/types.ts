@@ -175,6 +175,73 @@ export interface FilterSummary {
   rowsBefore: number;
   rowsAfter: number;
 }
+export interface ComparisonSpec {
+  outcome: string;
+  group: string;
+  method: "auto" | "parametric" | "nonparametric";
+}
+export interface GroupSummary {
+  label: string;
+  n: number;
+  mean: number;
+  meanLower?: number | null;
+  meanUpper?: number | null;
+  sd: number;
+  median: number;
+  q1: number;
+  q3: number;
+  shapiroP?: number | null;
+}
+export interface EffectSize {
+  name: string;
+  value: number;
+  lower?: number | null;
+  upper?: number | null;
+  magnitude?: string | null;
+}
+export interface ComparisonResult {
+  outcome: string;
+  group: string;
+  method: string;
+  status: "ok" | "error";
+  message?: string | null;
+  methodLabel?: string | null;
+  selection?: string | null;
+  selectionReason?: string | null;
+  n?: number | null;
+  level?: number | null;
+  alpha?: number | null;
+  groups: GroupSummary[];
+  droppedGroups: { label: string; n: number }[];
+  variance?: { test: string; statistic: number; pValue: number } | null;
+  statistic?: number | null;
+  statisticLabel?: string | null;
+  df?: number[] | null;
+  pValue?: number | null;
+  pAdjusted?: number | null;
+  decision?: string | null;
+  effect?: EffectSize | null;
+  difference?: {
+    label: string;
+    estimate: number;
+    lower?: number | null;
+    upper?: number | null;
+  } | null;
+  posthoc: {
+    a: string;
+    b: string;
+    statistic: number;
+    statisticLabel: string;
+    pValue: number;
+    pAdjusted?: number | null;
+    estimate?: number | null;
+  }[];
+  warnings: string[];
+}
+export interface MultipleTesting {
+  method: "holm" | "bh" | "none";
+  tests: number;
+}
 export interface AnalysisConfig {
   selectedColumns: string[];
   excludedColumns: string[];
@@ -185,6 +252,8 @@ export interface AnalysisConfig {
   topCategories: number;
   missingStrategy: "available_case" | "listwise";
   filters?: FilterSpec[];
+  comparisons?: ComparisonSpec[];
+  pAdjust?: "holm" | "bh" | "none";
 }
 export interface AnalysisResult {
   generatedAt: string;
@@ -199,6 +268,8 @@ export interface AnalysisResult {
   intervals?: DescriptiveInterval[];
   filter?: FilterSummary | null;
   filterOptions?: FilterOption[];
+  comparisons?: ComparisonResult[];
+  multipleTesting?: MultipleTesting | null;
 }
 export interface ApiEnvelope<T> {
   success: boolean;

@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LoaderCircle,
   Menu,
+  Scale,
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
@@ -27,6 +28,7 @@ import { Descriptive } from "../pages/Descriptive";
 import { Distribution } from "../pages/Distribution";
 import { Normality } from "../pages/Normality";
 import { Correlation } from "../pages/Correlation";
+import { Comparison } from "../pages/Comparison";
 import { Report } from "../pages/Report";
 
 const nav = [
@@ -38,6 +40,7 @@ const nav = [
   ["Distributions", BarChart3],
   ["Normality", FlaskConical],
   ["Correlation", Activity],
+  ["Group comparison", Scale],
   ["Report builder", FileChartColumn],
 ] as const;
 
@@ -214,6 +217,9 @@ export function Dashboard({
         {tab === "Normality" && <Normality analysis={analysis} />}
         {tab === "Correlation" && (
           <Correlation analysis={analysis} onRerun={rerun} />
+        )}
+        {tab === "Group comparison" && (
+          <Comparison analysis={analysis} onRerun={rerun} />
         )}
         {tab === "Report builder" && <Report analysis={analysis} />}
       </main>

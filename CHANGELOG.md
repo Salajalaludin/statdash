@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added group comparisons: Welch's t-test or Mann–Whitney U for two groups, and Welch's ANOVA or Kruskal–Wallis with Holm-adjusted pairwise tests for more. Results include effect sizes with intervals, group means with intervals, a variance check, and the stated reason for the chosen test. p-values are adjusted across all tests (Holm by default, or Benjamini–Hochberg). Shown on a new Group comparison screen and in PDF/DOCX reports.
 - Added row filters (equals, one of, numeric and date ranges, missing) that restrict every statistic, chart, and report to one segment. When filters are active the profile is recomputed from the remaining rows, and the screen and reports state the filter and the remaining row count.
 - Added confidence intervals at the configured level (1 − α): t intervals for means, distribution-free intervals for medians, and Wilson intervals for category shares. They appear on the Descriptive and Distributions screens and in PDF/DOCX reports.
 

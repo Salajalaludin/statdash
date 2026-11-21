@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { Descriptive, safeCsvValue } from "./pages/Descriptive";
 import { fmt } from "./components/ui";
+import { Comparison, comparisonSentence } from "./pages/Comparison";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
@@ -201,6 +202,69 @@ describe("StatDash error handling", () => {
       screen.getByRole("columnheader", { name: "Mean 95% CI" }),
     ).toBeVisible();
     expect(screen.getByText(`${fmt(-4.85)} to ${fmt(7.85)}`)).toBeVisible();
+  });
+
+  it("summarises a comparison in one quotable sentence", () => {
+    const sentence = comparisonSentence({
+      outcome: "score",
+      group: "team",
+      method: "welch_t",
+      status: "ok",
+      methodLabel: "Welch's t-test",
+      statisticLabel: "t",
+      df: [9.84],
+      statistic: -2.5,
+      pValue: 0.0004,
+      n: 12,
+      effect: { name: "Hedges' g", value: -1.3, magnitude: "large" },
+      groups: [],
+      droppedGroups: [],
+      posthoc: [],
+      warnings: [],
+    });
+    expect(sentence).toBe(
+      `Welch's t-test: t(${fmt(9.84, 2)}) = ${fmt(-2.5, 3)}, p < 0.001; Hedges' g = ${fmt(-1.3, 2)} (large); n = 12.`,
+    );
+  });
+
+  it("explains a comparison that could not run and lets the analyst remove it", () => {
+    const onRerun = vi.fn();
+    render(
+      <Comparison
+        analysis={
+          {
+            ...analysis,
+            config: {
+              ...analysis.config,
+              comparisons: [
+                { outcome: "score", group: "team", method: "auto" },
+              ],
+            },
+            comparisons: [
+              {
+                outcome: "score",
+                group: "team",
+                method: "auto",
+                status: "error",
+                message: "team is not a column in this dataset.",
+                groups: [],
+                droppedGroups: [],
+                posthoc: [],
+                warnings: [],
+              },
+            ],
+          } as never
+        }
+        onRerun={onRerun}
+      />,
+    );
+    expect(
+      screen.getByText("team is not a column in this dataset."),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove comparison score by team" }),
+    );
+    expect(onRerun.mock.calls[0][0].comparisons).toEqual([]);
   });
 
   it("exposes the upload control with an accessible name", () => {

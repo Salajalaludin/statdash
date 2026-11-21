@@ -74,6 +74,8 @@ Platform markers can cause operating-system-specific Python packages to be skipp
 | @emnapi/core | 1.11.1 | MIT |
 | @emnapi/runtime | 1.11.1 | MIT |
 | @emnapi/wasi-threads | 1.2.2 | MIT |
+| @fontsource/barlow | 5.3.0 | OFL-1.1 |
+| @fontsource/barlow-semi-condensed | 5.3.0 | OFL-1.1 |
 | @jridgewell/sourcemap-codec | 1.5.5 | MIT |
 | @napi-rs/wasm-runtime | 1.1.6 | MIT |
 | @oxc-project/types | 0.139.0 | MIT |

@@ -1,3 +1,4 @@
+# Dependencies and build output
 node_modules/
 dist/
 .venv/
@@ -8,10 +9,32 @@ __pycache__/
 *.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
-.env
-.DS_Store
-backend/.statdash-sessions/
 
-.code-graph/
+# Secrets and local configuration (keep the committed examples)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Runtime data
+backend/.statdash-sessions/
+*.db
+*.db-shm
+*.db-wal
 release/
+
+# Local agent, editor, and design tooling
 AGENTS.md
+.agents/
+.code-graph/
+.claude/settings.local.json
+.impeccable/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

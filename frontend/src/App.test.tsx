@@ -12,6 +12,7 @@ import { fmt } from "./components/ui";
 import { Comparison, comparisonSentence } from "./pages/Comparison";
 import { Crosstab, crosstabSentence } from "./pages/Crosstab";
 import { Regression, regressionSentence } from "./pages/Regression";
+import { Report } from "./pages/Report";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
@@ -363,6 +364,26 @@ describe("StatDash error handling", () => {
       }),
     ).toBe(
       `Linear regression of score: R² = ${fmt(0.5, 3)}, adjusted R² = ${fmt(0.45, 3)}, F(1, 9) = ${fmt(9, 3)}, p = ${(0.015).toLocaleString(undefined, { minimumFractionDigits: 3 })}; residual SE = ${fmt(1.2)}; n = 11.`,
+    );
+  });
+
+  it("requests the reproducible script and explains when there is none", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({
+        success: false,
+        error: { message: "The demo dataset is generated in memory." },
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Report analysis={analysis as never} />);
+    fireEvent.click(screen.getByRole("button", { name: /r script/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The demo dataset is generated in memory.",
+    );
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/v1/sessions/00000000-0000-4000-8000-000000000000/script?language=r",
     );
   });
 

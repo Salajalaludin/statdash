@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, LoaderCircle, ShieldCheck } from "lucide-react";
+import { FileCode, FileText, LoaderCircle, ShieldCheck } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
 import { apiFetch, failureMessage } from "../lib/api";
@@ -48,6 +48,30 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     const reader = new FileReader();
     reader.onload = () => setLogo(String(reader.result));
     reader.readAsDataURL(file);
+  };
+  const downloadScript = async (language: "python" | "r") => {
+    setBusy(language);
+    setError("");
+    try {
+      const response = await apiFetch(
+        `/api/v1/sessions/${analysis.profile.sessionId}/script?language=${language}`,
+      );
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(
+          failureMessage(response.status, body, "Script export failed."),
+        );
+      }
+      downloadFile(
+        language === "python" ? "statdash_analysis.py" : "statdash_analysis.R",
+        await response.text(),
+        "text/plain",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
   };
   const download = async (kind: "pdf" | "docx") => {
     setBusy(kind);
@@ -190,6 +214,40 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
             from the same result and settings shown on screen. {sections.length}{" "}
             of {choices.length} sections selected.
           </p>
+          <div className="reproduce">
+            <h3 className="sub-head">Reproduce in code</h3>
+            <p>
+              A commented script that reads the original file with the same
+              parsing, types, filters, and settings, and recomputes every result
+              with pandas/SciPy or base R.
+            </p>
+            <div className="export-actions">
+              <button
+                className="btn"
+                onClick={() => downloadScript("python")}
+                disabled={!!busy}
+              >
+                {busy === "python" ? (
+                  <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                ) : (
+                  <FileCode size={16} aria-hidden="true" />
+                )}
+                Python script
+              </button>
+              <button
+                className="btn"
+                onClick={() => downloadScript("r")}
+                disabled={!!busy}
+              >
+                {busy === "r" ? (
+                  <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                ) : (
+                  <FileCode size={16} aria-hidden="true" />
+                )}
+                R script
+              </button>
+            </div>
+          </div>
         </aside>
       </div>
     </>

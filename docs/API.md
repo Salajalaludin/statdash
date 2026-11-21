@@ -9,6 +9,7 @@ Core endpoints:
 - `PUT /api/v1/sessions/{uuid}/schema` — apply semantic overrides and exclusions.
 - `POST /api/v1/sessions/{uuid}/analysis` — create the canonical analysis result.
 - `POST /api/v1/sessions/{uuid}/reports/pdf|docx` — export the latest canonical analysis result.
+- `GET /api/v1/sessions/{uuid}/script?language=python|r` — download a script that reproduces the latest analysis from the original file.
 
 ## Analysis result
 
@@ -52,5 +53,11 @@ Cross-tabulations share the `pAdjust` family with group comparisons.
 `AnalysisConfig.regressions` holds up to 5 `{outcome, predictors}` models: a numeric outcome and up to 10 predictors, each numeric, categorical, or boolean. Categorical and boolean predictors are treatment-coded against their most frequent level (ties broken alphabetically), and the result records that level in `references`. Rows with a missing outcome or predictor are left out (listwise); a warning states how many.
 
 Models are fitted by ordinary least squares with NumPy and SciPy. Each term reports its estimate, SE, t, p, CI at the configured level, standardized β (numeric predictors), and VIF (models with two or more terms). The model reports R², adjusted R², the F test, the residual SE, Shapiro–Wilk on the residuals, and up to 500 residual-vs-fitted points. Perfectly collinear predictors or too few rows return `status: "error"`. Coefficient p-values are not part of the `pAdjust` family.
+
+### Reproducible scripts
+
+`GET /api/v1/sessions/{uuid}/script?language=python` (or `r`) returns a commented, self-contained script. It reads the original file with the stored parsing options (resolved delimiter and encoding, decimal and thousands separators, header row, sheet, missing tokens), applies the final column types, exclusions, and filters, and recomputes the descriptive intervals, normality, correlation, group comparisons, cross-tabulations with the shared p-value adjustment, and regressions with the same methods and settings. Only analyses that ran are included. The Python script uses pandas, NumPy, and SciPy; run it with `--json results.json` to save the numbers. The R script uses base R (Excel files need `readxl`); run it with `--results results.tsv`. Shapiro–Wilk samples above the normality limit use R's own RNG, so those p-values can differ in R. Demo sessions have no source file and return 422 `no_source_file`.
+
+The test suite runs both generated scripts on a fixture and checks that their numbers match the API. The R test runs only where `Rscript` is installed.
 
 Use `/docs` for the generated OpenAPI contract.

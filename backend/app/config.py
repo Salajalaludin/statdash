@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "StatDash API"
-    app_version: str = "1.0.1"
+    app_version: str = "1.1.0"
     max_upload_mb: int = 25
     max_rows: int = 100_000
     max_columns: int = 150

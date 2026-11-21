@@ -39,11 +39,17 @@ chmod +x scripts/*.sh
 - exploratory IQR outlier diagnostics
 - Shapiro-Wilk workflow with reproducible sampling
 - Pearson and Spearman correlation with pairwise sample sizes
+- confidence intervals for means, medians, and category shares
+- row filters that restrict every statistic and report to one segment
+- group comparisons (Welch's t / Mann–Whitney, Welch's ANOVA / Kruskal–Wallis) with effect sizes, post-hoc tests, and multiple-testing adjustment
+- cross-tabulations (chi-square / Fisher) with Cramér's V and residual shading
+- linear regression with categorical predictors, VIF, and residual diagnostics
+- reproducible Python and R scripts that recompute the analysis from the original file
 - configured PDF and DOCX reports from the canonical analysis result
 - responsive light and dark analytical workspace
 - three synthetic demo datasets, backend/frontend regression tests, and reproducible Docker setup
 
-The v1.0 scope intentionally excludes authentication, permanent storage, regression, ANOVA, forecasting, clustering, and AI-generated conclusions.
+The scope intentionally excludes authentication, permanent storage, forecasting, clustering, and AI-generated conclusions.
 
 ## Configuration and privacy
 
@@ -63,7 +69,7 @@ StatDash first-party materials are proprietary. Direct and qualifying Gumroad sa
 
 ## Release package
 
-Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.0.1-direct-source.zip`.
+Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.1.0-direct-source.zip`.
 
 For CodeCanyon, run `python scripts/package_release.py --channel codecanyon`. That archive replaces the direct agreement with the channel-specific purchase notice and omits the direct license-certificate template.
 

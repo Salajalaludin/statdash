@@ -10,7 +10,7 @@ from generate_third_party_inventory import render as render_third_party_inventor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 # Internal product and design records for maintainers; not buyer deliverables.
 INTERNAL_DOCS = {"PRODUCT.md", "DESIGN.md"}
 REQUIRED = [

@@ -11,4 +11,5 @@
 6c. Use Cross-tabulation to test whether two categorical variables are associated. Switch between counts, row percentages, and column percentages; shaded cells show where counts are higher or lower than independence would predict.
 6d. Use Regression to see which variables predict a numeric outcome while holding the others constant. Read the coefficient table with its intervals and the residual plot; warnings flag small samples, multicollinearity, and dropped rows.
 7. Configure the report title, organization, optional PNG/JPEG logo, and sections, then export PDF or DOCX. Both formats include selected charts.
+7a. In Report builder, download a Python or R script to rerun the same analysis outside StatDash. Keep it next to the original file and run `python statdash_analysis.py` or `Rscript statdash_analysis.R`.
 8. Use New analysis to delete the current session immediately. Cancelling import review also deletes its temporary session. Otherwise access expires automatically.

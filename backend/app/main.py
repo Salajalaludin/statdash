@@ -2,7 +2,7 @@ import asyncio
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, Response
 
 from .analysis import build_analysis
 from .filters import FilterError, apply_filters, filter_options
+from .script_export import NoSourceFile, render_script
 from .config import settings
 from .ingestion import IngestionOptions, parse_missing_tokens, read_upload
 from .profiling import build_profile
@@ -241,6 +242,20 @@ def generate_report(session_id: str, kind: str, request_body: ReportRequest) -> 
     data = render_pdf(analysis, request_body.report) if kind == "pdf" else render_docx(analysis, request_body.report)
     media = "application/pdf" if kind == "pdf" else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="statdash-report.{kind}"'})
+
+
+@app.get("/api/v1/sessions/{session_id}/script")
+def analysis_script(session_id: str, language: Literal["python", "r"] = "python"):
+    frame, metadata = get_session_data(session_id)
+    analysis = metadata["analysis"]
+    if analysis is None:
+        analysis = run_analysis(frame, metadata, session_id, AnalysisConfig())
+        store.update(session_id, analysis=analysis)
+    try:
+        filename, text = render_script(language, metadata, analysis)
+    except NoSourceFile as exc:
+        raise HTTPException(422, detail={"code": "no_source_file", "message": str(exc)}) from exc
+    return Response(text, media_type="text/plain; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 @app.post("/api/v1/sessions/{session_id}/reports/pdf")

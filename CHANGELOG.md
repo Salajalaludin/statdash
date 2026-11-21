@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added confidence intervals at the configured level (1 − α): t intervals for means, distribution-free intervals for medians, and Wilson intervals for category shares. They appear on the Descriptive and Distributions screens and in PDF/DOCX reports.
+
 ## 1.0.1 - 2026-11-21
 
 Frontend:

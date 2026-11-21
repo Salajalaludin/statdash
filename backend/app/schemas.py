@@ -20,6 +20,8 @@ class TopValue(BaseModel):
     label: str
     value: int
     percentage: float
+    ciLower: float | None = None
+    ciUpper: float | None = None
 
 
 class ColumnProfile(BaseModel):
@@ -92,7 +94,22 @@ class DistributionResult(BaseModel):
 
 class CategoryDistribution(BaseModel):
     column: str
+    n: int | None = None
+    level: float | None = None
     values: list[TopValue]
+
+
+class DescriptiveInterval(BaseModel):
+    column: str
+    n: int
+    level: float
+    mean: float
+    meanLower: float | None = None
+    meanUpper: float | None = None
+    median: float
+    medianLower: float | None = None
+    medianUpper: float | None = None
+    medianCoverage: float | None = None
 
 
 class DatetimeBucket(BaseModel):
@@ -183,6 +200,7 @@ class AnalysisResult(BaseModel):
     categoricalDistributions: list[CategoryDistribution]
     datetimeDistributions: list[DatetimeDistribution]
     scatter: ScatterResult | None = None
+    intervals: list[DescriptiveInterval] = Field(default_factory=list)
 
 
 T = TypeVar("T")

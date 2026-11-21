@@ -7,7 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { safeCsvValue } from "./pages/Descriptive";
+import { Descriptive, safeCsvValue } from "./pages/Descriptive";
+import { fmt } from "./components/ui";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
@@ -166,6 +167,31 @@ describe("StatDash error handling", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Can't reach the StatDash API. Check that the backend is running, then try again.",
     );
+  });
+
+  it("shows confidence intervals next to the descriptive estimates", () => {
+    render(
+      <Descriptive
+        profile={profile as never}
+        intervals={[
+          {
+            column: "score",
+            n: 2,
+            level: 0.95,
+            mean: 1.5,
+            meanLower: -4.85,
+            meanUpper: 7.85,
+            median: 1.5,
+            medianLower: null,
+            medianUpper: null,
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole("columnheader", { name: "Mean 95% CI" }),
+    ).toBeVisible();
+    expect(screen.getByText(`${fmt(-4.85)} to ${fmt(7.85)}`)).toBeVisible();
   });
 
   it("exposes the upload control with an accessible name", () => {

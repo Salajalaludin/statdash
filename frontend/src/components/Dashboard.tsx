@@ -204,6 +204,7 @@ export function Dashboard({
           <Descriptive
             profile={profile}
             excluded={analysis.config.excludedColumns}
+            intervals={analysis.intervals ?? []}
           />
         )}
         {tab === "Distributions" && <Distribution analysis={analysis} />}

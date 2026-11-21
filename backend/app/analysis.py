@@ -19,6 +19,69 @@ def _eligible_numeric(frame: pd.DataFrame, type_map: dict[str, str], selected: l
     ]
 
 
+def _numeric_values(frame: pd.DataFrame, name: str) -> pd.Series:
+    return pd.to_numeric(frame[name], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna().astype(float)
+
+
+def mean_interval(values: pd.Series, level: float) -> tuple[float | None, float | None]:
+    """Two-sided t interval for the mean."""
+    n = len(values)
+    if n < 2:
+        return None, None
+    standard_error = float(values.std(ddof=1)) / np.sqrt(n)
+    if standard_error == 0:
+        mean = float(values.mean())
+        return mean, mean
+    low, high = stats.t.interval(level, n - 1, loc=float(values.mean()), scale=standard_error)
+    return float(low), float(high)
+
+
+def median_interval(values: pd.Series, level: float) -> tuple[float | None, float | None, float | None]:
+    """Distribution-free interval from order statistics; returns (low, high, actual coverage)."""
+    n = len(values)
+    tail = (1 - level) / 2
+    # Largest r with P(B <= r) <= tail for B ~ Binomial(n, 0.5); the interval is [X(r+1), X(n-r)].
+    r = int(stats.binom.ppf(tail, n, 0.5)) if n else -1
+    while r >= 0 and stats.binom.cdf(r, n, 0.5) > tail:
+        r -= 1
+    if r < 0:
+        return None, None, None
+    ordered = np.sort(values.to_numpy())
+    coverage = 1 - 2 * float(stats.binom.cdf(r, n, 0.5))
+    return float(ordered[r]), float(ordered[n - r - 1]), coverage
+
+
+def proportion_interval(count: int, n: int, level: float) -> tuple[float | None, float | None]:
+    """Wilson score interval for a proportion, as percentages."""
+    if n == 0:
+        return None, None
+    interval = stats.binomtest(count, n).proportion_ci(confidence_level=level, method="wilson")
+    return float(interval.low) * 100, float(interval.high) * 100
+
+
+def descriptive_intervals(
+    frame: pd.DataFrame, type_map: dict[str, str], selected: list[str], excluded: list[str], alpha: float,
+) -> list[dict[str, Any]]:
+    """Mean and median intervals per numeric column, available-case like the descriptive table."""
+    level = 1 - alpha
+    results = []
+    for name, semantic_type in type_map.items():
+        if not semantic_type.startswith("Numeric") or name in excluded or (selected and name not in selected) or name not in frame.columns:
+            continue
+        values = _numeric_values(frame, name)
+        if values.empty:
+            continue
+        mean_low, mean_high = mean_interval(values, level)
+        median_low, median_high, coverage = median_interval(values, level)
+        results.append({
+            "column": name, "n": len(values), "level": level,
+            "mean": float(values.mean()), "meanLower": mean_low, "meanUpper": mean_high,
+            "median": float(values.median()), "medianLower": median_low, "medianUpper": median_high,
+            "medianCoverage": coverage,
+        })
+    return results
+
+
 def normality(
     frame: pd.DataFrame, columns: list[str], alpha: float, max_sample: int, seed: int,
     type_map: dict[str, str] | None = None, excluded: list[str] | None = None,
@@ -119,6 +182,7 @@ def distributions(frame: pd.DataFrame, columns: list[str]) -> list[dict[str, Any
 
 def categorical_distributions(
     frame: pd.DataFrame, type_map: dict[str, str], selected: list[str], excluded: list[str], limit: int,
+    alpha: float = 0.05,
 ) -> list[dict[str, Any]]:
     results = []
     for name, semantic_type in type_map.items():
@@ -127,13 +191,14 @@ def categorical_distributions(
         values = frame[name].dropna().astype(str)
         counts = values.value_counts().head(limit)
         valid_n = len(values)
-        results.append({
-            "column": name,
-            "values": [
-                {"label": str(label), "value": int(count), "percentage": round(int(count) / valid_n * 100, 2)}
-                for label, count in counts.items()
-            ],
-        })
+        values_out = []
+        for label, count in counts.items():
+            low, high = proportion_interval(int(count), valid_n, 1 - alpha)
+            values_out.append({
+                "label": str(label), "value": int(count), "percentage": round(int(count) / valid_n * 100, 2),
+                "ciLower": low, "ciUpper": high,
+            })
+        results.append({"column": name, "n": valid_n, "level": 1 - alpha, "values": values_out})
     return results
 
 
@@ -186,7 +251,8 @@ def build_analysis(frame: pd.DataFrame, profile: dict[str, Any], config: Analysi
         "normality": normality(analysis_frame, eligible, config.significanceLevel, config.normalitySampleLimit, config.randomSeed, type_map, config.excludedColumns),
         "correlation": correlation_result,
         "distributions": distributions(analysis_frame, eligible),
-        "categoricalDistributions": categorical_distributions(analysis_frame, type_map, selected, config.excludedColumns, config.topCategories),
+        "categoricalDistributions": categorical_distributions(analysis_frame, type_map, selected, config.excludedColumns, config.topCategories, config.significanceLevel),
+        "intervals": descriptive_intervals(frame, type_map, selected, config.excludedColumns, config.significanceLevel),
         "datetimeDistributions": datetime_distributions(analysis_frame, type_map, selected, config.excludedColumns),
         "scatter": scatter_sample(analysis_frame, correlation_result, config.randomSeed, config.missingStrategy),
     }

@@ -1,11 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-11-21
+
+Frontend:
 
 - Redesigned the frontend as an analyst workspace: a sheet-title band with the dataset and session countdown, a persistent Key panel stating column types and analysis assumptions, one colour per semantic type across every screen, grid-referenced data tables, and excluded columns kept visible but struck through.
 - Replaced the marketing-style entry screen with a direct file, parsing, and demo screen.
 - Added a fixed correlation colour ramp with a legend, row and column focus in the correlation matrix, and previous/next stepping between distributions.
 - Self-hosted the Barlow and Barlow Semi Condensed fonts; the theme now follows the system preference and remembers the user's choice.
+
+Runtime, reports, and packaging:
+
+- Hardened analysis, session storage, exports, and production containers.
+- Wrapped long values in PDF tables so cells no longer overlap.
+- Report footers read the product version from the API settings instead of a fixed string.
+- Removed unused, undocumented duplicate fields from the API profile, response envelope, and report request; reports are generated from the session's canonical analysis. External callers must use the canonical analysis and profile fields.
+- Reused one histogram renderer for PDF and DOCX reports.
+- Consolidated the backend dependency locks into one constraints file.
+- Added CI (backend tests, release validation, frontend tests, formatting, build, Compose config) and aligned the deployment configuration.
+- Kept local agent, editor, and design tooling, and internal product/design records, out of release archives.
 
 ## 1.0.0 - 2026-07-13
 

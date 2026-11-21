@@ -63,7 +63,7 @@ StatDash first-party materials are proprietary. Direct and qualifying Gumroad sa
 
 ## Release package
 
-Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.0.0-direct-source.zip`.
+Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.0.1-direct-source.zip`.
 
 For CodeCanyon, run `python scripts/package_release.py --channel codecanyon`. That archive replaces the direct agreement with the channel-specific purchase notice and omits the direct license-certificate template.
 

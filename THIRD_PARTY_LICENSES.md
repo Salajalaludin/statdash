@@ -1,6 +1,6 @@
 # Third-party license notice
 
-Direct dependencies included by StatDash v1.0.0:
+Direct dependencies included by StatDash v1.0.1:
 
 | Package | Version | License |
 |---|---:|---|

@@ -12,6 +12,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image as ReportImage, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from .config import settings
 from .schemas import ReportConfig
 
 
@@ -95,7 +96,7 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
     if logo:
         story += [ReportImage(logo, width=38*mm, height=38*mm, kind="proportional"), Spacer(1, 5*mm)]
     story += [Paragraph(organization.upper(), styles["Heading3"]), Paragraph(escape(report.title), styles["CoverTitle"]), Paragraph(escape(report.subtitle), styles["Heading2"]), Spacer(1, 10*mm)]
-    story += [Paragraph(f"Generated {escape(profile['analyzedAt'])} · StatDash v1.0.0", styles["Muted"]), PageBreak()]
+    story += [Paragraph(f"Generated {escape(profile['analyzedAt'])} · StatDash v{settings.app_version}", styles["Muted"]), PageBreak()]
     if "metadata" in sections:
         story += [Paragraph("Dataset metadata", styles["Heading1"]), Paragraph("Automated exploratory analysis. Findings require contextual review and do not replace expert judgment.", styles["Muted"]), Spacer(1, 4*mm)]
         meta = [["Rows", f"{profile['rows']:,}"], ["Columns", profile["columns"]], ["Missing cells", f"{profile['missingCells']:,}"], ["Duplicate rows", f"{profile['duplicates']:,}"], ["Memory estimate", profile["memory"]], ["Source", escape(profile["filename"])] ]
@@ -150,7 +151,7 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
     if logo: document.add_picture(logo, width=Inches(1.25))
     document.add_heading(report.title, 0); document.add_paragraph(report.subtitle, style="Subtitle")
     if report.organization: document.add_paragraph(report.organization)
-    document.add_paragraph(f"Generated {profile['analyzedAt']} · StatDash v1.0.0")
+    document.add_paragraph(f"Generated {profile['analyzedAt']} · StatDash v{settings.app_version}")
     def add_table(headers, rows):
         table = document.add_table(rows=1, cols=len(headers)); table.style = "Light Shading Accent 1"
         for cell, value in zip(table.rows[0].cells, headers): cell.text = str(value)

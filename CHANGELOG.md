@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added row filters (equals, one of, numeric and date ranges, missing) that restrict every statistic, chart, and report to one segment. When filters are active the profile is recomputed from the remaining rows, and the screen and reports state the filter and the remaining row count.
 - Added confidence intervals at the configured level (1 − α): t intervals for means, distribution-free intervals for medians, and Wilson intervals for category shares. They appear on the Descriptive and Distributions screens and in PDF/DOCX reports.
 
 ## 1.0.1 - 2026-11-21

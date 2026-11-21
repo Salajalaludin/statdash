@@ -3,6 +3,7 @@ import { Download, RefreshCw } from "lucide-react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
 import { CardHead, PageTitle } from "../components/ui";
+import { FilterEditor } from "../components/FilterEditor";
 
 export function AnalysisSettings({
   analysis,
@@ -54,6 +55,17 @@ export function AnalysisSettings({
           </button>
         </>
       </PageTitle>
+      <section className="panel">
+        <CardHead
+          title="Row filters"
+          sub="Analyse one segment. Conditions combine with AND; missing values never match a value condition."
+        />
+        <FilterEditor
+          filters={config.filters ?? []}
+          options={analysis.filterOptions ?? []}
+          onChange={(filters) => setConfig({ ...config, filters })}
+        />
+      </section>
       <div className="settings-grid">
         <section className="panel settings-form">
           <CardHead

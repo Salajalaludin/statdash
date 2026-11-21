@@ -141,6 +141,40 @@ export interface ScatterResult {
   right: string;
   points: { x: number; y: number }[];
 }
+export type FilterOperator =
+  | "eq"
+  | "neq"
+  | "in"
+  | "not_in"
+  | "gt"
+  | "gte"
+  | "lt"
+  | "lte"
+  | "between"
+  | "is_missing"
+  | "not_missing";
+export interface FilterSpec {
+  column: string;
+  operator: FilterOperator;
+  value?: string | number | null;
+  values?: (string | number)[];
+}
+export interface FilterOption {
+  column: string;
+  type: SemanticType;
+  kind: "numeric" | "datetime" | "text";
+  values?: string[] | null;
+  truncated?: boolean | null;
+  min?: number | null;
+  max?: number | null;
+  earliest?: string | null;
+  latest?: string | null;
+}
+export interface FilterSummary {
+  conditions: FilterSpec[];
+  rowsBefore: number;
+  rowsAfter: number;
+}
 export interface AnalysisConfig {
   selectedColumns: string[];
   excludedColumns: string[];
@@ -150,6 +184,7 @@ export interface AnalysisConfig {
   randomSeed: number;
   topCategories: number;
   missingStrategy: "available_case" | "listwise";
+  filters?: FilterSpec[];
 }
 export interface AnalysisResult {
   generatedAt: string;
@@ -162,6 +197,8 @@ export interface AnalysisResult {
   datetimeDistributions: DatetimeDistribution[];
   scatter?: ScatterResult;
   intervals?: DescriptiveInterval[];
+  filter?: FilterSummary | null;
+  filterOptions?: FilterOption[];
 }
 export interface ApiEnvelope<T> {
   success: boolean;

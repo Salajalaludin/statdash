@@ -1,7 +1,7 @@
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph
 
-from app.reports import _table
+from app.reports import _filter_rows, _table, describe_filter
 
 
 def test_pdf_table_wraps_long_values_within_cells():
@@ -13,3 +13,20 @@ def test_pdf_table_wraps_long_values_within_cells():
     value_cell = table._cellvalues[1][0]
     assert isinstance(value_cell, Paragraph)
     assert value_cell.wrap(16 * mm - 8, 100 * mm)[1] == 2 * value_cell.style.leading
+
+
+def test_reports_state_the_row_filter():
+    analysis = {"filter": {
+        "conditions": [
+            {"column": "region", "operator": "in", "values": ["North", "East"]},
+            {"column": "score", "operator": "between", "values": [10, 50]},
+        ],
+        "rowsBefore": 1200, "rowsAfter": 310,
+    }}
+    assert _filter_rows(analysis) == [
+        ["Rows analysed", "310 of 1,200 (filtered)"],
+        ["Filter 1", "region is one of North, East"],
+        ["Filter 2", "score between 10 and 50"],
+    ]
+    assert _filter_rows({"filter": None}) == []
+    assert describe_filter({"column": "x", "operator": "is_missing"}) == "x is missing"

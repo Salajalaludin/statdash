@@ -1775,6 +1775,68 @@ td.r-neg-5 {
   margin-top: 2px;
 }
 
+/* row filters */
+.filter-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.filter-empty {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.filter-row {
+  display: grid;
+  grid-template-columns:
+    minmax(140px, 200px) minmax(120px, 170px) minmax(0, 1fr)
+    auto;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+}
+.filter-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.filter-value > span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.filter-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  width: 100%;
+  max-height: 150px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.filter-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.filter-range {
+  width: 100%;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.key-filters + .key-title {
+  margin-top: 14px;
+}
+.key-filters li {
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1240px) {
   .shell.app {
@@ -1932,6 +1994,13 @@ td.r-neg-5 {
   }
   .parse-options {
     grid-template-columns: 1fr 1fr;
+  }
+  .filter-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .filter-row > select:nth-child(2),
+  .filter-row > .filter-value {
+    grid-column: 1;
   }
   .shell.app .key,
   .review-work .key {

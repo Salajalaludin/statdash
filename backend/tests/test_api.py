@@ -67,6 +67,50 @@ def test_csv_upload_and_analysis_use_real_rows(client):
     assert analysis.json()["data"]["distributions"][0]["valid_n"] == 4
 
 
+FILTER_CSV = b"score,region\n1,North\n2,North\n3,South\n4,South\n50,South\n,North\n"
+
+
+def test_filters_restrict_every_statistic_and_reprofile_the_rows(client):
+    test_client, _ = client
+    profile = upload_csv(test_client, FILTER_CSV).json()["data"]
+    url = f"/api/v1/sessions/{profile['sessionId']}/analysis"
+    response = test_client.post(url, json={"filters": [{"column": "region", "operator": "eq", "value": "South"}]})
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["filter"] == {
+        "conditions": [{"column": "region", "operator": "eq", "value": "South", "values": []}],
+        "rowsBefore": 6, "rowsAfter": 3,
+    }
+    assert data["profile"]["rows"] == 3
+    score = next(c for c in data["profile"]["columnsProfile"] if c["name"] == "score")
+    assert score["mean"] == pytest.approx(19.0)
+    assert next(i for i in data["intervals"] if i["column"] == "score")["n"] == 3
+    # Options describe the unfiltered data so the analyst can change the filter.
+    region = next(o for o in data["filterOptions"] if o["column"] == "region")
+    assert region["values"] == ["North", "South"]
+
+    for kind in ("pdf", "docx"):
+        report = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/reports/{kind}", json={})
+        assert report.status_code == 200 and len(report.content) > 1000
+
+    unfiltered = test_client.post(url, json={}).json()["data"]
+    assert unfiltered["filter"] is None
+    assert unfiltered["profile"]["rows"] == 6
+
+
+@pytest.mark.parametrize(("filters", "code"), [
+    ([{"column": "nope", "operator": "eq", "value": "x"}], "invalid_filter"),
+    ([{"column": "region", "operator": "gt", "value": 1}], "invalid_filter"),
+    ([{"column": "region", "operator": "eq", "value": "West"}], "empty_filter"),
+])
+def test_unusable_filters_return_a_clear_422(client, filters, code):
+    test_client, _ = client
+    profile = upload_csv(test_client, FILTER_CSV).json()["data"]
+    response = test_client.post(f"/api/v1/sessions/{profile['sessionId']}/analysis", json={"filters": filters})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == code
+
+
 def test_session_uses_safe_json_storage(client):
     test_client, test_store = client
     profile = upload_csv(test_client).json()["data"]

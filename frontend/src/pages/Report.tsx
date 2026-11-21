@@ -15,6 +15,7 @@ const choices = [
   ["normality", "Normality results"],
   ["correlation", "Correlation results"],
   ["comparisons", "Group comparisons"],
+  ["crosstabs", "Cross-tabulations"],
   ["charts", "Selected charts"],
   ["limitations", "Warnings & limitations"],
 ];

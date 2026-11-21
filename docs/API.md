@@ -36,4 +36,15 @@ With `auto`, the parametric test is used when every group has n ≥ 30 or Shapir
 
 `AnalysisConfig.pAdjust` (`holm` by default, `bh`, or `none`) adjusts p-values across the whole family of tests. `pAdjusted` is set when the family holds more than one test, and `decision` uses the adjusted value. `multipleTesting` reports the method and family size. A comparison that cannot run returns `status: "error"` with a `message`; the rest of the analysis still runs.
 
+### Cross-tabulations
+
+`AnalysisConfig.crosstabs` holds up to 10 `{row, column}` pairs of categorical or boolean columns, with at most 20 levels each. Each result contains `counts`, `expected`, adjusted standardized `residuals`, and row/column totals, plus:
+
+- the chi-square test of independence (Yates-corrected on 2 × 2 tables), or Fisher's exact test for a 2 × 2 table with any expected count below 5;
+- Cramér's V with a magnitude label scaled to the table size;
+- for 2 × 2 tables, the conditional-MLE odds ratio with a CI;
+- a warning when more than 20% of expected counts are below 5.
+
+Cross-tabulations share the `pAdjust` family with group comparisons.
+
 Use `/docs` for the generated OpenAPI contract.

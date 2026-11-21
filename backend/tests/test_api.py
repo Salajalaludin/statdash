@@ -325,3 +325,25 @@ def test_openapi_exposes_typed_analysis_contract(client):
     assert "preparedFor" not in components["ReportConfig"]["properties"]
     assert not {"range", "coefficientVariation", "lowerOutliers", "upperOutliers"} & components["ColumnProfile"]["properties"].keys()
     assert not {"emptyRows", "emptyColumns"} & components["DatasetProfile"]["properties"].keys()
+
+
+XT_ROWS = [("a", "x")] * 12 + [("a", "y")] * 4 + [("b", "x")] * 5 + [("b", "y")] * 14 + [("c", "x")] * 9 + [("c", "y")] * 8
+XT_CSV = ("team,choice,score\n" + "".join(f"{t},{c},{i % 7}\n" for i, (t, c) in enumerate(XT_ROWS))).encode()
+
+
+def test_crosstabs_share_the_p_value_family_with_comparisons(client):
+    test_client, _ = client
+    sid = upload_csv(test_client, XT_CSV).json()["data"]["sessionId"]
+    response = test_client.post(f"/api/v1/sessions/{sid}/analysis", json={
+        "crosstabs": [{"row": "team", "column": "choice"}],
+        "comparisons": [{"outcome": "score", "group": "team"}],
+    })
+    assert response.status_code == 200
+    data = response.json()["data"]
+    table = data["crosstabs"][0]
+    assert table["status"] == "ok" and table["method"] == "chi_square"
+    assert table["counts"] == [[12, 4], [5, 14], [9, 8]]
+    assert data["multipleTesting"] == {"method": "holm", "tests": 2}
+    assert table["pAdjusted"] is not None and data["comparisons"][0]["pAdjusted"] is not None
+    for kind in ("pdf", "docx"):
+        assert test_client.post(f"/api/v1/sessions/{sid}/reports/{kind}", json={}).status_code == 200

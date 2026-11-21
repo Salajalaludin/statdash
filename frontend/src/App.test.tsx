@@ -10,6 +10,7 @@ import App from "./App";
 import { Descriptive, safeCsvValue } from "./pages/Descriptive";
 import { fmt } from "./components/ui";
 import { Comparison, comparisonSentence } from "./pages/Comparison";
+import { Crosstab, crosstabSentence } from "./pages/Crosstab";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
@@ -265,6 +266,63 @@ describe("StatDash error handling", () => {
       screen.getByRole("button", { name: "Remove comparison score by team" }),
     );
     expect(onRerun.mock.calls[0][0].comparisons).toEqual([]);
+  });
+
+  it("shows cross-tabulation counts, row and column shares", () => {
+    const table = {
+      row: "team",
+      column: "choice",
+      status: "ok" as const,
+      method: "chi_square",
+      methodLabel: "Chi-square test of independence",
+      selectionReason: "Chi-square test of independence.",
+      statistic: 7.5,
+      df: [1],
+      pValue: 0.02,
+      decision: "reject",
+      n: 40,
+      alpha: 0.05,
+      rowLevels: ["a", "b"],
+      columnLevels: ["x", "y"],
+      counts: [
+        [15, 5],
+        [5, 15],
+      ],
+      expected: [
+        [10, 10],
+        [10, 10],
+      ],
+      residuals: [
+        [3.16, -3.16],
+        [-3.16, 3.16],
+      ],
+      rowTotals: [20, 20],
+      columnTotals: [20, 20],
+      effect: { name: "Cramér's V", value: 0.5, magnitude: "large" },
+      warnings: [],
+    };
+    expect(crosstabSentence(table)).toBe(
+      `Chi-square test of independence: χ²(1) = ${fmt(7.5, 3)}, p = ${(0.02).toLocaleString(undefined, { minimumFractionDigits: 3 })}; Cramér's V = ${fmt(0.5, 2)} (large); n = 40.`,
+    );
+    render(
+      <Crosstab
+        analysis={
+          {
+            ...analysis,
+            config: {
+              ...analysis.config,
+              crosstabs: [{ row: "team", column: "choice" }],
+            },
+            crosstabs: [table],
+          } as never
+        }
+        onRerun={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByText(`${fmt(75, 1)}%`)[0]).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Counts" }));
+    expect(screen.getAllByText("15")[0]).toBeVisible();
+    expect(screen.getByText("Associated at α = 0.05")).toBeVisible();
   });
 
   it("exposes the upload control with an accessible name", () => {

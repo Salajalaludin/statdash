@@ -1918,6 +1918,51 @@ td.r-neg-5 {
   margin-top: 12px;
 }
 
+/* cross-tabulation */
+.xt-builder {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+.xt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+.xt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.xt-legend .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+.xt-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+.xt-table td {
+  min-width: 84px;
+}
+.xt-total > * {
+  font-weight: 600;
+  border-top: 1px solid var(--rule-strong);
+}
+.reason-line {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 /* row filters */
 .filter-editor {
   display: flex;

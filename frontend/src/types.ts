@@ -238,6 +238,44 @@ export interface ComparisonResult {
   }[];
   warnings: string[];
 }
+export interface CrosstabSpec {
+  row: string;
+  column: string;
+}
+export interface CrosstabResult {
+  row: string;
+  column: string;
+  status: "ok" | "error";
+  message?: string | null;
+  method?: string | null;
+  methodLabel?: string | null;
+  selectionReason?: string | null;
+  statistic?: number | null;
+  statisticLabel?: string | null;
+  df?: number[] | null;
+  pValue?: number | null;
+  pAdjusted?: number | null;
+  decision?: string | null;
+  n?: number | null;
+  level?: number | null;
+  alpha?: number | null;
+  rowLevels: string[];
+  columnLevels: string[];
+  counts: number[][];
+  expected: number[][];
+  residuals: number[][];
+  rowTotals: number[];
+  columnTotals: number[];
+  lowExpectedShare?: number | null;
+  effect?: EffectSize | null;
+  oddsRatio?: {
+    estimate: number;
+    lower?: number | null;
+    upper?: number | null;
+    kind: string;
+  } | null;
+  warnings: string[];
+}
 export interface MultipleTesting {
   method: "holm" | "bh" | "none";
   tests: number;
@@ -253,6 +291,7 @@ export interface AnalysisConfig {
   missingStrategy: "available_case" | "listwise";
   filters?: FilterSpec[];
   comparisons?: ComparisonSpec[];
+  crosstabs?: CrosstabSpec[];
   pAdjust?: "holm" | "bh" | "none";
 }
 export interface AnalysisResult {
@@ -269,6 +308,7 @@ export interface AnalysisResult {
   filter?: FilterSummary | null;
   filterOptions?: FilterOption[];
   comparisons?: ComparisonResult[];
+  crosstabs?: CrosstabResult[];
   multipleTesting?: MultipleTesting | null;
 }
 export interface ApiEnvelope<T> {

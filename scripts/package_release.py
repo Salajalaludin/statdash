@@ -27,8 +27,12 @@ REQUIRED = [
 EXCLUDED_PARTS = {
     ".git", ".venv", "node_modules", "dist", "release", "__pycache__",
     ".pytest_cache", ".ruff_cache", ".statdash-sessions", ".code-graph",
+    # Local agent, editor, and design tooling never ships to buyers.
+    ".agents", ".claude", ".impeccable", ".vscode", ".idea",
 }
-EXCLUDED_NAMES = {".env", ".DS_Store", "statdash-commercial-product-brief.md"}
+EXCLUDED_NAMES = {
+    ".env", ".DS_Store", "Thumbs.db", "AGENTS.md", "statdash-commercial-product-brief.md",
+}
 
 
 def validate() -> list[str]:

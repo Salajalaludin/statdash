@@ -13,16 +13,41 @@ export const semanticTypes: SemanticType[] = [
   "Unsupported or mixed",
 ];
 
+export const API_UNREACHABLE =
+  "Can't reach the StatDash API. Check that the backend is running, then try again.";
+
+/** fetch() that turns a dead backend into one readable message. */
+export async function apiFetch(url: string, init?: RequestInit) {
+  let response: Response;
+  try {
+    response = await fetch(`${API}${url}`, init);
+  } catch {
+    throw new Error(API_UNREACHABLE);
+  }
+  return response;
+}
+
+/** The message for a failed response: the API's own error, or why it could not answer. */
+export function failureMessage(
+  status: number,
+  body: { error?: { message?: string } } | null,
+  fallback = `Request failed (${status})`,
+) {
+  if (body?.error?.message) return body.error.message;
+  // A proxy answering for a stopped backend: 502/503/504 without an API body.
+  if (status === 502 || status === 503 || status === 504)
+    return API_UNREACHABLE;
+  return fallback;
+}
+
 export async function jsonRequest<T>(
   url: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(`${API}${url}`, init);
+  const response = await apiFetch(url, init);
   const body = await response.json().catch(() => null);
   if (!response.ok || !body?.success) {
-    throw new Error(
-      body?.error?.message ?? `Request failed (${response.status})`,
-    );
+    throw new Error(failureMessage(response.status, body));
   }
   return (body as ApiEnvelope<T>).data;
 }

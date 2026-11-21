@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FileText, LoaderCircle, ShieldCheck } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
-import { API } from "../lib/api";
+import { apiFetch, failureMessage } from "../lib/api";
 import { CardHead, PageTitle } from "../components/ui";
 
 const choices = [
@@ -50,8 +50,8 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     setBusy(kind);
     setError("");
     try {
-      const response = await fetch(
-        `${API}/api/v1/sessions/${analysis.profile.sessionId}/reports/${kind}`,
+      const response = await apiFetch(
+        `/api/v1/sessions/${analysis.profile.sessionId}/reports/${kind}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -67,8 +67,10 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
         },
       );
       if (!response.ok) {
-        const body = await response.json();
-        throw new Error(body?.error?.message ?? "Report generation failed.");
+        const body = await response.json().catch(() => null);
+        throw new Error(
+          failureMessage(response.status, body, "Report generation failed."),
+        );
       }
       downloadFile(`statdash-report.${kind}`, await response.blob());
     } catch (e) {

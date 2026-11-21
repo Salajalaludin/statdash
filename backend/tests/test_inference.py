@@ -212,3 +212,99 @@ def test_crosstab_needs_two_levels_and_respects_level_limit():
     assert "at least two observed levels" in run_crosstab(single)["message"]
     wide = pd.DataFrame({"region": [f"r{i}" for i in range(21)] * 2, "bought": ["no", "yes"] * 21})
     assert "up to 20 levels" in run_crosstab(wide)["message"]
+
+
+# ---------- linear regression ----------
+
+from app.inference import regression  # noqa: E402
+
+RG_TYPES = {"y": "Numeric continuous", "x1": "Numeric continuous", "x2": "Numeric discrete", "region": "Categorical", "flag": "Boolean", "note": "Free text"}
+
+
+def rg_frame(n=60, seed=3):
+    rng = np.random.default_rng(seed)
+    x1 = rng.normal(10, 2, n)
+    x2 = rng.integers(0, 5, n).astype(float)
+    region = rng.choice(["North", "South", "East"], n, p=[0.5, 0.3, 0.2])
+    effect = pd.Series(region).map({"North": 0.0, "South": 3.0, "East": -2.0}).to_numpy()
+    y = 4 + 1.5 * x1 - 0.8 * x2 + effect + rng.normal(0, 1, n)
+    return pd.DataFrame({"y": y, "x1": x1, "x2": x2, "region": region, "note": "x"})
+
+
+def fit(frame, predictors, excluded=None, outcome="y"):
+    return regression(frame, {"outcome": outcome, "predictors": predictors}, RG_TYPES, excluded or [], 0.05, 42)
+
+
+def test_simple_regression_matches_linregress():
+    frame = rg_frame()
+    result = fit(frame, ["x1"])
+    reference = stats.linregress(frame["x1"], frame["y"])
+    slope = next(t for t in result["terms"] if t["term"] == "x1")
+    intercept = result["terms"][0]
+    assert slope["estimate"] == pytest.approx(reference.slope)
+    assert slope["se"] == pytest.approx(reference.stderr)
+    assert slope["pValue"] == pytest.approx(reference.pvalue)
+    assert intercept["estimate"] == pytest.approx(reference.intercept)
+    assert intercept["se"] == pytest.approx(reference.intercept_stderr)
+    assert result["rSquared"] == pytest.approx(reference.rvalue ** 2)
+    assert slope["standardized"] == pytest.approx(reference.rvalue)
+
+
+def test_multiple_regression_with_dummies_matches_normal_equations():
+    frame = rg_frame()
+    result = fit(frame, ["x1", "x2", "region"])
+    assert result["references"] == {"region": "North"}  # most frequent level
+    assert [t["term"] for t in result["terms"]] == ["(Intercept)", "x1", "x2", "region = East", "region = South"]
+    x = np.column_stack([np.ones(len(frame)), frame["x1"], frame["x2"], frame["region"] == "East", frame["region"] == "South"]).astype(float)
+    y = frame["y"].to_numpy()
+    beta = np.linalg.solve(x.T @ x, x.T @ y)
+    resid = y - x @ beta
+    sigma2 = resid @ resid / (len(y) - 5)
+    se = np.sqrt(np.diag(np.linalg.inv(x.T @ x)) * sigma2)
+    assert [t["estimate"] for t in result["terms"]] == pytest.approx(beta)
+    assert [t["se"] for t in result["terms"]] == pytest.approx(se)
+    crit = stats.t.ppf(0.975, len(y) - 5)
+    assert result["terms"][1]["lower"] == pytest.approx(beta[1] - crit * se[1])
+    r2 = 1 - resid @ resid / ((y - y.mean()) ** 2).sum()
+    assert result["rSquared"] == pytest.approx(r2)
+    assert result["adjRSquared"] == pytest.approx(1 - (1 - r2) * (len(y) - 1) / (len(y) - 5))
+    assert result["df"] == [4.0, len(y) - 5.0]
+    assert result["pValue"] < 0.001
+    others = np.delete(x, 1, axis=1)
+    fitted = others @ np.linalg.lstsq(others, x[:, 1], rcond=None)[0]
+    r2_x1 = 1 - ((x[:, 1] - fitted) ** 2).sum() / ((x[:, 1] - x[:, 1].mean()) ** 2).sum()
+    assert result["terms"][1]["vif"] == pytest.approx(1 / (1 - r2_x1))
+    assert len(result["residualPoints"]) == len(frame)
+    assert result["residualShapiroP"] is not None
+
+
+def test_regression_reports_listwise_rows_and_small_sample_warning():
+    frame = rg_frame(n=30)
+    frame.loc[:4, "x1"] = np.nan
+    result = fit(frame, ["x1", "x2", "region"])
+    assert result["n"] == 25
+    assert any("left out (listwise)" in w for w in result["warnings"])
+    assert any("rows per term" in w for w in result["warnings"])
+
+
+def test_perfect_collinearity_is_refused():
+    frame = rg_frame()
+    frame["x2"] = frame["x1"] * 2
+    assert "perfectly collinear" in fit(frame, ["x1", "x2"])["message"]
+
+
+@pytest.mark.parametrize(("predictors", "outcome", "excluded", "message"), [
+    ([], "y", [], "at least one predictor"),
+    (["y"], "y", [], "cannot predict itself"),
+    (["x1"], "region", [], "must be numeric"),
+    (["note"], "y", [], "must be numeric, categorical, or boolean"),
+    (["x1"], "y", ["x1"], "excluded from analysis"),
+    (["nope"], "y", [], "not a column"),
+])
+def test_invalid_models_return_error_items(predictors, outcome, excluded, message):
+    result = fit(rg_frame(), predictors, excluded, outcome)
+    assert result["status"] == "error" and message in result["message"]
+
+
+def test_model_needs_more_rows_than_parameters():
+    assert "more complete rows than parameters" in fit(rg_frame(n=3), ["x1", "x2", "region"])["message"]

@@ -47,4 +47,10 @@ With `auto`, the parametric test is used when every group has n ≥ 30 or Shapir
 
 Cross-tabulations share the `pAdjust` family with group comparisons.
 
+### Linear regression
+
+`AnalysisConfig.regressions` holds up to 5 `{outcome, predictors}` models: a numeric outcome and up to 10 predictors, each numeric, categorical, or boolean. Categorical and boolean predictors are treatment-coded against their most frequent level (ties broken alphabetically), and the result records that level in `references`. Rows with a missing outcome or predictor are left out (listwise); a warning states how many.
+
+Models are fitted by ordinary least squares with NumPy and SciPy. Each term reports its estimate, SE, t, p, CI at the configured level, standardized β (numeric predictors), and VIF (models with two or more terms). The model reports R², adjusted R², the F test, the residual SE, Shapiro–Wilk on the residuals, and up to 500 residual-vs-fitted points. Perfectly collinear predictors or too few rows return `status: "error"`. Coefficient p-values are not part of the `pAdjust` family.
+
 Use `/docs` for the generated OpenAPI contract.

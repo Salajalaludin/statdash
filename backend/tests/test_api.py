@@ -347,3 +347,19 @@ def test_crosstabs_share_the_p_value_family_with_comparisons(client):
     assert table["pAdjusted"] is not None and data["comparisons"][0]["pAdjusted"] is not None
     for kind in ("pdf", "docx"):
         assert test_client.post(f"/api/v1/sessions/{sid}/reports/{kind}", json={}).status_code == 200
+
+
+def test_regressions_run_through_the_api_and_reports(client):
+    test_client, _ = client
+    rows = [(i, 2 * i + (i % 3), "a" if i % 2 else "b") for i in range(30)]
+    csv = ("x,y,g\n" + "".join(f"{x},{y},{g}\n" for x, y, g in rows)).encode()
+    sid = upload_csv(test_client, csv).json()["data"]["sessionId"]
+    response = test_client.post(f"/api/v1/sessions/{sid}/analysis", json={"regressions": [{"outcome": "y", "predictors": ["x", "g"]}]})
+    assert response.status_code == 200
+    model = response.json()["data"]["regressions"][0]
+    assert model["status"] == "ok" and model["n"] == 30
+    assert [t["term"] for t in model["terms"]] == ["(Intercept)", "x", "g = b"]
+    assert model["references"] == {"g": "a"}
+    assert model["rSquared"] > 0.99
+    for kind in ("pdf", "docx"):
+        assert test_client.post(f"/api/v1/sessions/{sid}/reports/{kind}", json={}).status_code == 200

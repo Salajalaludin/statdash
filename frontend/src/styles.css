@@ -1963,6 +1963,54 @@ td.r-neg-5 {
   color: var(--ink-2);
 }
 
+/* regression */
+.model-builder {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 16px;
+}
+.model-builder > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.model-builder select {
+  color: var(--ink);
+}
+.predictor-choices {
+  max-height: 180px;
+}
+.predictor-choices legend {
+  padding: 0 6px;
+  font: 600 12px/1 var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.predictor-choices .type-mark {
+  margin-right: 0;
+}
+.residual-frame {
+  grid-template-rows: 260px auto;
+}
+.residual-plot {
+  position: relative;
+}
+.zero-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  border-top: 1.5px dashed var(--accent);
+}
+.regression-grid {
+  margin-top: 8px;
+}
+
 /* row filters */
 .filter-editor {
   display: flex;
@@ -2199,6 +2247,9 @@ td.r-neg-5 {
   }
   .builder-row .btn {
     grid-column: 1 / -1;
+  }
+  .model-builder {
+    grid-template-columns: minmax(0, 1fr);
   }
   .filter-row > select:nth-child(2),
   .filter-row > .filter-value {

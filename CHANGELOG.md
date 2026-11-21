@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added linear regression (OLS) with numeric, categorical, and boolean predictors. Results include coefficients with intervals, standardized β, VIF, R², adjusted R², the F test, residual diagnostics (Shapiro–Wilk and a residual-vs-fitted plot), and warnings for small samples, multicollinearity, and dropped rows. Shown on a new Regression screen and in PDF/DOCX reports.
 - Added cross-tabulations of two categorical variables, using the chi-square test of independence or Fisher's exact test for sparse 2 × 2 tables. Results include Cramér's V, an odds ratio with interval for 2 × 2 tables, and cells shaded by adjusted residuals, with counts, row, and column percentage views. They share the multiple-testing family with group comparisons and appear on a new Cross-tabulation screen and in PDF/DOCX reports.
 - Added group comparisons: Welch's t-test or Mann–Whitney U for two groups, and Welch's ANOVA or Kruskal–Wallis with Holm-adjusted pairwise tests for more. Results include effect sizes with intervals, group means with intervals, a variance check, and the stated reason for the chosen test. p-values are adjusted across all tests (Holm by default, or Benjamini–Hochberg). Shown on a new Group comparison screen and in PDF/DOCX reports.
 - Added row filters (equals, one of, numeric and date ranges, missing) that restrict every statistic, chart, and report to one segment. When filters are active the profile is recomputed from the remaining rows, and the screen and reports state the filter and the remaining row count.

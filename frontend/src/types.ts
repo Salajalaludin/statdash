@@ -276,6 +276,44 @@ export interface CrosstabResult {
   } | null;
   warnings: string[];
 }
+export interface RegressionSpec {
+  outcome: string;
+  predictors: string[];
+}
+export interface RegressionTerm {
+  term: string;
+  predictor?: string | null;
+  level?: string | null;
+  estimate: number;
+  se: number;
+  t?: number | null;
+  pValue?: number | null;
+  lower: number;
+  upper: number;
+  standardized?: number | null;
+  vif?: number | null;
+}
+export interface RegressionResult {
+  outcome: string;
+  predictors: string[];
+  status: "ok" | "error";
+  message?: string | null;
+  n?: number | null;
+  parameters?: number | null;
+  level?: number | null;
+  alpha?: number | null;
+  terms: RegressionTerm[];
+  references: Record<string, string>;
+  rSquared?: number | null;
+  adjRSquared?: number | null;
+  fStatistic?: number | null;
+  df?: number[] | null;
+  pValue?: number | null;
+  residualSE?: number | null;
+  residualShapiroP?: number | null;
+  residualPoints: { fitted: number; residual: number }[];
+  warnings: string[];
+}
 export interface MultipleTesting {
   method: "holm" | "bh" | "none";
   tests: number;
@@ -292,6 +330,7 @@ export interface AnalysisConfig {
   filters?: FilterSpec[];
   comparisons?: ComparisonSpec[];
   crosstabs?: CrosstabSpec[];
+  regressions?: RegressionSpec[];
   pAdjust?: "holm" | "bh" | "none";
 }
 export interface AnalysisResult {
@@ -309,6 +348,7 @@ export interface AnalysisResult {
   filterOptions?: FilterOption[];
   comparisons?: ComparisonResult[];
   crosstabs?: CrosstabResult[];
+  regressions?: RegressionResult[];
   multipleTesting?: MultipleTesting | null;
 }
 export interface ApiEnvelope<T> {

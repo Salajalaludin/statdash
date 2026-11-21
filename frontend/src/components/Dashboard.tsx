@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   BarChart3,
   BookOpen,
+  ChartSpline,
   Download,
   FileChartColumn,
   FlaskConical,
@@ -31,6 +32,7 @@ import { Normality } from "../pages/Normality";
 import { Correlation } from "../pages/Correlation";
 import { Comparison } from "../pages/Comparison";
 import { Crosstab } from "../pages/Crosstab";
+import { Regression } from "../pages/Regression";
 import { Report } from "../pages/Report";
 
 const nav = [
@@ -44,6 +46,7 @@ const nav = [
   ["Correlation", Activity],
   ["Group comparison", Scale],
   ["Cross-tabulation", Grid3x3],
+  ["Regression", ChartSpline],
   ["Report builder", FileChartColumn],
 ] as const;
 
@@ -226,6 +229,9 @@ export function Dashboard({
         )}
         {tab === "Cross-tabulation" && (
           <Crosstab analysis={analysis} onRerun={rerun} />
+        )}
+        {tab === "Regression" && (
+          <Regression analysis={analysis} onRerun={rerun} />
         )}
         {tab === "Report builder" && <Report analysis={analysis} />}
       </main>

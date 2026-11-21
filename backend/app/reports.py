@@ -132,6 +132,33 @@ def _crosstab_rows(item: dict) -> list[list]:
     return rows
 
 
+def regression_summary(item: dict) -> str:
+    text = f"Linear regression of {item['outcome']}: R² = {item['rSquared']:.3f}, adjusted R² = {item['adjRSquared']:.3f}"
+    if item.get("fStatistic") is not None:
+        df1, df2 = item["df"]
+        text += f", F({df1:g}, {df2:g}) = {item['fStatistic']:.3f}, p = {_p(item['pValue'])}"
+    return text + f"; residual SE = {_fmt(item['residualSE'])}; n = {item['n']:,}."
+
+
+def _regression_rows(item: dict) -> list[list]:
+    level = f"{item['level'] * 100:g}%"
+    rows = [["Term", "Estimate", f"{level} CI", "SE", "t", "p", "Std. β", "VIF"]]
+    for term in item["terms"]:
+        rows.append([term["term"], _fmt(term["estimate"]), _interval(term["lower"], term["upper"]), _fmt(term["se"]),
+                     _fmt(term.get("t")), _p(term.get("pValue")), _fmt(term.get("standardized")), _fmt(term.get("vif"))])
+    return rows
+
+
+def regression_notes(item: dict) -> list[str]:
+    notes = []
+    if item.get("references"):
+        notes.append("Reference levels: " + "; ".join(f"{k} = {v}" for k, v in item["references"].items()) + ".")
+    if item.get("residualShapiroP") is not None:
+        notes.append(f"Shapiro–Wilk on residuals: p = {_p(item['residualShapiroP'])}.")
+    notes.append("Coefficient p-values are not adjusted for multiple testing.")
+    return notes + list(item.get("warnings") or [])
+
+
 def _interval(low, high):
     return "—" if low is None or high is None else f"{_fmt(low)} to {_fmt(high)}"
 
@@ -299,6 +326,18 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
             for warning in item.get("warnings") or []:
                 story.append(Paragraph(escape(warning), styles["Muted"]))
             story.append(Spacer(1, 5*mm))
+    if "regressions" in sections and analysis.get("regressions"):
+        story.append(Paragraph("Linear regression", styles["Heading1"]))
+        for item in analysis["regressions"]:
+            story.append(Paragraph(f"{escape(item['outcome'])} ~ {escape(' + '.join(item['predictors']))}", styles["Heading2"]))
+            if item["status"] != "ok":
+                story += [Paragraph(f"Not run: {escape(item['message'])}", styles["Muted"]), Spacer(1, 4*mm)]
+                continue
+            story += [Paragraph(escape(regression_summary(item)), styles["BodyText"]), Spacer(1, 2*mm),
+                      _table([[escape(str(v)) for v in row] for row in _regression_rows(item)], [40*mm, 18*mm, 34*mm, 16*mm, 14*mm, 14*mm, 14*mm, 12*mm])]
+            for note in regression_notes(item):
+                story.append(Paragraph(escape(note), styles["Muted"]))
+            story.append(Spacer(1, 5*mm))
     if "charts" in sections and analysis["distributions"]:
         story.append(Paragraph("Selected charts", styles["Heading1"]))
         for item in analysis["distributions"][:5]:
@@ -382,6 +421,18 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
             add_table(rows[0], rows[1:])
             for warning in item.get("warnings") or []:
                 document.add_paragraph(warning)
+    if "regressions" in sections and analysis.get("regressions"):
+        document.add_heading("Linear regression", 1)
+        for item in analysis["regressions"]:
+            document.add_heading(f"{item['outcome']} ~ {' + '.join(item['predictors'])}", 2)
+            if item["status"] != "ok":
+                document.add_paragraph(f"Not run: {item['message']}")
+                continue
+            rows = _regression_rows(item)
+            document.add_paragraph(regression_summary(item))
+            add_table(rows[0], rows[1:])
+            for note in regression_notes(item):
+                document.add_paragraph(note)
     if "charts" in sections and analysis["distributions"]:
         document.add_heading("Selected charts", 1)
         for item in analysis["distributions"][:5]:

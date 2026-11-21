@@ -194,8 +194,18 @@ export function Dashboard({
         {tab === "Analysis settings" && (
           <AnalysisSettings analysis={analysis} onApply={rerun} />
         )}
-        {tab === "Data quality" && <Quality profile={profile} />}
-        {tab === "Descriptive" && <Descriptive profile={profile} />}
+        {tab === "Data quality" && (
+          <Quality
+            profile={profile}
+            excluded={analysis.config.excludedColumns}
+          />
+        )}
+        {tab === "Descriptive" && (
+          <Descriptive
+            profile={profile}
+            excluded={analysis.config.excludedColumns}
+          />
+        )}
         {tab === "Distributions" && <Distribution analysis={analysis} />}
         {tab === "Normality" && <Normality analysis={analysis} />}
         {tab === "Correlation" && (

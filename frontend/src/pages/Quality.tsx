@@ -9,7 +9,13 @@ import {
   fmt,
 } from "../components/ui";
 
-export function Quality({ profile }: { profile: DatasetProfile }) {
+export function Quality({
+  profile,
+  excluded = [],
+}: {
+  profile: DatasetProfile;
+  excluded?: string[];
+}) {
   const severe = profile.warnings.filter((w) => w.severity !== "info");
   const notices = profile.warnings.length - severe.length;
   const cells = profile.rows * profile.columns;
@@ -97,7 +103,12 @@ export function Quality({ profile }: { profile: DatasetProfile }) {
               {profile.columnsProfile.map((c, i) => {
                 const review = c.warnings.length > 0 || c.missing > 0;
                 return (
-                  <tr key={c.name}>
+                  <tr
+                    key={c.name}
+                    className={
+                      excluded.includes(c.name) ? "is-excluded" : undefined
+                    }
+                  >
                     <th scope="row" className="row-ref">
                       {columnLetter(i)}
                     </th>
@@ -105,7 +116,10 @@ export function Quality({ profile }: { profile: DatasetProfile }) {
                       <b className="col-name">{c.name}</b>
                     </td>
                     <td>
-                      <TypeLabel type={c.type} />
+                      <TypeLabel
+                        type={c.type}
+                        excluded={excluded.includes(c.name)}
+                      />
                     </td>
                     <td>{c.valid.toLocaleString()}</td>
                     <td>

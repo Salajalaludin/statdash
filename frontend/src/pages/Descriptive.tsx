@@ -1,14 +1,30 @@
 import { Download } from "lucide-react";
 import type { DatasetProfile } from "../types";
 import { downloadFile } from "../components/charts";
-import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
+import {
+  CardHead,
+  Notice,
+  PageTitle,
+  TypeMark,
+  columnLetter,
+  fmt,
+  typeGroup,
+} from "../components/ui";
 
 export const safeCsvValue = (value: unknown) => {
   const text = String(value ?? "");
   return /^(?:[\t\r\n]|\s*[=+\-@])/.test(text) ? `'${text}` : text;
 };
 
-export function Descriptive({ profile }: { profile: DatasetProfile }) {
+export function Descriptive({
+  profile,
+  excluded = [],
+}: {
+  profile: DatasetProfile;
+  excluded?: string[];
+}) {
+  const ref = (name: string) =>
+    columnLetter(profile.columnsProfile.findIndex((c) => c.name === name));
   const numeric = profile.columnsProfile.filter((c) =>
     c.type.startsWith("Numeric"),
   );
@@ -88,6 +104,9 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
             <table className="num-table">
               <thead>
                 <tr>
+                  <th scope="col" className="row-ref">
+                    Ref
+                  </th>
                   <th>Variable</th>
                   <th>Valid n</th>
                   <th>Mean</th>
@@ -105,8 +124,21 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
               </thead>
               <tbody>
                 {numeric.map((c) => (
-                  <tr key={c.name}>
+                  <tr
+                    key={c.name}
+                    className={
+                      excluded.includes(c.name) ? "is-excluded" : undefined
+                    }
+                  >
+                    <td className="row-ref">{ref(c.name)}</td>
                     <th scope="row">
+                      <TypeMark
+                        group={
+                          excluded.includes(c.name)
+                            ? "excluded"
+                            : typeGroup(c.type)
+                        }
+                      />
                       <b className="col-name">{c.name}</b>
                     </th>
                     <td>{c.valid.toLocaleString()}</td>
@@ -140,6 +172,9 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
             <table className="num-table">
               <thead>
                 <tr>
+                  <th scope="col" className="row-ref">
+                    Ref
+                  </th>
                   <th>Variable</th>
                   <th>Valid n</th>
                   <th>Missing</th>
@@ -152,8 +187,21 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
               </thead>
               <tbody>
                 {categorical.map((c) => (
-                  <tr key={c.name}>
+                  <tr
+                    key={c.name}
+                    className={
+                      excluded.includes(c.name) ? "is-excluded" : undefined
+                    }
+                  >
+                    <td className="row-ref">{ref(c.name)}</td>
                     <th scope="row">
+                      <TypeMark
+                        group={
+                          excluded.includes(c.name)
+                            ? "excluded"
+                            : typeGroup(c.type)
+                        }
+                      />
                       <b className="col-name">{c.name}</b>
                     </th>
                     <td>{c.valid.toLocaleString()}</td>
@@ -162,7 +210,7 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
                     <td>{c.mode ?? "—"}</td>
                     <td>{c.modeFrequency?.toLocaleString() ?? "—"}</td>
                     <td>{fmt(c.modePercentage)}%</td>
-                    <td>
+                    <td className="wrap">
                       {c.topValues
                         ?.slice(0, 3)
                         .map((v) => `${v.label} (${fmt(v.percentage)}%)`)
@@ -185,6 +233,9 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
             <table className="num-table">
               <thead>
                 <tr>
+                  <th scope="col" className="row-ref">
+                    Ref
+                  </th>
                   <th>Variable</th>
                   <th>Valid n</th>
                   <th>Missing</th>
@@ -197,8 +248,21 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
               </thead>
               <tbody>
                 {temporal.map((c) => (
-                  <tr key={c.name}>
+                  <tr
+                    key={c.name}
+                    className={
+                      excluded.includes(c.name) ? "is-excluded" : undefined
+                    }
+                  >
+                    <td className="row-ref">{ref(c.name)}</td>
                     <th scope="row">
+                      <TypeMark
+                        group={
+                          excluded.includes(c.name)
+                            ? "excluded"
+                            : typeGroup(c.type)
+                        }
+                      />
                       <b className="col-name">{c.name}</b>
                     </th>
                     <td>{c.valid.toLocaleString()}</td>
@@ -222,6 +286,9 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
             <table className="num-table">
               <thead>
                 <tr>
+                  <th scope="col" className="row-ref">
+                    Ref
+                  </th>
                   <th>Variable</th>
                   <th>Type</th>
                   <th>Valid n</th>
@@ -235,8 +302,21 @@ export function Descriptive({ profile }: { profile: DatasetProfile }) {
               </thead>
               <tbody>
                 {text.map((c) => (
-                  <tr key={c.name}>
+                  <tr
+                    key={c.name}
+                    className={
+                      excluded.includes(c.name) ? "is-excluded" : undefined
+                    }
+                  >
+                    <td className="row-ref">{ref(c.name)}</td>
                     <th scope="row">
+                      <TypeMark
+                        group={
+                          excluded.includes(c.name)
+                            ? "excluded"
+                            : typeGroup(c.type)
+                        }
+                      />
                       <b className="col-name">{c.name}</b>
                     </th>
                     <td>{c.type}</td>

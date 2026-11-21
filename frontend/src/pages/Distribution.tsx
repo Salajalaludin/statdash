@@ -78,7 +78,7 @@ export function Distribution({ analysis }: { analysis: AnalysisResult }) {
         </div>
       </PageTitle>
       {distribution && (
-        <div className="analysis-grid">
+        <div className="dist-stack">
           <section className="panel big-chart">
             <CardHead
               title={`${selected} distribution`}

@@ -259,7 +259,7 @@ export function KeyPanel({
           <dl className="key-list">
             <div>
               <dt>Significance α</dt>
-              <dd>{config.significanceLevel}</dd>
+              <dd>{fmt(config.significanceLevel, 3)}</dd>
             </div>
             <div>
               <dt>Correlation</dt>
@@ -317,7 +317,7 @@ export function DataTable({
   return (
     <div className="ref-table">
       <p className="guide">
-        Rows 1–{shown.length.toLocaleString()} of{" "}
+        Showing rows 1–{shown.length.toLocaleString()} of{" "}
         {(totalRows ?? rows.length).toLocaleString()} · columns A{" "}
         <b>{keys[0]}</b> – {columnLetter(keys.length - 1)} <b>{keys.at(-1)}</b>
       </p>

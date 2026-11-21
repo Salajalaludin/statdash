@@ -165,9 +165,16 @@ export function AnalysisSettings({
             <b>Exclude</b>
           </div>
           {columns.map((column) => (
-            <div key={column.name}>
+            <div
+              key={column.name}
+              className={
+                config.excludedColumns.includes(column.name)
+                  ? "is-excluded"
+                  : undefined
+              }
+            >
               <span>
-                <b>{column.name}</b>
+                <b className="col-name">{column.name}</b>
                 <small>{column.type}</small>
               </span>
               <input

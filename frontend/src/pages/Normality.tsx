@@ -102,22 +102,43 @@ function QQ({
     minY = Math.min(...ys),
     maxY = Math.max(...ys);
   return (
-    <div
-      className="qq"
-      role="img"
-      aria-label={`Q–Q plot with ${points.length} points`}
-    >
-      <i className="qq-line" />
-      {points.map((p, i) => (
-        <i
-          key={i}
-          className="dot"
-          style={{
-            left: `${5 + ((p.theoretical - minX) / Math.max(0.0001, maxX - minX)) * 90}%`,
-            bottom: `${5 + ((p.observed - minY) / Math.max(0.0001, maxY - minY)) * 90}%`,
-          }}
-        />
-      ))}
+    <div className="scatter-frame qq-frame">
+      <div
+        className="qq"
+        role="img"
+        aria-label={`Q–Q plot with ${points.length} points; theoretical ${fmt(minX)} to ${fmt(maxX)}, observed ${fmt(minY)} to ${fmt(maxY)}`}
+      >
+        <div className="qq-inner">
+          <svg
+            className="qq-ref"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <line x1="0" y1="100" x2="100" y2="0" />
+          </svg>
+          {points.map((p, i) => (
+            <i
+              key={i}
+              className="dot"
+              style={{
+                left: `${((p.theoretical - minX) / Math.max(0.0001, maxX - minX)) * 100}%`,
+                bottom: `${((p.observed - minY) / Math.max(0.0001, maxY - minY)) * 100}%`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <p className="axis-x qq-axis" aria-hidden="true">
+        <span>{fmt(minX)}</span>
+        <b>Theoretical quantile</b>
+        <span>{fmt(maxX)}</span>
+      </p>
+      <p className="axis-y qq-axis" aria-hidden="true">
+        <span>{fmt(maxY)}</span>
+        <b>Observed</b>
+        <span>{fmt(minY)}</span>
+      </p>
     </div>
   );
 }

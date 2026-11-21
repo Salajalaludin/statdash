@@ -326,6 +326,52 @@ class CrosstabResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class RegressionSpec(BaseModel):
+    outcome: str = Field(min_length=1, max_length=300)
+    predictors: list[str] = Field(min_length=1, max_length=10)
+
+
+class RegressionTerm(BaseModel):
+    term: str
+    predictor: str | None = None
+    level: str | None = None
+    estimate: float
+    se: float
+    t: float | None = None
+    pValue: float | None = None
+    lower: float
+    upper: float
+    standardized: float | None = None
+    vif: float | None = None
+
+
+class ResidualPoint(BaseModel):
+    fitted: float
+    residual: float
+
+
+class RegressionResult(BaseModel):
+    outcome: str
+    predictors: list[str]
+    status: Literal["ok", "error"]
+    message: str | None = None
+    n: int | None = None
+    parameters: int | None = None
+    level: float | None = None
+    alpha: float | None = None
+    terms: list[RegressionTerm] = Field(default_factory=list)
+    references: dict[str, str] = Field(default_factory=dict)
+    rSquared: float | None = None
+    adjRSquared: float | None = None
+    fStatistic: float | None = None
+    df: list[float] | None = None
+    pValue: float | None = None
+    residualSE: float | None = None
+    residualShapiroP: float | None = None
+    residualPoints: list[ResidualPoint] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
 class MultipleTesting(BaseModel):
     method: Literal["holm", "bh", "none"]
     tests: int
@@ -343,6 +389,7 @@ class AnalysisConfig(BaseModel):
     filters: list[FilterSpec] = Field(default_factory=list, max_length=10)
     comparisons: list[ComparisonSpec] = Field(default_factory=list, max_length=10)
     crosstabs: list[CrosstabSpec] = Field(default_factory=list, max_length=10)
+    regressions: list[RegressionSpec] = Field(default_factory=list, max_length=5)
     pAdjust: Literal["holm", "bh", "none"] = "holm"
 
 
@@ -361,6 +408,7 @@ class AnalysisResult(BaseModel):
     filterOptions: list[FilterOption] = Field(default_factory=list)
     comparisons: list[ComparisonResult] = Field(default_factory=list)
     crosstabs: list[CrosstabResult] = Field(default_factory=list)
+    regressions: list[RegressionResult] = Field(default_factory=list)
     multipleTesting: MultipleTesting | None = None
 
 
@@ -380,13 +428,13 @@ class ReportConfig(BaseModel):
     logoDataUrl: str | None = Field(default=None, max_length=1_500_000)
     includedSections: list[str] = Field(default_factory=lambda: [
         "metadata", "quality", "types", "descriptive", "missingness", "outliers",
-        "normality", "correlation", "comparisons", "crosstabs", "charts", "limitations",
+        "normality", "correlation", "comparisons", "crosstabs", "regressions", "charts", "limitations",
     ])
 
     @field_validator("includedSections")
     @classmethod
     def sections_are_known(cls, value: list[str]) -> list[str]:
-        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "comparisons", "crosstabs", "charts", "limitations"}
+        allowed = {"metadata", "quality", "types", "descriptive", "missingness", "outliers", "normality", "correlation", "comparisons", "crosstabs", "regressions", "charts", "limitations"}
         return [section for section in value if section in allowed]
 
     @field_validator("logoDataUrl")

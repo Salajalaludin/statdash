@@ -11,6 +11,7 @@ import { Descriptive, safeCsvValue } from "./pages/Descriptive";
 import { fmt } from "./components/ui";
 import { Comparison, comparisonSentence } from "./pages/Comparison";
 import { Crosstab, crosstabSentence } from "./pages/Crosstab";
+import { Regression, regressionSentence } from "./pages/Regression";
 
 const profile = {
   sessionId: "00000000-0000-4000-8000-000000000000",
@@ -323,6 +324,46 @@ describe("StatDash error handling", () => {
     fireEvent.click(screen.getByRole("button", { name: "Counts" }));
     expect(screen.getAllByText("15")[0]).toBeVisible();
     expect(screen.getByText("Associated at α = 0.05")).toBeVisible();
+  });
+
+  it("fits a model from the chosen outcome and predictors", () => {
+    const onRerun = vi.fn();
+    const twoNumeric = {
+      ...analysis,
+      profile: {
+        ...profile,
+        columnsProfile: [
+          ...profile.columnsProfile,
+          { ...profile.columnsProfile[0], name: "hours" },
+        ],
+      },
+    };
+    render(<Regression analysis={twoNumeric as never} onRerun={onRerun} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "hours" }));
+    fireEvent.click(screen.getByRole("button", { name: /fit model/i }));
+    expect(onRerun.mock.calls[0][0].regressions).toEqual([
+      { outcome: "score", predictors: ["hours"] },
+    ]);
+    expect(
+      regressionSentence({
+        outcome: "score",
+        predictors: ["hours"],
+        status: "ok",
+        rSquared: 0.5,
+        adjRSquared: 0.45,
+        fStatistic: 9,
+        df: [1, 9],
+        pValue: 0.015,
+        residualSE: 1.2,
+        n: 11,
+        terms: [],
+        references: {},
+        residualPoints: [],
+        warnings: [],
+      }),
+    ).toBe(
+      `Linear regression of score: R² = ${fmt(0.5, 3)}, adjusted R² = ${fmt(0.45, 3)}, F(1, 9) = ${fmt(9, 3)}, p = ${(0.015).toLocaleString(undefined, { minimumFractionDigits: 3 })}; residual SE = ${fmt(1.2)}; n = 11.`,
+    );
   });
 
   it("exposes the upload control with an accessible name", () => {

@@ -275,3 +275,135 @@ def apply_family_adjustment(results: list[dict[str, Any]], method: str, alpha: f
         deciding = item["pAdjusted"] if item["pAdjusted"] is not None else item["pValue"]
         item["decision"] = "reject" if deciding < alpha else "insufficient_evidence"
     return {"method": method, "tests": len(tested)}
+
+
+# ---------- linear regression ----------
+
+MAX_PREDICTORS = 10
+RESIDUAL_POINTS = 500
+
+
+def _design(data: pd.DataFrame, predictors: list[str], type_map: dict[str, str]) -> tuple[np.ndarray, list[dict[str, Any]], dict[str, str]]:
+    """Intercept, numeric columns, and treatment-coded categories against the most frequent level."""
+    columns = [np.ones(len(data))]
+    terms: list[dict[str, Any]] = [{"term": "(Intercept)", "predictor": None, "level": None}]
+    references: dict[str, str] = {}
+    for name in predictors:
+        if type_map[name].startswith("Numeric"):
+            columns.append(data[name].to_numpy(dtype=float))
+            terms.append({"term": name, "predictor": name, "level": None})
+            continue
+        labels = data[name].astype(str)
+        counts = labels.value_counts()
+        reference = sorted(counts.index[counts == counts.max()])[0]
+        references[name] = reference
+        for level in sorted(counts.index):
+            if level == reference:
+                continue
+            columns.append((labels == level).to_numpy(dtype=float))
+            terms.append({"term": f"{name} = {level}", "predictor": name, "level": level})
+    return np.column_stack(columns), terms, references
+
+
+def _r_squared(y: np.ndarray, x: np.ndarray) -> float:
+    beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+    residual = y - x @ beta
+    total = ((y - y.mean()) ** 2).sum()
+    return float(1 - (residual @ residual) / total) if total > 0 else 1.0
+
+
+def regression(frame: pd.DataFrame, spec: dict, type_map: dict[str, str], excluded: list[str], alpha: float, seed: int) -> dict[str, Any]:
+    outcome, predictors = spec["outcome"], list(dict.fromkeys(spec["predictors"]))
+    level = 1 - alpha
+    if not predictors:
+        return _error(spec, "Choose at least one predictor.")
+    if len(predictors) > MAX_PREDICTORS:
+        return _error(spec, f"A model supports up to {MAX_PREDICTORS} predictors.")
+    for name in [outcome, *predictors]:
+        if name not in frame.columns:
+            return _error(spec, f"{name} is not a column in this dataset.")
+        if name in excluded:
+            return _error(spec, f"{name} is excluded from analysis.")
+    if outcome in predictors:
+        return _error(spec, f"{outcome} cannot predict itself.")
+    if not type_map.get(outcome, "").startswith("Numeric"):
+        return _error(spec, f"The outcome {outcome} must be numeric; it is {type_map.get(outcome)}.")
+    for name in predictors:
+        kind = type_map.get(name, "")
+        if not (kind.startswith("Numeric") or kind in {"Categorical", "Boolean"}):
+            return _error(spec, f"The predictor {name} must be numeric, categorical, or boolean; it is {kind}.")
+    data = frame[[outcome, *predictors]].copy()
+    for name in [outcome, *predictors]:
+        if type_map[name].startswith("Numeric"):
+            data[name] = pd.to_numeric(data[name], errors="coerce").replace([np.inf, -np.inf], np.nan)
+    data = data.dropna()
+    for name in predictors:
+        if not type_map[name].startswith("Numeric") and data[name].astype(str).nunique() > MAX_LEVELS:
+            return _error(spec, f"{name} has more than {MAX_LEVELS} levels; merge levels before using it as a predictor.")
+    x, terms, references = _design(data, predictors, type_map)
+    y = data[outcome].to_numpy(dtype=float)
+    n, k = x.shape
+    if n <= k:
+        return _error(spec, f"The model needs more complete rows than parameters ({n} rows for {k} parameters).")
+    if np.linalg.matrix_rank(x) < k:
+        constant = [t["term"] for t, column in zip(terms[1:], x[:, 1:].T) if np.ptp(column) == 0]
+        detail = f" Constant terms: {', '.join(constant)}." if constant else ""
+        return _error(spec, "The predictors are perfectly collinear, so the coefficients are not identifiable." + detail)
+
+    xtx_inv = np.linalg.inv(x.T @ x)
+    beta = xtx_inv @ x.T @ y
+    fitted = x @ beta
+    residuals = y - fitted
+    df_resid = n - k
+    ssr = float(residuals @ residuals)
+    sst = float(((y - y.mean()) ** 2).sum())
+    sigma2 = ssr / df_resid
+    se = np.sqrt(np.diag(xtx_inv) * sigma2)
+    t_values = np.divide(beta, se, out=np.full(k, np.nan), where=se > 0)
+    p_values = 2 * stats.t.sf(np.abs(t_values), df_resid)
+    critical = stats.t.ppf(1 - alpha / 2, df_resid)
+    r2 = 1 - ssr / sst if sst > 0 else float("nan")
+    adj = 1 - (1 - r2) * (n - 1) / df_resid if sst > 0 else float("nan")
+    f_stat = ((sst - ssr) / (k - 1)) / sigma2 if k > 1 and sigma2 > 0 else float("nan")
+    f_p = float(stats.f.sf(f_stat, k - 1, df_resid)) if np.isfinite(f_stat) else None
+
+    sd_y = y.std(ddof=1)
+    for index, term in enumerate(terms):
+        term.update(
+            estimate=float(beta[index]), se=float(se[index]),
+            t=float(t_values[index]) if np.isfinite(t_values[index]) else None,
+            pValue=float(p_values[index]) if np.isfinite(p_values[index]) else None,
+            lower=float(beta[index] - critical * se[index]), upper=float(beta[index] + critical * se[index]),
+            standardized=None, vif=None,
+        )
+        if term["predictor"] and term["level"] is None and sd_y > 0:
+            term["standardized"] = float(beta[index] * x[:, index].std(ddof=1) / sd_y)
+    if k > 2:
+        for index in range(1, k):
+            others = np.delete(x, index, axis=1)
+            r2_j = _r_squared(x[:, index], others)
+            terms[index]["vif"] = float(1 / (1 - r2_j)) if r2_j < 1 else None
+
+    warnings = []
+    if n < 10 * (k - 1):
+        warnings.append(f"Only {n} complete rows for {k - 1} predictor terms; estimates may be unstable (a common guide is at least 10 rows per term).")
+    high_vif = [t["term"] for t in terms if t["vif"] and t["vif"] > 5]
+    if high_vif:
+        warnings.append(f"High multicollinearity (VIF > 5): {', '.join(high_vif)}. Coefficients for these terms are imprecise.")
+    dropped = len(frame) - n
+    if dropped:
+        warnings.append(f"{dropped:,} rows with a missing outcome or predictor were left out (listwise).")
+
+    rng = np.random.default_rng(seed)
+    sample = rng.choice(n, size=min(n, SHAPIRO_MAX), replace=False) if n > SHAPIRO_MAX else np.arange(n)
+    shapiro_p = float(stats.shapiro(residuals[sample]).pvalue) if n >= 3 and np.ptp(residuals) > 0 else None
+    points = rng.choice(n, size=RESIDUAL_POINTS, replace=False) if n > RESIDUAL_POINTS else np.arange(n)
+    return {
+        **spec, "predictors": predictors, "status": "ok", "n": int(n), "parameters": int(k), "level": level, "alpha": alpha,
+        "terms": terms, "references": references,
+        "rSquared": float(r2), "adjRSquared": float(adj), "fStatistic": float(f_stat) if np.isfinite(f_stat) else None,
+        "df": [float(k - 1), float(df_resid)], "pValue": f_p, "residualSE": float(np.sqrt(sigma2)),
+        "residualShapiroP": shapiro_p,
+        "residualPoints": [{"fitted": float(fitted[i]), "residual": float(residuals[i])} for i in sorted(points)],
+        "warnings": warnings,
+    }

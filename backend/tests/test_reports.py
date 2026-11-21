@@ -56,6 +56,6 @@ def test_crosstab_summary_and_table_rows():
     }
     assert crosstab_summary(item) == "Chi-square test of independence: χ²(2) = 7.500, p = 0.024; Cramér's V = 0.38 (medium); n = 52."
     rows = _crosstab_rows({**item, "n": 35})
-    assert rows[0] == ["team \ choice", "x", "y", "Total"]
+    assert rows[0] == [r"team \ choice", "x", "y", "Total"]
     assert rows[1] == ["a", "12 (75%)", "4 (25%)", "16"]
     assert rows[-1] == ["Total", "17", "18", "35"]

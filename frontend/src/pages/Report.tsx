@@ -16,6 +16,7 @@ const choices = [
   ["correlation", "Correlation results"],
   ["comparisons", "Group comparisons"],
   ["crosstabs", "Cross-tabulations"],
+  ["regressions", "Linear regression"],
   ["charts", "Selected charts"],
   ["limitations", "Warnings & limitations"],
 ];

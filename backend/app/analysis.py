@@ -256,7 +256,7 @@ def build_analysis(frame: pd.DataFrame, profile: dict[str, Any], config: Analysi
         "datetimeDistributions": datetime_distributions(analysis_frame, type_map, selected, config.excludedColumns),
         "scatter": scatter_sample(analysis_frame, correlation_result, config.randomSeed, config.missingStrategy),
     }
-    from .inference import apply_family_adjustment, compare_groups, crosstab  # inference builds on this module
+    from .inference import apply_family_adjustment, compare_groups, crosstab, regression  # inference builds on this module
 
     result["comparisons"] = [
         compare_groups(analysis_frame, spec.model_dump(), type_map, config.excludedColumns, config.significanceLevel)
@@ -268,4 +268,9 @@ def build_analysis(frame: pd.DataFrame, profile: dict[str, Any], config: Analysi
     ]
     # Comparisons and cross-tabulations form one family of tests for p-value adjustment.
     result["multipleTesting"] = apply_family_adjustment(result["comparisons"] + result["crosstabs"], config.pAdjust, config.significanceLevel)
+    # Regression coefficients answer a different question and are reported unadjusted.
+    result["regressions"] = [
+        regression(analysis_frame, spec.model_dump(), type_map, config.excludedColumns, config.significanceLevel, config.randomSeed)
+        for spec in config.regressions
+    ]
     return result

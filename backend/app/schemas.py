@@ -179,6 +179,34 @@ class SchemaUpdate(BaseModel):
     excluded: list[str] = Field(default_factory=list)
 
 
+FilterOperator = Literal["eq", "neq", "in", "not_in", "gt", "gte", "lt", "lte", "between", "is_missing", "not_missing"]
+
+
+class FilterSpec(BaseModel):
+    column: str = Field(min_length=1, max_length=300)
+    operator: FilterOperator
+    value: str | float | None = None
+    values: list[str | float] = Field(default_factory=list, max_length=200)
+
+
+class FilterOption(BaseModel):
+    column: str
+    type: SemanticType
+    kind: Literal["numeric", "datetime", "text"]
+    values: list[str] | None = None
+    truncated: bool | None = None
+    min: float | None = None
+    max: float | None = None
+    earliest: str | None = None
+    latest: str | None = None
+
+
+class FilterSummary(BaseModel):
+    conditions: list[FilterSpec]
+    rowsBefore: int
+    rowsAfter: int
+
+
 class AnalysisConfig(BaseModel):
     selectedColumns: list[str] = Field(default_factory=list)
     excludedColumns: list[str] = Field(default_factory=list)
@@ -188,6 +216,7 @@ class AnalysisConfig(BaseModel):
     randomSeed: int = Field(default=42, ge=0, le=2**32 - 1)
     topCategories: int = Field(default=10, ge=1, le=50)
     missingStrategy: Literal["available_case", "listwise"] = "available_case"
+    filters: list[FilterSpec] = Field(default_factory=list, max_length=10)
 
 
 class AnalysisResult(BaseModel):
@@ -201,6 +230,8 @@ class AnalysisResult(BaseModel):
     datetimeDistributions: list[DatetimeDistribution]
     scatter: ScatterResult | None = None
     intervals: list[DescriptiveInterval] = Field(default_factory=list)
+    filter: FilterSummary | None = None
+    filterOptions: list[FilterOption] = Field(default_factory=list)
 
 
 T = TypeVar("T")

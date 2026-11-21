@@ -34,7 +34,10 @@ export function Overview({
         <Check size={16} aria-hidden="true" />
         <b>Analysis complete</b>
         <span>
-          {p.rows.toLocaleString()} rows · {p.analyzedAt}
+          {analysis.filter
+            ? `${p.rows.toLocaleString()} of ${analysis.filter.rowsBefore.toLocaleString()} rows after filtering`
+            : `${p.rows.toLocaleString()} rows`}{" "}
+          · {p.analyzedAt}
         </span>
         <button className="link-btn" onClick={() => onTab("Schema review")}>
           Review schema <ArrowRight size={14} aria-hidden="true" />

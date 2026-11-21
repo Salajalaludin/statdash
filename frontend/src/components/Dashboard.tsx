@@ -130,7 +130,10 @@ export function Dashboard({
       >
         <b title={profile.filename}>{profile.filename}</b>
         <span className="band-muted">
-          {profile.rows.toLocaleString()} rows · {profile.columns} columns
+          {analysis.filter
+            ? `${profile.rows.toLocaleString()} of ${analysis.filter.rowsBefore.toLocaleString()} rows (filtered)`
+            : `${profile.rows.toLocaleString()} rows`}{" "}
+          · {profile.columns} columns
         </span>
         <span
           className={`band-clock${minutes <= 5 ? " soon" : ""}`}
@@ -218,6 +221,8 @@ export function Dashboard({
         columns={profile.columnsProfile}
         excluded={analysis.config.excludedColumns}
         config={analysis.config}
+        filter={analysis.filter}
+        filterOptions={analysis.filterOptions}
       />
     </div>
   );

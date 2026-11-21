@@ -17,4 +17,10 @@ Core endpoints:
 - `intervals` — per numeric column: `n`, `mean` with a t interval (`meanLower`/`meanUpper`), and `median` with a distribution-free order-statistic interval (`medianLower`/`medianUpper`, with its actual `medianCoverage`). `level` is `1 − significanceLevel`. Intervals use each column's valid values (available case), like the descriptive table.
 - `categoricalDistributions[].values[].ciLower/ciUpper` — Wilson score interval for each category share, in percent, at the same level.
 
+### Row filters
+
+`AnalysisConfig.filters` holds up to 10 conditions `{column, operator, value?, values?}` combined with AND and applied before every statistic. Operators: `eq`, `neq`, `in`, `not_in` (compared like the category labels shown on screen; numbers compare numerically), `gt`, `gte`, `lt`, `lte`, `between` (numeric or datetime columns; `between` takes two `values`), and `is_missing`, `not_missing`. A missing value never matches a value condition.
+
+When filters are active, the result's `profile` describes the filtered rows, and `filter` records `{conditions, rowsBefore, rowsAfter}`. `filterOptions` always describes the unfiltered columns: category values (up to 50), numeric min/max, and datetime range. An unusable filter returns 422 `invalid_filter`; a filter that leaves no rows returns 422 `empty_filter`.
+
 Use `/docs` for the generated OpenAPI contract.

@@ -4,8 +4,11 @@ import type {
   AnalysisConfig,
   ColumnProfile,
   DatasetProfile,
+  FilterOption,
+  FilterSummary,
   SemanticType,
 } from "../types";
+import { describeFilter } from "../lib/filters";
 import { useTheme } from "../lib/theme";
 
 /* ---------- formatting ---------- */
@@ -239,11 +242,15 @@ export function KeyPanel({
   columns,
   excluded = [],
   config,
+  filter,
+  filterOptions = [],
   children,
 }: {
   columns?: ColumnProfile[];
   excluded?: string[];
   config?: AnalysisConfig;
+  filter?: FilterSummary | null;
+  filterOptions?: FilterOption[];
   children?: ReactNode;
 }) {
   const counts = new Map<TypeGroup, number>();
@@ -269,6 +276,30 @@ export function KeyPanel({
             </div>
           ))}
       </dl>
+      {filter && (
+        <>
+          <h2 className="key-title">Filtered rows</h2>
+          <dl className="key-list">
+            <div>
+              <dt>Rows analysed</dt>
+              <dd>
+                {filter.rowsAfter.toLocaleString()} of{" "}
+                {filter.rowsBefore.toLocaleString()}
+              </dd>
+            </div>
+          </dl>
+          <ul className="key-filters">
+            {filter.conditions.map((spec, i) => (
+              <li key={i}>
+                {describeFilter(
+                  spec,
+                  filterOptions.find((o) => o.column === spec.column)?.kind,
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {config && (
         <>
           <h2 className="key-title">Assumed</h2>

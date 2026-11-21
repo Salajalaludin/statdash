@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from .analysis import build_analysis
+from .filters import FilterError, apply_filters, filter_options
 from .config import settings
 from .ingestion import IngestionOptions, parse_missing_tokens, read_upload
 from .profiling import build_profile
@@ -155,7 +156,7 @@ def retail_demo(request: Request):
     frame = demo_frame(); session_id = str(uuid.uuid4()); options = {"source": "synthetic_demo", "random_seed": 42}
     profile = build_profile(frame, "retail_performance.csv", session_id, parsing_options=options)
     store.save(session_id, frame, profile, parsing_options=options)
-    analysis = build_analysis(frame, profile, AnalysisConfig())
+    analysis = run_analysis(frame, store.get_metadata(session_id), session_id, AnalysisConfig())
     store.update(session_id, analysis=analysis)
     return payload(request, analysis)
 
@@ -200,12 +201,33 @@ def update_schema(request: Request, session_id: str, update: SchemaUpdate):
     return payload(request, profile)
 
 
+def run_analysis(frame: pd.DataFrame, metadata: dict, session_id: str, config: AnalysisConfig) -> dict:
+    """Apply row filters, re-profile the remaining rows when filtered, and build the canonical result."""
+    merged_excluded = sorted(set(config.excludedColumns) | set(metadata["excluded_columns"]))
+    effective = config.model_copy(update={"excludedColumns": merged_excluded})
+    base_profile = metadata["profile"]
+    type_map = {item["name"]: item["type"] for item in base_profile["columnsProfile"]}
+    profile, analysed = base_profile, frame
+    if effective.filters:
+        try:
+            analysed = apply_filters(frame, effective.filters, type_map)
+        except FilterError as exc:
+            raise HTTPException(422, detail={"code": "invalid_filter", "message": str(exc)}) from exc
+        if analysed.empty:
+            raise HTTPException(422, detail={"code": "empty_filter", "message": "The filters leave no rows to analyse. Loosen or remove a condition."})
+        ingestion_warnings = [w for w in base_profile["warnings"] if w.get("code") in {"encoding_fallback", "delimiter_fallback", "duplicate_columns"}]
+        profile = build_profile(analysed, base_profile["filename"], session_id, overrides=type_map, excluded=metadata["excluded_columns"], ingestion_warnings=ingestion_warnings, parsing_options=metadata["parsing_options"], sheet=base_profile.get("sheet"))
+        profile["expiresAt"] = metadata["expires_at"]
+    analysis = build_analysis(analysed, profile, effective)
+    analysis["filter"] = {"conditions": [spec.model_dump() for spec in effective.filters], "rowsBefore": len(frame), "rowsAfter": len(analysed)} if effective.filters else None
+    analysis["filterOptions"] = filter_options(frame, type_map, merged_excluded)
+    return analysis
+
+
 @app.post("/api/v1/sessions/{session_id}/analysis", response_model=ApiEnvelope[AnalysisResult])
 def analysis_session(request: Request, session_id: str, config: AnalysisConfig):
     frame, metadata = get_session_data(session_id)
-    merged_excluded = sorted(set(config.excludedColumns) | set(metadata["excluded_columns"]))
-    effective = config.model_copy(update={"excludedColumns": merged_excluded})
-    analysis = build_analysis(frame, metadata["profile"], effective)
+    analysis = run_analysis(frame, metadata, session_id, config)
     store.update(session_id, analysis=analysis)
     return payload(request, analysis)
 
@@ -214,7 +236,7 @@ def generate_report(session_id: str, kind: str, request_body: ReportRequest) -> 
     frame, metadata = get_session_data(session_id)
     analysis = metadata["analysis"]
     if analysis is None:
-        analysis = build_analysis(frame, metadata["profile"], AnalysisConfig())
+        analysis = run_analysis(frame, metadata, session_id, AnalysisConfig())
         store.update(session_id, analysis=analysis)
     data = render_pdf(analysis, request_body.report) if kind == "pdf" else render_docx(analysis, request_body.report)
     media = "application/pdf" if kind == "pdf" else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

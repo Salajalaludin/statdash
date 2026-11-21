@@ -28,6 +28,33 @@ def _fmt(value):
     return f"{value:,}" if isinstance(value, int) else str(value)
 
 
+_FILTER_WORDS = {
+    "eq": "is", "neq": "is not", "in": "is one of", "not_in": "is not one of", "gt": ">", "gte": "≥",
+    "lt": "<", "lte": "≤", "between": "between", "is_missing": "is missing", "not_missing": "is not missing",
+}
+
+
+def describe_filter(spec: dict) -> str:
+    word = _FILTER_WORDS[spec["operator"]]
+    if spec["operator"] in {"is_missing", "not_missing"}:
+        return f"{spec['column']} {word}"
+    if spec["operator"] == "between":
+        low, high = (spec.get("values") or [None, None])[:2]
+        return f"{spec['column']} between {low} and {high}"
+    if spec["operator"] in {"in", "not_in"}:
+        return f"{spec['column']} {word} {', '.join(str(v) for v in spec.get('values') or [])}"
+    return f"{spec['column']} {word} {spec.get('value')}"
+
+
+def _filter_rows(analysis: dict) -> list[list]:
+    summary = analysis.get("filter")
+    if not summary:
+        return []
+    rows = [["Rows analysed", f"{summary['rowsAfter']:,} of {summary['rowsBefore']:,} (filtered)"]]
+    rows += [[f"Filter {index}", describe_filter(spec)] for index, spec in enumerate(summary["conditions"], 1)]
+    return rows
+
+
 def _interval(low, high):
     return "—" if low is None or high is None else f"{_fmt(low)} to {_fmt(high)}"
 
@@ -114,8 +141,9 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
     if "metadata" in sections:
         story += [Paragraph("Dataset metadata", styles["Heading1"]), Paragraph("Automated exploratory analysis. Findings require contextual review and do not replace expert judgment.", styles["Muted"]), Spacer(1, 4*mm)]
         meta = [["Rows", f"{profile['rows']:,}"], ["Columns", profile["columns"]], ["Missing cells", f"{profile['missingCells']:,}"], ["Duplicate rows", f"{profile['duplicates']:,}"], ["Memory estimate", profile["memory"]], ["Source", escape(profile["filename"])] ]
+        meta += [[label, escape(value)] for label, value in _filter_rows(analysis)]
         story += [_table([["Field", "Value"]] + meta, [48*mm, 112*mm]), Spacer(1, 7*mm), Paragraph("Analysis configuration", styles["Heading2"])]
-        config_rows = [["Setting", "Value"]] + [[escape(str(key)), escape(str(value))] for key, value in analysis["config"].items()]
+        config_rows = [["Setting", "Value"]] + [[escape(str(key)), escape(str(value))] for key, value in analysis["config"].items() if key != "filters"]
         story += [_table(config_rows, [55*mm, 105*mm]), Spacer(1, 7*mm)]
     if "quality" in sections:
         story.append(Paragraph("Data-quality summary", styles["Heading1"]))
@@ -179,8 +207,8 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
         for row in rows:
             for cell, value in zip(table.add_row().cells, row): cell.text = _fmt(value)
     if "metadata" in sections:
-        document.add_heading("Dataset metadata", 1); add_table(["Field", "Value"], [["Rows", profile["rows"]], ["Columns", profile["columns"]], ["Missing cells", profile["missingCells"]], ["Duplicate rows", profile["duplicates"]], ["Source", profile["filename"]]])
-        document.add_heading("Analysis configuration", 2); add_table(["Setting", "Value"], analysis["config"].items())
+        document.add_heading("Dataset metadata", 1); add_table(["Field", "Value"], [["Rows", profile["rows"]], ["Columns", profile["columns"]], ["Missing cells", profile["missingCells"]], ["Duplicate rows", profile["duplicates"]], ["Source", profile["filename"]]] + _filter_rows(analysis))
+        document.add_heading("Analysis configuration", 2); add_table(["Setting", "Value"], [(key, value) for key, value in analysis["config"].items() if key != "filters"])
     if "quality" in sections:
         document.add_heading("Data-quality summary", 1); add_table(["Severity", "Finding", "Detail"], [[w["severity"], w["title"], w["detail"]] for w in profile["warnings"]])
     if "types" in sections:

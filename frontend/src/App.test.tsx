@@ -74,6 +74,15 @@ const analysis = {
   categoricalDistributions: [],
   datetimeDistributions: [],
   scatter: null,
+  filterOptions: [
+    {
+      column: "score",
+      type: "Numeric continuous",
+      kind: "numeric",
+      min: 1,
+      max: 2,
+    },
+  ],
 };
 const ok = (data: unknown) => ({
   ok: true,
@@ -228,6 +237,33 @@ describe("StatDash error handling", () => {
     expect(
       await screen.findByRole("heading", { name: /open a dataset/i }),
     ).toBeVisible();
+  });
+
+  it("sends row filters with the analysis settings", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(ok(analysis))
+      .mockResolvedValueOnce(ok(analysis));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
+    await screen.findByText("Analysis complete");
+    fireEvent.click(screen.getByRole("button", { name: /analysis settings/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add condition/i }));
+    fireEvent.change(screen.getByLabelText("Filter 1 condition"), {
+      target: { value: "gte" },
+    });
+    fireEvent.change(screen.getByLabelText("Filter 1 value"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /apply and rerun/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const body = JSON.parse(
+      String((fetchMock.mock.calls[1][1] as RequestInit).body),
+    );
+    expect(body.filters).toEqual([
+      { column: "score", operator: "gte", value: "2", values: [] },
+    ]);
   });
 
   it("applies edited analysis settings through the canonical analysis endpoint", async () => {

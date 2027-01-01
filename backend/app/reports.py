@@ -55,17 +55,37 @@ def _filter_rows(analysis: dict) -> list[list]:
     return rows
 
 
-def _p(value) -> str:
-    return "—" if value is None else ("< 0.001" if value < 0.001 else f"{value:.3f}")
+def _p(value, sign: bool = False) -> str:
+    """Return "0.031" or "< 0.001"; with sign, "= 0.031" or "< 0.001" for use after "p"."""
+    if value is None:
+        return "—"
+    return "< 0.001" if value < 0.001 else f"{'= ' if sign else ''}{value:.3f}"
+
+
+def _normality_rows(analysis: dict) -> list[list]:
+    rows = [["Column", "Tested n", "W", "p-value", "α", "Decision"]]
+    return rows + [
+        [item["column"], item.get("tested_n", "—"), _fmt(item.get("statistic")), _p(item.get("p_value")),
+         _fmt(item.get("alpha")), item.get("decision", "Not eligible")]
+        for item in analysis["normality"]
+    ]
+
+
+def _correlation_rows(analysis: dict) -> list[list]:
+    rows = [["Variable pair", "Coefficient", "p-value", "Pairwise n"]]
+    return rows + [
+        [f"{item['left']} / {item['right']}", _fmt(item["coefficient"]), _p(item["p_value"]), item["n"]]
+        for item in analysis["correlation"]["relationships"]
+    ]
 
 
 def comparison_summary(item: dict) -> str:
     """One sentence a reader can quote: test, statistic, p, effect, n."""
     df = item.get("df") or []
     df_text = "(" + ", ".join(f"{d:.3g}" for d in df) + ")" if df else ""
-    text = f"{item['methodLabel']}: {item['statisticLabel']}{df_text} = {item['statistic']:.3f}, p = {_p(item['pValue'])}"
+    text = f"{item['methodLabel']}: {item['statisticLabel']}{df_text} = {item['statistic']:.3f}, p {_p(item['pValue'], sign=True)}"
     if item.get("pAdjusted") is not None:
-        text += f" (adjusted p = {_p(item['pAdjusted'])})"
+        text += f" (adjusted p {_p(item['pAdjusted'], sign=True)})"
     effect = item.get("effect")
     if effect:
         text += f"; {effect['name']} = {effect['value']:.2f}"
@@ -110,11 +130,11 @@ def _comparison_tables(item: dict) -> tuple[list[list], list[list]]:
 
 def crosstab_summary(item: dict) -> str:
     if item["method"] == "fisher":
-        text = f"{item['methodLabel']}: p = {_p(item['pValue'])}"
+        text = f"{item['methodLabel']}: p {_p(item['pValue'], sign=True)}"
     else:
-        text = f"{item['methodLabel']}: χ²({item['df'][0]:g}) = {item['statistic']:.3f}, p = {_p(item['pValue'])}"
+        text = f"{item['methodLabel']}: χ²({item['df'][0]:g}) = {item['statistic']:.3f}, p {_p(item['pValue'], sign=True)}"
     if item.get("pAdjusted") is not None:
-        text += f" (adjusted p = {_p(item['pAdjusted'])})"
+        text += f" (adjusted p {_p(item['pAdjusted'], sign=True)})"
     effect = item["effect"]
     text += f"; {effect['name']} = {effect['value']:.2f} ({effect['magnitude']})"
     odds = item.get("oddsRatio")
@@ -136,7 +156,7 @@ def regression_summary(item: dict) -> str:
     text = f"Linear regression of {item['outcome']}: R² = {item['rSquared']:.3f}, adjusted R² = {item['adjRSquared']:.3f}"
     if item.get("fStatistic") is not None:
         df1, df2 = item["df"]
-        text += f", F({df1:g}, {df2:g}) = {item['fStatistic']:.3f}, p = {_p(item['pValue'])}"
+        text += f", F({df1:g}, {df2:g}) = {item['fStatistic']:.3f}, p {_p(item['pValue'], sign=True)}"
     return text + f"; residual SE = {_fmt(item['residualSE'])}; n = {item['n']:,}."
 
 
@@ -154,7 +174,7 @@ def regression_notes(item: dict) -> list[str]:
     if item.get("references"):
         notes.append("Reference levels: " + "; ".join(f"{k} = {v}" for k, v in item["references"].items()) + ".")
     if item.get("residualShapiroP") is not None:
-        notes.append(f"Shapiro–Wilk on residuals: p = {_p(item['residualShapiroP'])}.")
+        notes.append(f"Shapiro–Wilk on residuals: p {_p(item['residualShapiroP'], sign=True)}.")
     notes.append("Coefficient p-values are not adjusted for multiple testing.")
     return notes + list(item.get("warnings") or [])
 
@@ -282,11 +302,11 @@ def render_pdf(analysis: dict, report: ReportConfig) -> bytes:
         story += [_table(rows, [45*mm,24*mm,29*mm,29*mm,20*mm,13*mm]), Paragraph("The IQR rule is exploratory and does not prove that a value is invalid.", styles["Muted"]), Spacer(1, 7*mm)]
     if "normality" in sections:
         story.append(Paragraph("Normality results", styles["Heading1"]))
-        rows = [["Column", "Tested n", "W", "p-value", "α", "Decision"]] + [[escape(item["column"]), item.get("tested_n", "—"), _fmt(item.get("statistic")), _fmt(item.get("p_value")), _fmt(item.get("alpha")), item.get("decision", "Not eligible")] for item in analysis["normality"]]
+        rows = [[escape(_fmt(value)) for value in row] for row in _normality_rows(analysis)]
         story += [_table(rows, [48*mm,23*mm,22*mm,25*mm,17*mm,25*mm]), Paragraph("Tests are interpreted alongside visual diagnostics; failure to reject does not prove normality.", styles["Muted"]), Spacer(1, 6*mm)]
     if "correlation" in sections:
         corr = analysis["correlation"]; story.append(Paragraph(f"Correlation results — {corr['method'].title()}", styles["Heading1"]))
-        rows = [["Variable pair", "Coefficient", "p-value", "Pairwise n"]] + [[f"{escape(item['left'])} / {escape(item['right'])}", _fmt(item["coefficient"]), _fmt(item["p_value"]), item["n"]] for item in corr["relationships"]]
+        rows = [[escape(_fmt(value)) for value in row] for row in _correlation_rows(analysis)]
         story += [_table(rows, [82*mm,27*mm,25*mm,26*mm]), Paragraph("Correlation is exploratory and does not establish causation.", styles["Muted"]), Spacer(1, 6*mm)]
     if "comparisons" in sections and analysis.get("comparisons"):
         story.append(Paragraph("Group comparisons", styles["Heading1"]))
@@ -381,9 +401,9 @@ def render_docx(analysis: dict, report: ReportConfig) -> bytes:
     if "outliers" in sections:
         document.add_heading("Outlier diagnostics", 1); add_table(["Column", "IQR", "Lower fence", "Upper fence", "Outliers", "%"], [[c["name"], c.get("iqr"), c.get("lowerFence"), c.get("upperFence"), c.get("outliers"), c.get("outlierPct")] for c in profile["columnsProfile"] if c.get("outliers") is not None])
     if "normality" in sections:
-        document.add_heading("Normality results", 1); add_table(["Column", "Tested n", "W", "p-value", "α", "Decision"], [[r["column"], r.get("tested_n"), r.get("statistic"), r.get("p_value"), r.get("alpha"), r.get("decision", "Not eligible")] for r in analysis["normality"]])
+        document.add_heading("Normality results", 1); rows = _normality_rows(analysis); add_table(rows[0], rows[1:])
     if "correlation" in sections:
-        document.add_heading("Correlation results", 1); add_table(["Variable pair", "Coefficient", "p-value", "Pairwise n"], [[f"{r['left']} / {r['right']}", r["coefficient"], r["p_value"], r["n"]] for r in analysis["correlation"]["relationships"]])
+        document.add_heading("Correlation results", 1); rows = _correlation_rows(analysis); add_table(rows[0], rows[1:])
     if "comparisons" in sections and analysis.get("comparisons"):
         document.add_heading("Group comparisons", 1)
         note = testing_note(analysis)

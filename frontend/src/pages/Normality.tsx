@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { AnalysisResult } from "../types";
-import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
+import { CardHead, Notice, PageTitle, fmt, fmtP } from "../components/ui";
 
 export function Normality({ analysis }: { analysis: AnalysisResult }) {
   const [selected, setSelected] = useState(analysis.normality[0]?.column ?? "");
@@ -64,7 +64,7 @@ export function Normality({ analysis }: { analysis: AnalysisResult }) {
               </p>
               <p>
                 <span>p-value</span>
-                <b>{fmt(result.p_value, 5)}</b>
+                <b>{fmtP(result.p_value)}</b>
                 <small>α = {result.alpha}</small>
               </p>
             </div>

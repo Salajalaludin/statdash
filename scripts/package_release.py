@@ -11,7 +11,7 @@ from generate_third_party_inventory import render as render_third_party_inventor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 LICENSE_ID = "AGPL-3.0-only"
 # SHA-256 of the canonical AGPL-3.0 text with whitespace collapsed. The text must stay unmodified.
 LICENSE_SHA256 = "2cd0fb7883a3b3553dedbb0bad171646d46f51e2642951aae7c59cb5cec86c46"

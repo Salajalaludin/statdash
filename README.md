@@ -82,7 +82,7 @@ Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Release archive
 
-Build a source archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks the license, dependency inventory, required files, and version alignment, leaves out dependencies, caches, sessions, secrets, and build output, then writes `release/statdash-v1.1.0-source.zip`.
+Build a source archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks the license, dependency inventory, required files, and version alignment, leaves out dependencies, caches, sessions, secrets, and build output, then writes `release/statdash-v1.2.0-source.zip`.
 
 ## Documentation
 

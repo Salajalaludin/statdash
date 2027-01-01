@@ -140,6 +140,19 @@ describe("StatDash error handling", () => {
     expect(screen.queryByText("Analysis complete")).not.toBeInTheDocument();
   });
 
+  it("offers the source code on the entry screen and the dashboard", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ok(analysis)));
+    render(<App />);
+    const sourceLink = () => screen.getByRole("link", { name: "Source code" });
+    expect(sourceLink()).toHaveAttribute(
+      "href",
+      "https://github.com/Salajalaludin/statdash",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /try retail demo/i }));
+    await screen.findByRole("button", { name: /report builder/i });
+    expect(sourceLink()).toBeInTheDocument();
+  });
+
   it("keeps the welcome screen when the demo API is unavailable", async () => {
     vi.stubGlobal(
       "fetch",

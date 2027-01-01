@@ -7,6 +7,8 @@ import type {
   CrosstabSpec,
 } from "../types";
 import { CardHead, Notice, PageTitle, fmt, fmtP } from "../components/ui";
+import { DemoLock } from "../components/DemoLock";
+import { DEMO } from "../lib/demo";
 
 type View = "counts" | "row" | "column";
 
@@ -41,7 +43,7 @@ function CrosstabCard({
 }) {
   const [view, setView] = useState<View>("row");
   const title = `${item.row} × ${item.column}`;
-  const remove = (
+  const remove = !DEMO && (
     <button
       className="btn"
       onClick={onRemove}
@@ -195,62 +197,66 @@ export function Crosstab({
         title="Cross-tabulation"
         desc="Are two categorical variables associated? Shaded cells show where counts depart from independence."
       />
-      <section className="panel">
-        <CardHead
-          title="Add a cross-tabulation"
-          sub="Both variables must be categorical or boolean (up to 20 levels each)."
-        />
-        {categorical.length >= 2 ? (
-          <div className="builder-row xt-builder">
-            <label>
-              Rows
-              <select
-                value={draft.row}
-                onChange={(e) => setDraft({ ...draft, row: e.target.value })}
+      <DemoLock>
+        <section className="panel">
+          <CardHead
+            title="Add a cross-tabulation"
+            sub="Both variables must be categorical or boolean (up to 20 levels each)."
+          />
+          {categorical.length >= 2 ? (
+            <div className="builder-row xt-builder">
+              <label>
+                Rows
+                <select
+                  value={draft.row}
+                  onChange={(e) => setDraft({ ...draft, row: e.target.value })}
+                >
+                  {categorical.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Columns
+                <select
+                  value={draft.column}
+                  onChange={(e) =>
+                    setDraft({ ...draft, column: e.target.value })
+                  }
+                >
+                  {categorical.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="btn primary"
+                disabled={specs.length >= 10 || draft.row === draft.column}
+                onClick={() => run([...specs, draft])}
               >
-                {categorical.map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Columns
-              <select
-                value={draft.column}
-                onChange={(e) => setDraft({ ...draft, column: e.target.value })}
-              >
-                {categorical.map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="btn primary"
-              disabled={specs.length >= 10 || draft.row === draft.column}
-              onClick={() => run([...specs, draft])}
-            >
-              <Plus size={15} aria-hidden="true" /> Add and run
-            </button>
-          </div>
-        ) : (
-          <Notice title="Two categorical columns are needed">
-            Include at least two categorical or boolean columns in Schema
-            review.
-          </Notice>
-        )}
-        {analysis.multipleTesting &&
-          analysis.multipleTesting.tests > 1 &&
-          analysis.multipleTesting.method !== "none" && (
-            <p className="builder-key">
-              p-values adjusted across {analysis.multipleTesting.tests} tests,
-              including group comparisons (
-              {analysis.multipleTesting.method === "holm"
-                ? "Holm"
-                : "Benjamini–Hochberg"}
-              )
-            </p>
+                <Plus size={15} aria-hidden="true" /> Add and run
+              </button>
+            </div>
+          ) : (
+            <Notice title="Two categorical columns are needed">
+              Include at least two categorical or boolean columns in Schema
+              review.
+            </Notice>
           )}
-      </section>
+          {analysis.multipleTesting &&
+            analysis.multipleTesting.tests > 1 &&
+            analysis.multipleTesting.method !== "none" && (
+              <p className="builder-key">
+                p-values adjusted across {analysis.multipleTesting.tests} tests,
+                including group comparisons (
+                {analysis.multipleTesting.method === "holm"
+                  ? "Holm"
+                  : "Benjamini–Hochberg"}
+                )
+              </p>
+            )}
+        </section>
+      </DemoLock>
       {results.length === 0 && (
         <p className="empty-compact">
           No cross-tabulations yet. Choose a row and a column variable above.

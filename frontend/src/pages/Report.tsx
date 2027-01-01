@@ -3,6 +3,8 @@ import { FileCode, FileText, LoaderCircle, ShieldCheck } from "lucide-react";
 import type { AnalysisResult } from "../types";
 import { downloadFile } from "../components/charts";
 import { apiFetch, failureMessage } from "../lib/api";
+import { DEMO, demoFetch, demoUrl } from "../lib/demo";
+import { DemoLock } from "../components/DemoLock";
 import { CardHead, PageTitle } from "../components/ui";
 
 const choices = [
@@ -33,6 +35,7 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
   const [sections, setSections] = useState(() => choices.map(([key]) => key));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const method = analysis.config.correlationMethod;
   const chooseLogo = (file?: File) => {
     if (!file) {
       setLogo(null);
@@ -53,20 +56,20 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     setBusy(language);
     setError("");
     try {
-      const response = await apiFetch(
-        `/api/v1/sessions/${analysis.profile.sessionId}/script?language=${language}`,
-      );
+      const filename =
+        language === "python" ? "statdash_analysis.py" : "statdash_analysis.R";
+      const response = DEMO
+        ? await demoFetch(`${method}/${filename}`)
+        : await apiFetch(
+            `/api/v1/sessions/${analysis.profile.sessionId}/script?language=${language}`,
+          );
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(
           failureMessage(response.status, body, "Script export failed."),
         );
       }
-      downloadFile(
-        language === "python" ? "statdash_analysis.py" : "statdash_analysis.R",
-        await response.text(),
-        "text/plain",
-      );
+      downloadFile(filename, await response.text(), "text/plain");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -77,22 +80,24 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
     setBusy(kind);
     setError("");
     try {
-      const response = await apiFetch(
-        `/api/v1/sessions/${analysis.profile.sessionId}/reports/${kind}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            report: {
-              title,
-              subtitle,
-              organization,
-              logoDataUrl: logo,
-              includedSections: sections,
+      const response = DEMO
+        ? await demoFetch(`${method}/statdash-report.${kind}`)
+        : await apiFetch(
+            `/api/v1/sessions/${analysis.profile.sessionId}/reports/${kind}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                report: {
+                  title,
+                  subtitle,
+                  organization,
+                  logoDataUrl: logo,
+                  includedSections: sections,
+                },
+              }),
             },
-          }),
-        },
-      );
+          );
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(
@@ -118,56 +123,66 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
         </div>
       )}
       <div className="report-grid">
-        <section className="panel report-form">
-          <CardHead title="Report details" sub="Applied to both PDF and DOCX" />
-          <label>
-            Report title
-            <input value={title} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label>
-            Organization
-            <input
-              value={organization}
-              onChange={(e) => setOrganization(e.target.value)}
-              placeholder="Optional"
-            />
-          </label>
-          <label>
-            Subtitle
-            <input
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-            />
-          </label>
-          <label>
-            Logo (optional PNG/JPEG, max 1 MB)
-            <input
-              aria-label="Report logo"
-              type="file"
-              accept="image/png,image/jpeg"
-              onChange={(e) => chooseLogo(e.target.files?.[0])}
-            />
-          </label>
-          <fieldset className="section-picks">
-            <legend>Included sections</legend>
-            {choices.map(([key, label]) => (
-              <label className="check" key={key}>
+        <div className="report-column">
+          <DemoLock>
+            <section className="panel report-form">
+              <CardHead
+                title="Report details"
+                sub="Applied to both PDF and DOCX"
+              />
+              <label>
+                Report title
                 <input
-                  type="checkbox"
-                  checked={sections.includes(key)}
-                  onChange={(e) =>
-                    setSections(
-                      e.target.checked
-                        ? [...sections, key]
-                        : sections.filter((s) => s !== key),
-                    )
-                  }
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
                 />
-                {label}
               </label>
-            ))}
-          </fieldset>
-        </section>
+              <label>
+                Organization
+                <input
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  placeholder="Optional"
+                />
+              </label>
+              <label>
+                Subtitle
+                <input
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
+                />
+              </label>
+              <label>
+                Logo (optional PNG/JPEG, max 1 MB)
+                <input
+                  aria-label="Report logo"
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  onChange={(e) => chooseLogo(e.target.files?.[0])}
+                />
+              </label>
+              <fieldset className="section-picks">
+                <legend>Included sections</legend>
+                {choices.map(([key, label]) => (
+                  <label className="check" key={key}>
+                    <input
+                      type="checkbox"
+                      checked={sections.includes(key)}
+                      onChange={(e) =>
+                        setSections(
+                          e.target.checked
+                            ? [...sections, key]
+                            : sections.filter((s) => s !== key),
+                        )
+                      }
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            </section>
+          </DemoLock>
+        </div>
         <aside className="panel export-card">
           <div className="report-sheet">
             <div className="mini-brand">
@@ -221,6 +236,15 @@ export function Report({ analysis }: { analysis: AnalysisResult }) {
               parsing, types, filters, and settings, and recomputes every result
               with pandas/SciPy or base R.
             </p>
+            {DEMO && (
+              <p>
+                Try it with the{" "}
+                <a href={demoUrl("retail_performance.csv")} download>
+                  demo dataset (CSV)
+                </a>
+                .
+              </p>
+            )}
             <div className="export-actions">
               <button
                 className="btn"

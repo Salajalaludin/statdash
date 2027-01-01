@@ -16,6 +16,8 @@ import {
   fmtLevel,
   fmtP,
 } from "../components/ui";
+import { DemoLock } from "../components/DemoLock";
+import { DEMO } from "../lib/demo";
 
 const methodChoices: [ComparisonSpec["method"], string][] = [
   ["auto", "Automatic"],
@@ -92,7 +94,7 @@ function ComparisonCard({
   onRemove: () => void;
 }) {
   const title = `${item.outcome} by ${item.group}`;
-  const remove = (
+  const remove = !DEMO && (
     <button
       className="btn"
       onClick={onRemove}
@@ -280,94 +282,98 @@ export function Comparison({
         title="Group comparison"
         desc="Does a numeric outcome differ between groups? Each result states its test, effect size, and n."
       />
-      <section className="panel">
-        <CardHead
-          title="Add a comparison"
-          sub="Outcome must be numeric; groups come from a categorical or boolean column."
-        />
-        {outcomes.length && groups.length ? (
-          <div className="builder-row">
-            <label>
-              Outcome
-              <select
-                value={draft.outcome}
-                onChange={(e) =>
-                  setDraft({ ...draft, outcome: e.target.value })
-                }
+      <DemoLock>
+        <section className="panel">
+          <CardHead
+            title="Add a comparison"
+            sub="Outcome must be numeric; groups come from a categorical or boolean column."
+          />
+          {outcomes.length && groups.length ? (
+            <div className="builder-row">
+              <label>
+                Outcome
+                <select
+                  value={draft.outcome}
+                  onChange={(e) =>
+                    setDraft({ ...draft, outcome: e.target.value })
+                  }
+                >
+                  {outcomes.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Compared across
+                <select
+                  value={draft.group}
+                  onChange={(e) =>
+                    setDraft({ ...draft, group: e.target.value })
+                  }
+                >
+                  {groups.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Test
+                <select
+                  value={draft.method}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      method: e.target.value as ComparisonSpec["method"],
+                    })
+                  }
+                >
+                  {methodChoices.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Adjust p-values
+                <select
+                  value={config.pAdjust ?? "holm"}
+                  onChange={(e) =>
+                    run(specs, e.target.value as AnalysisConfig["pAdjust"])
+                  }
+                >
+                  <option value="holm">Holm</option>
+                  <option value="bh">Benjamini–Hochberg</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+              <button
+                className="btn primary"
+                disabled={specs.length >= 10}
+                onClick={() => run([...specs, draft])}
               >
-                {outcomes.map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Compared across
-              <select
-                value={draft.group}
-                onChange={(e) => setDraft({ ...draft, group: e.target.value })}
-              >
-                {groups.map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Test
-              <select
-                value={draft.method}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    method: e.target.value as ComparisonSpec["method"],
-                  })
-                }
-              >
-                {methodChoices.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Adjust p-values
-              <select
-                value={config.pAdjust ?? "holm"}
-                onChange={(e) =>
-                  run(specs, e.target.value as AnalysisConfig["pAdjust"])
-                }
-              >
-                <option value="holm">Holm</option>
-                <option value="bh">Benjamini–Hochberg</option>
-                <option value="none">None</option>
-              </select>
-            </label>
-            <button
-              className="btn primary"
-              disabled={specs.length >= 10}
-              onClick={() => run([...specs, draft])}
-            >
-              <Plus size={15} aria-hidden="true" /> Add and run
-            </button>
-          </div>
-        ) : (
-          <Notice title="No comparison is possible yet">
-            Include at least one numeric column and one categorical or boolean
-            column in Schema review.
-          </Notice>
-        )}
-        <p className="builder-key">
-          <TypeMark group="numeric" /> outcome
-          <TypeMark group="categorical" /> groups
-          {testing && testing.tests > 1 && testing.method !== "none" && (
-            <span>
-              {" "}
-              · p-values adjusted across {testing.tests} tests (
-              {testing.method === "holm" ? "Holm" : "Benjamini–Hochberg"})
-            </span>
+                <Plus size={15} aria-hidden="true" /> Add and run
+              </button>
+            </div>
+          ) : (
+            <Notice title="No comparison is possible yet">
+              Include at least one numeric column and one categorical or boolean
+              column in Schema review.
+            </Notice>
           )}
-        </p>
-      </section>
+          <p className="builder-key">
+            <TypeMark group="numeric" /> outcome
+            <TypeMark group="categorical" /> groups
+            {testing && testing.tests > 1 && testing.method !== "none" && (
+              <span>
+                {" "}
+                · p-values adjusted across {testing.tests} tests (
+                {testing.method === "holm" ? "Holm" : "Benjamini–Hochberg"})
+              </span>
+            )}
+          </p>
+        </section>
+      </DemoLock>
       {results.length === 0 && (
         <p className="empty-compact">
           No comparisons yet. Choose an outcome and a grouping column above.

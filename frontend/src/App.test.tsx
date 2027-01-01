@@ -10,7 +10,9 @@ import App from "./App";
 import { Descriptive, safeCsvValue } from "./pages/Descriptive";
 import { fmt } from "./components/ui";
 import { Comparison, comparisonSentence } from "./pages/Comparison";
+import { Correlation } from "./pages/Correlation";
 import { Crosstab, crosstabSentence } from "./pages/Crosstab";
+import { Normality } from "./pages/Normality";
 import { Regression, regressionSentence } from "./pages/Regression";
 import { Report } from "./pages/Report";
 
@@ -461,6 +463,55 @@ describe("StatDash error handling", () => {
     expect(body.filters).toEqual([
       { column: "score", operator: "gte", value: "2", values: [] },
     ]);
+  });
+
+  it("never shows a tiny p-value as zero", () => {
+    const tiny = {
+      ...analysis,
+      correlation: {
+        ...analysis.correlation,
+        columns: ["a", "b"],
+        coefficients: [
+          [1, 0.143],
+          [0.143, 1],
+        ],
+        p_values: [
+          [0, 0],
+          [0, 0],
+        ],
+        sample_sizes: [
+          [9, 9],
+          [9, 9],
+        ],
+        relationships: [
+          { left: "a", right: "b", coefficient: 0.143, p_value: 0, n: 9 },
+          { left: "a", right: "c", coefficient: 0.013, p_value: 0.14081, n: 9 },
+        ],
+      },
+      normality: [
+        {
+          column: "a",
+          eligible: true,
+          valid_n: 9,
+          tested_n: 9,
+          statistic: 0.5,
+          p_value: 0,
+          alpha: 0.05,
+          decision: "reject",
+        },
+      ],
+    };
+    const { container } = render(
+      <Correlation analysis={tiny as never} onRerun={vi.fn()} />,
+    );
+    expect(container).toHaveTextContent(/r = 0[.,]143 · p < 0\.001 · n = 9/);
+    expect(container).toHaveTextContent(/r = 0[.,]013 · p = 0[.,]141 · n = 9/);
+    expect(
+      screen.getAllByTitle(/^a × b: r = 0[.,]143, p < 0\.001, n = 9$/),
+    ).toHaveLength(1);
+    cleanup();
+    render(<Normality analysis={tiny as never} />);
+    expect(screen.getByText("< 0.001")).toBeInTheDocument();
   });
 
   it("applies edited analysis settings through the canonical analysis endpoint", async () => {

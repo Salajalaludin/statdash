@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
-import { CardHead, Notice, PageTitle, fmt } from "../components/ui";
+import { CardHead, Notice, PageTitle, fmt, fmtP } from "../components/ui";
 
 /** One fixed ramp, used for every coefficient on every screen. */
 const ramp = [0.2, 0.4, 0.6, 0.8, 1];
@@ -100,7 +100,7 @@ export function Correlation({
                               tabIndex={0}
                               onMouseEnter={() => setFocus([i, j])}
                               onFocus={() => setFocus([i, j])}
-                              title={`${row} × ${c.columns[j]}: ${symbol} = ${fmt(value, 3)}, p = ${fmt(c.p_values[i][j], 5)}, n = ${c.sample_sizes[i][j].toLocaleString()}`}
+                              title={`${row} × ${c.columns[j]}: ${symbol} = ${fmt(value, 3)}, p ${fmtP(c.p_values[i][j], true)}, n = ${c.sample_sizes[i][j].toLocaleString()}`}
                               className={[
                                 value == null
                                   ? "r-none"
@@ -149,8 +149,9 @@ export function Correlation({
                         {item.left} × {item.right}
                       </b>
                       <span>
-                        {symbol} = {fmt(item.coefficient, 3)} · p ={" "}
-                        {fmt(item.p_value, 5)} · n = {item.n.toLocaleString()}
+                        {symbol} = {fmt(item.coefficient, 3)} · p{" "}
+                        {fmtP(item.p_value, true)} · n ={" "}
+                        {item.n.toLocaleString()}
                       </span>
                     </p>
                   </li>

@@ -2,6 +2,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph
 
 from app.reports import _filter_rows, _table, comparison_summary, describe_filter
+from tests.test_api import client  # noqa: F401  (fixture reuse)
 
 
 def test_pdf_table_wraps_long_values_within_cells():
@@ -59,3 +60,45 @@ def test_crosstab_summary_and_table_rows():
     assert rows[0] == [r"team \ choice", "x", "y", "Total"]
     assert rows[1] == ["a", "12 (75%)", "4 (25%)", "16"]
     assert rows[-1] == ["Total", "17", "18", "35"]
+
+
+def test_tiny_p_values_never_print_as_zero():
+    from app.reports import _correlation_rows, _normality_rows, _p
+
+    analysis = {
+        "normality": [
+            {"column": "a", "tested_n": 5000, "statistic": 0.91, "p_value": 0.0, "alpha": 0.05, "decision": "reject"},
+            {"column": "b", "tested_n": None, "statistic": None, "p_value": None, "alpha": 0.05},
+        ],
+        "correlation": {"relationships": [
+            {"left": "a", "right": "b", "coefficient": 0.143, "p_value": 0.0, "n": 12438},
+            {"left": "a", "right": "c", "coefficient": 0.013, "p_value": 0.14081, "n": 12449},
+        ]},
+    }
+    assert [row[3] for row in _normality_rows(analysis)] == ["p-value", "< 0.001", "—"]
+    assert [row[2] for row in _correlation_rows(analysis)] == ["p-value", "< 0.001", "0.141"]
+    assert (_p(0.0, sign=True), _p(0.0312, sign=True), _p(None, sign=True)) == ("< 0.001", "= 0.031", "—")
+
+
+def test_report_sentences_and_files_show_tiny_p_values(client):  # noqa: F811
+    from io import BytesIO
+
+    from docx import Document
+
+    from app.reports import render_docx, render_pdf
+    from app.schemas import ReportConfig
+
+    item = {
+        "methodLabel": "Welch's t-test", "statisticLabel": "t", "df": [200.0], "statistic": 12.0,
+        "pValue": 0.0, "pAdjusted": 0.0, "n": 202, "effect": None,
+    }
+    assert comparison_summary(item) == "Welch's t-test: t(200) = 12.000, p < 0.001 (adjusted p < 0.001); n = 202."
+
+    test_client, _ = client
+    analysis = test_client.get("/api/v1/demo/retail").json()["data"]
+    config = ReportConfig(sessionId=analysis["profile"]["sessionId"])
+    assert render_pdf(analysis, config).startswith(b"%PDF")
+    tables = Document(BytesIO(render_docx(analysis, config))).tables
+    p_values = [row.cells[i].text for table in tables for i, head in enumerate(table.rows[0].cells) if head.text == "p-value" for row in table.rows[1:]]
+    assert "< 0.001" in p_values
+    assert "0" not in p_values

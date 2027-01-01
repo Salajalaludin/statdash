@@ -36,4 +36,4 @@ To adopt Recharts, ECharts, Vega-Lite, or another chart library:
 4. Preserve deterministic sampling and the displayed `n`, p-value, missing-data strategy, and warning text.
 5. Replace `downloadHistogram` separately if the selected library provides its own export pipeline.
 
-This boundary allows buyers to swap the presentation library without rewriting ingestion or statistical analysis.
+This boundary lets you swap the presentation library without rewriting ingestion or statistical analysis.

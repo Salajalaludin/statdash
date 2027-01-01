@@ -8,6 +8,7 @@ import type {
   FilterSummary,
   SemanticType,
 } from "../types";
+import { SOURCE_URL } from "../lib/api";
 import { describeFilter } from "../lib/filters";
 import { useTheme } from "../lib/theme";
 
@@ -338,6 +339,12 @@ export function KeyPanel({
         </>
       )}
       {children}
+      <p className="key-source">
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+          Source code
+        </a>{" "}
+        (AGPL-3.0)
+      </p>
     </aside>
   );
 }

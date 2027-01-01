@@ -1,6 +1,17 @@
 # StatDash
 
-StatDash is a React and FastAPI starter kit for responsible statistical dashboards. It accepts CSV and Excel files, previews and validates ingestion, supports semantic type review, calculates descriptive and diagnostic statistics, and exports PDF or DOCX reports from one canonical result.
+[![CI](https://github.com/Salajalaludin/statdash/actions/workflows/ci.yml/badge.svg)](https://github.com/Salajalaludin/statdash/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+
+StatDash turns a CSV or Excel file into a statistical analysis you can check. You confirm how the file was parsed and what type each column is before anything is computed. Every result shows its sample size and method, and you can export a PDF or DOCX report, or a Python or R script that recomputes the numbers.
+
+It is a self-hosted React and FastAPI app that you can run as it is or extend.
+
+![Overview screen with the synthetic retail demo dataset](docs/images/overview.png)
+
+| Group comparison | Regression, dark theme |
+|---|---|
+| ![Group comparison with confidence intervals, effect size, and the reason the test was chosen](docs/images/comparison.png) | ![Linear regression with coefficients and fit statistics in the dark theme](docs/images/regression-dark.png) |
 
 ## Quick start
 
@@ -31,7 +42,7 @@ chmod +x scripts/*.sh
 ./scripts/start-dev.sh
 ```
 
-## Included foundation
+## Features
 
 - CSV and Excel upload with MIME/signature, encoding, expansion, and configurable resource checks
 - temporary UUID sessions with enforced expiry, scheduled cleanup, and safe deletion
@@ -62,17 +73,23 @@ Uploads live in a temporary local session directory and expire after 30 minutes 
 - `frontend/` - React + TypeScript + Vite
 - `backend/` - FastAPI, pandas, SciPy, PDF/DOCX reports
 - `scripts/` - Windows and Unix setup helpers
-- `docs/` - architecture notes
-- `demo-data/` - synthetic fixture
+- `docs/` - guides and architecture notes
+- `demo-data/` - three synthetic datasets
 
-StatDash first-party materials are proprietary. Direct and qualifying Gumroad sales use the root [Direct Commercial License](LICENSE); marketplace-provided licenses such as Envato/CodeCanyon apply exclusively when identified by the marketplace Purchase Record. Redistribution as a standalone starter kit or public source repository is prohibited under the direct license. See the [licensing guide](docs/LICENSING.md), [third-party notice](THIRD_PARTY_LICENSES.md), and [complete dependency inventory](THIRD_PARTY_INVENTORY.md).
+## Contributing
 
-## Release package
+Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
-Create the default direct-sale archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks license terms, dependency inventory, required product files, and version alignment; excludes dependencies, internal product briefs, caches, temporary sessions, secrets, and build output; then writes `release/statdash-v1.1.0-direct-source.zip`.
+## Release archive
 
-For CodeCanyon, run `python scripts/package_release.py --channel codecanyon`. That archive replaces the direct agreement with the channel-specific purchase notice and omits the direct license-certificate template.
+Build a source archive with `./scripts/package.ps1` on Windows or `./scripts/package.sh` on macOS/Linux. The command checks the license, dependency inventory, required files, and version alignment, leaves out dependencies, caches, sessions, secrets, and build output, then writes `release/statdash-v1.1.0-source.zip`.
 
 ## Documentation
 
 See [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [API Guide](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Customization](docs/CUSTOMIZATION.md), [Extending StatDash](docs/EXTENDING.md), [Deployment](docs/DEPLOYMENT.md), [Dependency Policy](docs/DEPENDENCIES.md), [Security](SECURITY.md), [Licensing](docs/LICENSING.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [FAQ](docs/FAQ.md).
+
+## License
+
+Copyright (c) 2026 Sala Jalaludin and contributors. StatDash is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+You can use it commercially. If you distribute it, or let others use a modified version over a network, you must offer them the complete source under the same license. Your data, reports, and exported scripts stay yours. The [licensing guide](docs/LICENSING.md) explains the details, and the [third-party notice](THIRD_PARTY_NOTICES.md) covers dependencies.

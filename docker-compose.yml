@@ -16,6 +16,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: ${VITE_API_URL:-}
+        VITE_SOURCE_URL: ${VITE_SOURCE_URL:-}
     environment:
       STATDASH_CONNECT_SRC: "${STATDASH_CONNECT_SRC:-'self'}"
       STATDASH_MAX_UPLOAD_SIZE: ${STATDASH_MAX_UPLOAD_SIZE:-26m}

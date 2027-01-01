@@ -6,6 +6,7 @@ Generated __GENERATED__ by StatDash __VERSION__ for "__DATA_FILE__".
 Every number comes from pandas, NumPy, and SciPy calls you can read below, with the
 parsing options, column types, exclusions, filters, and settings used in StatDash.
 Requirements: Python 3.12 with pandas, numpy, and scipy (openpyxl/xlrd for Excel).
+You may use, change, and share this exported script under any terms.
 
 Usage:
     python statdash_analysis.py [path/to/data] [--json results.json]

@@ -10,7 +10,7 @@ web
 
 The primary user is an analyst who has a CSV or Excel export and needs to know whether it can be trusted and what it says before writing anything about it. They upload one dataset, check how it was parsed, correct column types, read quality warnings, and work through descriptive statistics, distributions, normality, and correlation. Then they export a PDF or DOCX report for someone else.
 
-The kit is sold to developers (direct, Gumroad, and CodeCanyon) who rebrand it and ship it inside their own products. Developers judge the kit by how well it serves that analyst, so the analyst's experience comes first.
+The kit is open source under AGPL-3.0. Developers run it, extend it, or rebrand it for their own deployments. Developers judge the kit by how well it serves that analyst, so the analyst's experience comes first.
 
 ## Product Purpose
 
@@ -38,7 +38,7 @@ StatDash turns one tabular file into a statistical analysis the analyst can defe
 
 ## Brand Commitments
 
-- Product name: StatDash. Positioned as a developer starter kit; the name and mark are expected to be replaced by buyers.
+- Product name: StatDash. Positioned as a developer starter kit; the name and mark are expected to be replaced by adopters.
 - Voice: plain, exact, and non-promotional. Results are described, not sold.
 
 ## Evidence on Hand
@@ -52,7 +52,7 @@ StatDash turns one tabular file into a statistical analysis the analyst can defe
 2. Inspection comes before analysis; the analyst confirms what the data is before seeing what it says.
 3. One result, every surface: the screen, PDF, and DOCX never disagree.
 4. Nothing persists that the analyst did not ask for; temporariness is visible.
-5. The kit is a foundation buyers rebrand, so structure and tokens must be easy to replace.
+5. The kit is a foundation adopters rebrand, so structure and tokens must be easy to replace.
 
 ## Accessibility & Inclusion
 

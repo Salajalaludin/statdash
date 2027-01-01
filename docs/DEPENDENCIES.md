@@ -1,6 +1,6 @@
 # Dependency policy
 
-StatDash pins exact direct and transitive dependency versions so a buyer can reproduce the tested release. “Latest” is not treated as a substitute for compatibility testing: upgrades are accepted only after API regression tests, statistical regression tests, report generation, frontend build, clean Docker build, and end-to-end smoke validation pass.
+StatDash pins exact direct and transitive dependency versions so anyone can reproduce the tested release. “Latest” is not treated as a substitute for compatibility testing: upgrades are accepted only after API regression tests, statistical regression tests, report generation, frontend build, clean Docker build, and end-to-end smoke validation pass.
 
 ## Backend refresh baseline
 
@@ -30,8 +30,8 @@ pandas 3 enables its dedicated string dtype and Copy-on-Write semantics by defau
 2. Update direct pins in `backend/requirements.txt` or `frontend/package.json`.
 3. Resolve and review the complete lockfile on each supported platform.
 4. Regenerate `THIRD_PARTY_INVENTORY.md` with `python scripts/generate_third_party_inventory.py`.
-5. Review new or changed licenses; never infer compatibility solely from a package name.
+5. Review new or changed licenses; confirm they are compatible with AGPL-3.0, and never infer compatibility solely from a package name.
 6. Run backend and frontend tests, build both Docker images, and run `scripts/smoke_docker.py`.
-7. Rebuild both release channels and inspect the final archives.
+7. Rebuild the release archive and inspect it.
 
-Do not silently float major versions in a commercial release. Publish dependency refreshes as reviewed product updates with a changelog entry.
+Do not silently float major versions in a release. Publish dependency refreshes as reviewed updates with a changelog entry.

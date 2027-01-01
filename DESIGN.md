@@ -201,7 +201,7 @@ The dataset is read like a survey sheet. A magenta sheet-title band runs across 
 
 The density is that of a working instrument, not a marketing page. Sections are separated by 1px rules rather than enclosed in cards. Figures are set in a semi-condensed face with tabular numerals so columns of numbers line up. Data tables carry lettered column references (A, B, C...) and numbered rows, with a guide line above naming the span in view. That grid-reference framing is the system's signature. Pale-blue grid ruling appears only behind plots, where it helps the reader judge a value.
 
-The dark theme is a night-reading sheet. The ground turns to deep slate, the band to a deeper magenta, and the symbol colours are lifted for contrast but keep their meaning. Both themes are first-class. Every colour, typeface, and dimension a buyer would rebrand lives in the token block at the top of `frontend/src/styles.css`, so the system must stay expressible through those tokens.
+The dark theme is a night-reading sheet. The ground turns to deep slate, the band to a deeper magenta, and the symbol colours are lifted for contrast but keep their meaning. Both themes are first-class. Every colour, typeface, and dimension an adopter would rebrand lives in the token block at the top of `frontend/src/styles.css`, so the system must stay expressible through those tokens.
 
 **Key Characteristics:**
 - One magenta product colour on the band, the primary action, selection, and focus.
@@ -216,7 +216,7 @@ The dark theme is a night-reading sheet. The ground turns to deep slate, the ban
 A survey-map palette: a magenta title band over map-white paper, near-black ink, and a small set of symbol colours that each mean exactly one thing. Dark-theme values for every token are defined twice in `styles.css` (under `prefers-color-scheme: dark` and `[data-theme="dark"]`) and must be changed together with the light value.
 
 ### Primary
-- **Sheet-Title Magenta** (band): the full-width band at the top of every screen and the 3px rule on the report-sheet preview. It is the product colour and the first thing a buyer rebrands. In dark it deepens rather than brightens.
+- **Sheet-Title Magenta** (band): the full-width band at the top of every screen and the 3px rule on the report-sheet preview. It is the product colour and the first thing an adopter rebrands. In dark it deepens rather than brightens.
 - **Action Magenta** (accent): the one primary button, the active segment of a segmented control, the active nav icon, focus outlines, the Q-Q reference line, the focused heatmap header, and histogram bar hover. In light it equals the band; in dark it lifts to a brighter pink so it reads against slate.
 - **Selection Blush** (select): active rail row and text selection. It is a tint of the accent and never carries meaning on its own.
 

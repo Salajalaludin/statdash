@@ -2,6 +2,11 @@ import type { ApiEnvelope, SemanticType } from "../types";
 
 export const API = import.meta.env.VITE_API_URL ?? "";
 
+/** Where users can get this deployment's source (AGPL-3.0, section 13). */
+export const SOURCE_URL =
+  import.meta.env.VITE_SOURCE_URL ||
+  "https://github.com/Salajalaludin/statdash";
+
 export const semanticTypes: SemanticType[] = [
   "Numeric continuous",
   "Numeric discrete",

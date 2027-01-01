@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2027-01-01
 
 - Added a read-only [live demo](https://statdash.teerap.me/) on GitHub Pages, built with `npm run build:demo` and `scripts/build_demo.py`.
 

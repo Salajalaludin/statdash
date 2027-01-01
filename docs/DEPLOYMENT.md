@@ -10,7 +10,7 @@ Use TLS, run behind a reverse proxy with request/body limits, keep the backend n
 
 ## Static demo
 
-The [live demo](https://salajalaludin.github.io/statdash/) is a separate build with no API and no uploads. It opens on precomputed results for the synthetic retail dataset and locks the controls that need the API. `.github/workflows/demo.yml` publishes it to GitHub Pages on every push to `main`.
+The [live demo](https://statdash.teerap.me/) is a separate build with no API and no uploads. It opens on precomputed results for the synthetic retail dataset and locks the controls that need the API. `.github/workflows/demo.yml` publishes it to GitHub Pages on every push to `main`.
 
 To build it locally, run these commands from the repository root after the normal setup:
 
@@ -20,4 +20,4 @@ backend/.venv/bin/python scripts/build_demo.py frontend/dist-demo   # Windows: b
 cd frontend && npx vite preview --outDir dist-demo
 ```
 
-`scripts/build_demo.py` runs the real API in process to create the results, reports, and scripts. It also writes `licenses.txt` with the license texts of the bundled packages and fonts. To publish the demo from a fork, set the Pages source to "GitHub Actions" and change the repository name in the workflow condition.
+`scripts/build_demo.py` runs the real API in process to create the results, reports, and scripts. It also writes `licenses.txt` with the license texts of the bundled packages and fonts. To publish the demo from a fork, set the Pages source to "GitHub Actions", change the repository name in the workflow condition, and update the demo address in the README. The custom domain is a repository Pages setting, not a file in this repository.

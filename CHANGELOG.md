@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a read-only [live demo](https://salajalaludin.github.io/statdash/) on GitHub Pages, built with `npm run build:demo` and `scripts/build_demo.py`.
+- Added a read-only [live demo](https://statdash.teerap.me/) on GitHub Pages, built with `npm run build:demo` and `scripts/build_demo.py`.
 
 ## 1.2.0 - 2027-01-01
 

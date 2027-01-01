@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- StatDash is now open source under AGPL-3.0, replacing the proprietary commercial license. Exported Python and R scripts may be used under any terms.
+- Added a "Source code" link to the Key panel. Set `VITE_SOURCE_URL` to your own repository when you deploy a modified version.
+- Added a contribution guide, issue and pull request templates, and README screenshots.
+- Release packaging now builds one archive, `statdash-v<version>-source.zip`. The `--channel` option and the commercial sales documents were removed.
+
 ## 1.1.0 - 2026-11-21
 
 Analysis:

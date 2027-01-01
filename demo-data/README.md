@@ -1,6 +1,6 @@
 # Synthetic demo datasets
 
-All files in this folder are original synthetic data created for StatDash. They contain no personal or confidential records and may be redistributed with the product.
+All files in this folder are original synthetic data created for StatDash. They contain no personal or confidential records and are covered by the project's [AGPL-3.0 license](../LICENSE).
 
 ## Retail sample
 
@@ -14,5 +14,5 @@ Demonstrates correlated process measurements, pass/fail state, two missing cells
 
 Demonstrates an identifier, datetime, age, discrete ordinal satisfaction, boolean recommendation, department categories, free text, and missing responses. Expected warnings: identifier exclusion and missing values.
 
-Expected numeric results should be regenerated with the locked dependency versions before every commercial release and compared in automated fixtures.
+Expected numeric results should be regenerated with the locked dependency versions before every release and compared in automated fixtures.
 

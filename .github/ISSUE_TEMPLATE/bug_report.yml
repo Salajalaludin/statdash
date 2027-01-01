@@ -1,0 +1,44 @@
+name: Bug report
+description: Something is broken or a result looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Report security problems through the security policy, not here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Include what you expected instead. For a wrong number, give the value you expected and how you computed it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include parsing options, column types, and analysis settings. Attach a small synthetic file if you can.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: StatDash version
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How you run it
+      options:
+        - Docker Compose
+        - Manual setup on Windows
+        - Manual setup on macOS or Linux
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or logs
+      render: text

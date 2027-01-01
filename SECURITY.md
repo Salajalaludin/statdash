@@ -2,7 +2,9 @@
 
 ## Reporting a vulnerability
 
-Report security issues privately using the support or legal-notice contact in the applicable Purchase Record. Include the affected StatDash version, deployment model, reproduction steps, and a minimal synthetic file. Never attach buyer data, credentials, private download links, or production session files.
+Report security issues privately through [GitHub's private vulnerability reporting](https://github.com/Salajalaludin/statdash/security/advisories/new). Do not open a public issue. Include the affected StatDash version, deployment model, reproduction steps, and a minimal synthetic file. Never attach real user data, credentials, or production session files.
+
+Fixes are made on the latest release only.
 
 ## StatDash security model
 

@@ -5,10 +5,10 @@ Direct dependencies included by StatDash v1.1.0:
 | Package | Version | License |
 |---|---:|---|
 | React / React DOM | 19.2.7 | MIT |
-| Vite | 8.1.4 | MIT |
+| Vite | 8.4.6 | MIT |
 | Lucide React | 1.24.0 | ISC |
 | Fontsource Barlow / Barlow Semi Condensed | 5.3.0 / 5.3.0 | OFL-1.1 (font files) |
-| Vitest | 4.1.10 | MIT |
+| Vitest | 4.1.12 | MIT |
 | Prettier | 3.9.5 | MIT |
 | Testing Library | 16.3.2 / 10.4.1 / 6.9.1 | MIT |
 | FastAPI | 0.139.0 | MIT |

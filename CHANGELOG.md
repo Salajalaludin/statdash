@@ -8,6 +8,7 @@
 - Release packaging now builds one archive, `statdash-v<version>-source.zip`. The `--channel` option and the commercial sales documents were removed.
 - Renamed `THIRD_PARTY_LICENSES.md` to `THIRD_PARTY_NOTICES.md` so GitHub detects the project license.
 - Correlation and normality p-values below 0.001 now read `< 0.001` on screen and in PDF/DOCX reports instead of `0`. Report sentences read `p < 0.001` instead of `p = < 0.001`.
+- Updated Vite to 8.4.6, Vitest to 4.1.12, and their dependencies to resolve security advisories in development tooling. Runtime dependencies are unchanged.
 
 ## 1.1.0 - 2026-11-21
 

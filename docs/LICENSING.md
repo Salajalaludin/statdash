@@ -24,7 +24,7 @@ Your datasets, results, and exported PDF or DOCX reports are yours. StatDash's l
 
 ## Third-party components
 
-Dependencies keep their own licenses. See the [third-party notice](../THIRD_PARTY_LICENSES.md) and the [complete inventory](../THIRD_PARTY_INVENTORY.md). If you distribute a container image or a compiled frontend, regenerate the notices for that exact artifact.
+Dependencies keep their own licenses. See the [third-party notice](../THIRD_PARTY_NOTICES.md) and the [complete inventory](../THIRD_PARTY_INVENTORY.md). If you distribute a container image or a compiled frontend, regenerate the notices for that exact artifact.
 
 ## Earlier revisions
 

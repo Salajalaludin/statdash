@@ -19,7 +19,7 @@ LICENSE_SHA256 = "2cd0fb7883a3b3553dedbb0bad171646d46f51e2642951aae7c59cb5cec86c
 INTERNAL_DOCS = {"PRODUCT.md", "DESIGN.md"}
 REQUIRED = [
     "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "CONTRIBUTING.md",
-    "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_INVENTORY.md", "docker-compose.yml",
+    "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_INVENTORY.md", "docker-compose.yml",
     "backend/Dockerfile", "backend/requirements.txt", "backend/requirements-dev.txt",
     "backend/requirements-lock.txt",
     "frontend/Dockerfile", "frontend/package.json",

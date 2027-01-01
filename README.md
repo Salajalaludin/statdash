@@ -92,4 +92,4 @@ See [Configuration](docs/CONFIGURATION.md), [User Guide](docs/USER_GUIDE.md), [A
 
 Copyright (c) 2026 Sala Jalaludin and contributors. StatDash is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-You can use it commercially. If you distribute it, or let others use a modified version over a network, you must offer them the complete source under the same license. Your data, reports, and exported scripts stay yours. The [licensing guide](docs/LICENSING.md) explains the details, and the [third-party notice](THIRD_PARTY_LICENSES.md) covers dependencies.
+You can use it commercially. If you distribute it, or let others use a modified version over a network, you must offer them the complete source under the same license. Your data, reports, and exported scripts stay yours. The [licensing guide](docs/LICENSING.md) explains the details, and the [third-party notice](THIRD_PARTY_NOTICES.md) covers dependencies.

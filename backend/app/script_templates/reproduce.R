@@ -9,6 +9,8 @@
 #     those p-values differ when a column is larger than the limit.
 #   * Excel files need the readxl package.
 #
+# You may use, change, and share this exported script under any terms.
+#
 # Usage:
 #   Rscript statdash_analysis.R [path/to/data] [--results results.tsv]
 

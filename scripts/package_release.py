@@ -1,6 +1,7 @@
 """Validate and create a clean, reproducible StatDash source release archive."""
 
 import argparse
+import hashlib
 import json
 import re
 import zipfile
@@ -11,10 +12,13 @@ from generate_third_party_inventory import render as render_third_party_inventor
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "1.1.0"
-# Internal product and design records for maintainers; not buyer deliverables.
+LICENSE_ID = "AGPL-3.0-only"
+# SHA-256 of the canonical AGPL-3.0 text with whitespace collapsed. The text must stay unmodified.
+LICENSE_SHA256 = "2cd0fb7883a3b3553dedbb0bad171646d46f51e2642951aae7c59cb5cec86c46"
+# Product and design records for maintainers; kept in the repository, not in the archive.
 INTERNAL_DOCS = {"PRODUCT.md", "DESIGN.md"}
 REQUIRED = [
-    "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "LICENSE-NOTICE.md",
+    "README.md", "CHANGELOG.md", "SECURITY.md", "SUPPORT.md", "LICENSE", "CONTRIBUTING.md",
     "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_INVENTORY.md", "docker-compose.yml",
     "backend/Dockerfile", "backend/requirements.txt", "backend/requirements-dev.txt",
     "backend/requirements-lock.txt",
@@ -22,18 +26,16 @@ REQUIRED = [
     "frontend/package-lock.json", "demo-data/retail_sample.csv",
     "demo-data/manufacturing_quality.csv", "demo-data/survey_responses.csv",
     "docs/DEPLOYMENT.md", "docs/API.md", "docs/LICENSING.md",
-    "docs/LICENSE_CERTIFICATE_TEMPLATE.md",
-    "docs/CODECANYON_LICENSE_NOTICE.txt",
     "docs/DEPENDENCIES.md",
 ]
 EXCLUDED_PARTS = {
     ".git", ".venv", "node_modules", "dist", "release", "__pycache__",
     ".pytest_cache", ".ruff_cache", ".statdash-sessions", ".code-graph",
-    # Local agent, editor, and design tooling never ships to buyers.
+    # Local agent, editor, and design tooling is never part of a release.
     ".agents", ".claude", ".impeccable", ".vscode", ".idea",
 }
 EXCLUDED_NAMES = {
-    ".env", ".DS_Store", "Thumbs.db", "AGENTS.md", "statdash-commercial-product-brief.md",
+    ".env", ".DS_Store", "Thumbs.db", "AGENTS.md",
 }
 
 
@@ -42,8 +44,8 @@ def validate() -> list[str]:
     package = json.loads((ROOT / "frontend/package.json").read_text(encoding="utf-8"))
     if package.get("version") != VERSION:
         errors.append(f"frontend/package.json version must be {VERSION}")
-    if package.get("license") != "LicenseRef-StatDash-Commercial-1.1":
-        errors.append("frontend/package.json must identify the StatDash commercial license")
+    if package.get("license") != LICENSE_ID:
+        errors.append(f"frontend/package.json license must be {LICENSE_ID}")
     config = (ROOT / "backend/app/config.py").read_text(encoding="utf-8")
     if not re.search(rf'app_version:\s*str\s*=\s*"{re.escape(VERSION)}"', config):
         errors.append(f"backend app version must be {VERSION}")
@@ -52,16 +54,11 @@ def validate() -> list[str]:
         errors.append(f"frontend package lock version must be {VERSION}")
     if lock.get("packages", {}).get("", {}).get("license") != package.get("license"):
         errors.append("frontend package and lockfile license metadata must match")
-    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    normalized_license = " ".join(license_text.split())
-    required_license_terms = [
-        "Version 1.1", "There is no default Agency allowance",
-        "Republic of Indonesia", "do not retroactively",
-        "marketplace-provided license exclusively determines",
-    ]
-    for term in required_license_terms:
-        if term not in normalized_license:
-            errors.append(f"LICENSE is missing required audited term: {term}")
+    license_file = ROOT / "LICENSE"
+    if license_file.is_file():
+        normalized_license = " ".join(license_file.read_text(encoding="utf-8").split())
+        if hashlib.sha256(normalized_license.encode()).hexdigest() != LICENSE_SHA256:
+            errors.append("LICENSE must be the unmodified AGPL-3.0 text")
     inventory = ROOT / "THIRD_PARTY_INVENTORY.md"
     if inventory.is_file() and inventory.read_text(encoding="utf-8") != render_third_party_inventory():
         errors.append("THIRD_PARTY_INVENTORY.md is stale; regenerate it")
@@ -98,7 +95,6 @@ def release_files() -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--validate-only", action="store_true")
-    parser.add_argument("--channel", choices=("direct", "codecanyon"), default="direct")
     args = parser.parse_args()
     errors = validate()
     if errors:
@@ -109,18 +105,12 @@ def main() -> int:
     print(f"Release validation passed ({len(files)} source files).")
     if args.validate_only:
         return 0
-    output = ROOT / "release" / f"statdash-v{VERSION}-{args.channel}-source.zip"
+    output = ROOT / "release" / f"statdash-v{VERSION}-source.zip"
     output.parent.mkdir(exist_ok=True)
     prefix = f"statdash-v{VERSION}"
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in files:
             relative = path.relative_to(ROOT).as_posix()
-            if args.channel == "codecanyon" and relative == "LICENSE":
-                notice = (ROOT / "docs/CODECANYON_LICENSE_NOTICE.txt").read_text(encoding="utf-8")
-                archive.writestr(f"{prefix}/LICENSE", notice)
-                continue
-            if args.channel == "codecanyon" and relative == "docs/LICENSE_CERTIFICATE_TEMPLATE.md":
-                continue
             archive.write(path, f"{prefix}/{relative}")
     print(f"Created {output.relative_to(ROOT)} ({output.stat().st_size:,} bytes).")
     return 0

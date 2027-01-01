@@ -7,6 +7,8 @@ StatDash turns a CSV or Excel file into a statistical analysis you can check. Yo
 
 It is a self-hosted React and FastAPI app that you can run as it is or extend.
 
+**[Open the live demo](https://statdash.teerap.me/)**. It is read-only and uses synthetic data, so there is nothing to install or upload.
+
 ![Overview screen with the synthetic retail demo dataset](docs/images/overview.png)
 
 | Group comparison | Regression, dark theme |

@@ -683,6 +683,22 @@ input[type="file"]::file-selector-button:hover {
 .key-session svg {
   margin-top: 2px;
 }
+.demo-lock {
+  display: contents;
+}
+.demo-lock input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+a.btn {
+  text-decoration: none;
+}
+.report-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
 .key-source {
   font-size: 13px;
   color: var(--ink-2);

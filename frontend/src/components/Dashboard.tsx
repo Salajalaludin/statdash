@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import type { AnalysisConfig, AnalysisResult } from "../types";
 import { API, jsonRequest } from "../lib/api";
+import { DEMO, RUN_URL, demoAnalysis } from "../lib/demo";
+import { DemoLock } from "./DemoLock";
 import { Band, KeyPanel } from "./ui";
 import { Overview } from "../pages/Overview";
 import { Schema } from "../pages/Schema";
@@ -85,11 +87,16 @@ export function Dashboard({
     setError("");
     try {
       setAnalysis(
-        await jsonRequest(`/api/v1/sessions/${profile.sessionId}/analysis`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(config),
-        }),
+        DEMO
+          ? await demoAnalysis(config.correlationMethod)
+          : await jsonRequest(
+              `/api/v1/sessions/${profile.sessionId}/analysis`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(config),
+              },
+            ),
       );
     } catch (e) {
       setError((e as Error).message);
@@ -131,9 +138,20 @@ export function Dashboard({
               <span>Export report</span>
             </button>
             <span className="band-gap" aria-hidden="true" />
-            <button className="btn band-btn" onClick={close}>
-              New analysis
-            </button>
+            {DEMO ? (
+              <a
+                className="btn band-btn"
+                href={RUN_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Run it yourself
+              </a>
+            ) : (
+              <button className="btn band-btn" onClick={close}>
+                New analysis
+              </button>
+            )}
           </>
         }
       >
@@ -144,14 +162,18 @@ export function Dashboard({
             : `${profile.rows.toLocaleString()} rows`}{" "}
           · {profile.columns} columns
         </span>
-        <span
-          className={`band-clock${minutes <= 5 ? " soon" : ""}`}
-          aria-live="polite"
-        >
-          {minutes > 0
-            ? `Session ends in ${minutes} min`
-            : "Session expired — start a new analysis"}
-        </span>
+        {DEMO ? (
+          <span className="band-clock">Read-only demo, synthetic data</span>
+        ) : (
+          <span
+            className={`band-clock${minutes <= 5 ? " soon" : ""}`}
+            aria-live="polite"
+          >
+            {minutes > 0
+              ? `Session ends in ${minutes} min`
+              : "Session expired — start a new analysis"}
+          </span>
+        )}
       </Band>
       <nav className="rail" aria-label="Analysis">
         <p className="rail-label">Analysis</p>
@@ -169,15 +191,17 @@ export function Dashboard({
             )}
           </button>
         ))}
-        <a
-          className="rail-link"
-          href={`${API}/docs`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <BookOpen size={16} aria-hidden="true" />
-          API documentation
-        </a>
+        {!DEMO && (
+          <a
+            className="rail-link"
+            href={`${API}/docs`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookOpen size={16} aria-hidden="true" />
+            API documentation
+          </a>
+        )}
       </nav>
       <main className="content">
         {error && (
@@ -194,17 +218,21 @@ export function Dashboard({
         )}
         {tab === "Overview" && <Overview analysis={analysis} onTab={go} />}
         {tab === "Schema review" && (
-          <Schema
-            profile={profile}
-            config={analysis.config}
-            onUpdated={(result) => {
-              setAnalysis(result);
-              setTab("Overview");
-            }}
-          />
+          <DemoLock>
+            <Schema
+              profile={profile}
+              config={analysis.config}
+              onUpdated={(result) => {
+                setAnalysis(result);
+                setTab("Overview");
+              }}
+            />
+          </DemoLock>
         )}
         {tab === "Analysis settings" && (
-          <AnalysisSettings analysis={analysis} onApply={rerun} />
+          <DemoLock>
+            <AnalysisSettings analysis={analysis} onApply={rerun} />
+          </DemoLock>
         )}
         {tab === "Data quality" && (
           <Quality

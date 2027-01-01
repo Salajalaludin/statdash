@@ -29,7 +29,7 @@ REQUIRED = [
     "docs/DEPENDENCIES.md",
 ]
 EXCLUDED_PARTS = {
-    ".git", ".venv", "node_modules", "dist", "release", "__pycache__",
+    ".git", ".venv", "node_modules", "dist", "dist-demo", "release", "__pycache__",
     ".pytest_cache", ".ruff_cache", ".statdash-sessions", ".code-graph",
     # Local agent, editor, and design tooling is never part of a release.
     ".agents", ".claude", ".impeccable", ".vscode", ".idea",

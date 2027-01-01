@@ -9,6 +9,7 @@ import type {
   SemanticType,
 } from "../types";
 import { SOURCE_URL } from "../lib/api";
+import { DEMO } from "../lib/demo";
 import { describeFilter } from "../lib/filters";
 import { useTheme } from "../lib/theme";
 
@@ -344,6 +345,12 @@ export function KeyPanel({
           Source code
         </a>{" "}
         (AGPL-3.0)
+        {DEMO && (
+          <>
+            {" · "}
+            <a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licenses</a>
+          </>
+        )}
       </p>
     </aside>
   );

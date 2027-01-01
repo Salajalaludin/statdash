@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { Dashboard } from "./components/Dashboard";
+import { DemoApp } from "./components/DemoApp";
 import { ImportReview } from "./components/ImportReview";
 import { Welcome } from "./components/Welcome";
 import { jsonRequest } from "./lib/api";
+import { DEMO } from "./lib/demo";
 import type { AnalysisResult, DatasetProfile } from "./types";
 
 export default function App() {
+  return DEMO ? <DemoApp /> : <LiveApp />;
+}
+
+function LiveApp() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [pending, setPending] = useState<DatasetProfile | null>(null);
   const [loading, setLoading] = useState(false);

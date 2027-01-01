@@ -17,6 +17,8 @@ import {
   fmtP,
   typeGroup,
 } from "../components/ui";
+import { DemoLock } from "../components/DemoLock";
+import { DEMO } from "../lib/demo";
 
 /** The same quotable sentence the reports print. */
 export function regressionSentence(item: RegressionResult) {
@@ -74,7 +76,7 @@ function RegressionCard({
   onRemove: () => void;
 }) {
   const title = `${item.outcome} ~ ${item.predictors.join(" + ")}`;
-  const remove = (
+  const remove = !DEMO && (
     <button
       className="btn"
       onClick={onRemove}
@@ -223,64 +225,68 @@ export function Regression({
         title="Regression"
         desc="Which variables predict a numeric outcome, holding the others constant?"
       />
-      <section className="panel">
-        <CardHead
-          title="Fit a linear model"
-          sub="Numeric outcome; numeric, categorical, or boolean predictors. Rows with any missing value in the model are left out."
-        />
-        {outcomes.length && candidates.length > 1 ? (
-          <div className="model-builder">
-            <label>
-              Outcome
-              <select
-                value={outcome}
-                onChange={(e) => {
-                  setOutcome(e.target.value);
-                  setPredictors(predictors.filter((p) => p !== e.target.value));
-                }}
+      <DemoLock>
+        <section className="panel">
+          <CardHead
+            title="Fit a linear model"
+            sub="Numeric outcome; numeric, categorical, or boolean predictors. Rows with any missing value in the model are left out."
+          />
+          {outcomes.length && candidates.length > 1 ? (
+            <div className="model-builder">
+              <label>
+                Outcome
+                <select
+                  value={outcome}
+                  onChange={(e) => {
+                    setOutcome(e.target.value);
+                    setPredictors(
+                      predictors.filter((p) => p !== e.target.value),
+                    );
+                  }}
+                >
+                  {outcomes.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <fieldset className="filter-choices predictor-choices">
+                <legend>Predictors</legend>
+                {candidates
+                  .filter((c) => c.name !== outcome)
+                  .map((c) => (
+                    <label key={c.name}>
+                      <input
+                        type="checkbox"
+                        checked={predictors.includes(c.name)}
+                        onChange={(e) =>
+                          setPredictors(
+                            e.target.checked
+                              ? [...predictors, c.name]
+                              : predictors.filter((p) => p !== c.name),
+                          )
+                        }
+                      />
+                      <TypeMark group={typeGroup(c.type)} />
+                      {c.name}
+                    </label>
+                  ))}
+              </fieldset>
+              <button
+                className="btn primary"
+                disabled={!predictors.length || specs.length >= 5}
+                onClick={() => run([...specs, { outcome, predictors }])}
               >
-                {outcomes.map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-            <fieldset className="filter-choices predictor-choices">
-              <legend>Predictors</legend>
-              {candidates
-                .filter((c) => c.name !== outcome)
-                .map((c) => (
-                  <label key={c.name}>
-                    <input
-                      type="checkbox"
-                      checked={predictors.includes(c.name)}
-                      onChange={(e) =>
-                        setPredictors(
-                          e.target.checked
-                            ? [...predictors, c.name]
-                            : predictors.filter((p) => p !== c.name),
-                        )
-                      }
-                    />
-                    <TypeMark group={typeGroup(c.type)} />
-                    {c.name}
-                  </label>
-                ))}
-            </fieldset>
-            <button
-              className="btn primary"
-              disabled={!predictors.length || specs.length >= 5}
-              onClick={() => run([...specs, { outcome, predictors }])}
-            >
-              <Plus size={15} aria-hidden="true" /> Fit model
-            </button>
-          </div>
-        ) : (
-          <Notice title="A model needs a numeric outcome and a predictor">
-            Include at least one numeric column and one other usable column in
-            Schema review.
-          </Notice>
-        )}
-      </section>
+                <Plus size={15} aria-hidden="true" /> Fit model
+              </button>
+            </div>
+          ) : (
+            <Notice title="A model needs a numeric outcome and a predictor">
+              Include at least one numeric column and one other usable column in
+              Schema review.
+            </Notice>
+          )}
+        </section>
+      </DemoLock>
       {results.length === 0 && (
         <p className="empty-compact">
           No models yet. Choose an outcome and one or more predictors above.

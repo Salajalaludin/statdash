@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a read-only [live demo](https://statdash.teerap.me/) on GitHub Pages, built with `npm run build:demo` and `scripts/build_demo.py`.
+
 ## 1.2.0 - 2027-01-01
 
 - StatDash is now open source under AGPL-3.0, replacing the proprietary commercial license. Exported Python and R scripts may be used under any terms.
